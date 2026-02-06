@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | CVS PHARMACOLOGY 100 PRO</title>
+    <style>
+        :root { --primary: #1b5e20; --accent: #2ecc71; --success: #27ae60; --bg: #f1f8e9; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #f1f8e9; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: #d63031 !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #f1f8e9; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake Pharma Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">CVS Pharmacology: 100 Expert MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["Which class of drugs is first-line for hypertension in patients with Diabetes?", "ACE Inhibitors", "Beta Blockers", "Calcium Channel Blockers", "Loop Diuretics", "ACEIs are renoprotective in diabetic patients."],
+        ["What is the main mechanism of action of 'Aspirin' at low doses?", "Irreversible inhibition of COX-1", "Activation of thrombin", "Inhibition of Vitamin K", "Blocking ADP receptors", "Prevents thromboxane A2 production, inhibiting platelet aggregation."],
+        ["Which drug is a 'Loop Diuretic' used in acute pulmonary edema?", "Furosemide", "Hydrochlorothiazide", "Spironolactone", "Mannitol", "Inhibits the Na+/K+/2Cl- cotransporter in the thick ascending limb."],
+        ["What is the most common side effect of 'ACE Inhibitors' like Enalapril?", "Dry Cough", "Hypokalemia", "Hypertension", "Tachycardia", "Due to accumulation of bradykinin in the lungs."],
+        ["Which drug is a 'Potassium-sparing' diuretic?", "Spironolactone", "Torsemide", "Chlorthalidone", "Acetazolamide", "An aldosterone antagonist; can cause hyperkalemia."],
+        ["Which Calcium Channel Blocker is most selective for the heart (Negative Inotrope)?", "Verapamil", "Nifedipine", "Amlodipine", "Felodipine", "Non-dihydropyridines like Verapamil act strongly on the myocardium."],
+        ["What is the antidote for 'Heparin' overdose?", "Protamine Sulfate", "Vitamin K", "Idarucizumab", "Flumazenil", "Protamine is a basic protein that neutralizes acidic heparin."],
+        ["Which drug is used to treat 'Digoxin' toxicity?", "Digoxin Immune Fab (Digibind)", "Atropine", "Calcium", "Potassium blockers", "Specific antibodies that bind and neutralize digoxin."],
+        ["Which Beta-blocker is 'Non-selective' (blocks Beta-1 and Beta-2)?", "Propranolol", "Metoprolol", "Atenolol", "Bisoprolol", "Contraindicated in asthmatic patients."],
+        ["'Hydralazine' primarily acts by dilating which vessels?", "Arterioles", "Veins", "Both equally", "Capillaries only", "Used in resistant hypertension and pregnancy."],
+        ["Which drug is a direct 'Renin Inhibitor'?", "Aliskiren", "Lisinopril", "Losartan", "Valsartan", "Blocks the rate-limiting step of the RAAS system."],
+        ["What is the mechanism of 'Nitroglycerin' in treating Angina?", "Venodilation (reducing Preload)", "Arterial constriction", "Increasing heart rate", "Decreasing Oxygen extraction", "Converts to Nitric Oxide, causing systemic venodilation."],
+        ["'Statins' (HMG-CoA Reductase Inhibitors) primarily lower which lipid?", "LDL Cholesterol", "Triglycerides", "HDL", "Chylomicrons", "The most effective drugs for lowering LDL."],
+        ["Which drug is a Class IA Anti-arrhythmic?", "Procainamide", "Lidocaine", "Flecainide", "Amiodarone", "Blocks Sodium channels and prolongs the action potential."],
+        ["'Amiodarone' is a Class III anti-arrhythmic that primarily blocks which channels?", "Potassium Channels", "Sodium Channels", "Calcium Channels", "Chloride Channels", "Prolongs the refractory period; has high iodine content."],
+        ["Which drug is a specific 'Alpha-1 blocker' used for hypertension and BPH?", "Prazosin", "Phentolamine", "Propranolol", "Clonidine", "Causes vasodilation and relaxes prostatic smooth muscle."],
+        ["'Warfarin' mechanism of action involves inhibiting which enzyme?", "Vitamin K Epoxide Reductase", "COX-2", "Thrombin", "Factor Xa", "Prevents recycling of Vitamin K, affecting factors II, VII, IX, X."],
+        ["What is the most common side effect of 'Statins'?", "Myalgia/Myopathy", "Cough", "Diarrhea", "Hypertension", "Monitoring CK levels is important if muscle pain occurs."],
+        ["Which drug is a 'Dihydropyridine' Calcium Channel Blocker causing peripheral edema?", "Amlodipine", "Verapamil", "Diltiazem", "Digoxin", "Potent vasodilator used once daily for hypertension."],
+        ["'Clonidine' acts as an agonist at which receptors?", "Alpha-2 Adrenergic (Central)", "Alpha-1", "Beta-1", "Muscarinic", "Reduces sympathetic outflow from the brain."],
+        ["Which drug is the treatment of choice for 'Anaphylactic Shock'?", "Epinephrine", "Norepinephrine", "Dopamine", "Hydrocortisone", "Acts on Alpha-1, Beta-1, and Beta-2 receptors."],
+        ["'Dopamine' at low doses (Renal dose) primarily acts on which receptors?", "D1 Receptors", "Beta-1", "Alpha-1", "Beta-2", "Promotes renal vasodilation."],
+        ["Which drug is a 'Cardiac Glycoside' that inhibits the Na+/K+ ATPase pump?", "Digoxin", "Dobutamine", "Milrinone", "Nitroprusside", "Increases intracellular Calcium, strengthening contraction."],
+        ["A characteristic ECG change in Digoxin use is:", "ST-segment depression (Swoop/Sag)", "ST-elevation", "Prolonged QT", "Widened QRS", "Also known as the 'Salvador Dali' mustache sign."],
+        ["Which drug is an 'Angiotensin II Receptor Blocker' (ARB)?", "Losartan", "Captopril", "Ramipril", "Amlodipine", "Does not cause cough like ACE inhibitors."],
+        ["'Sodium Nitroprusside' is used for hypertensive emergencies; it can cause toxicity from:", "Cyanide", "Lead", "Mercury", "Iron", "Releases Cyanide ions during metabolism."],
+        ["Which drug is a Class IB anti-arrhythmic used for VENTRICULAR arrhythmias post-MI?", "Lidocaine", "Quinidine", "Verapamil", "Esmolol", "Selective for ischemic or depolarized purkinje/ventricular tissue."],
+        ["'Adenosine' is the drug of choice for which arrhythmia?", "Supraventricular Tachycardia (PSVT)", "V-fib", "A-fib", "Bradycardia", "Short-acting; causes transient heart block at the AV node."],
+        ["Which drug is a 'Factor Xa Inhibitor' (NOAC)?", "Rivaroxaban", "Warfarin", "Heparin", "Abciximab", "Oral anticoagulant with no need for routine INR monitoring."],
+        ["'Gemfibrozil' belongs to which class of lipid-lowering drugs?", "Fibrates", "Statins", "Bile acid sequestrants", "Niacin", "Primarily lowers Triglycerides by activating PPAR-alpha."],
+        ["Which lipid drug can cause 'Flushing' relieved by Aspirin?", "Niacin (Vitamin B3)", "Atorvastatin", "Ezetimibe", "Cholestyramine", "Due to prostaglandin release in the skin."],
+        ["'Ezetimibe' works by:", "Inhibiting cholesterol absorption in the gut", "Increasing bile loss", "Activating LDL receptors", "None", "Targets the NPC1L1 transporter."],
+        ["Which drug is a 'Bile Acid Sequestrant'?", "Cholestyramine", "Simvastatin", "Niacin", "Fenofibrate", "Prevents reabsorption of bile acids; can cause constipation."],
+        ["'Dobutamine' is a synthetic catecholamine primarily selective for:", "Beta-1 Receptors", "Alpha-1", "Beta-2", "D1", "Used in cardiogenic shock to increase contractility."],
+        ["Which drug is a 'Phosphodiesterase-3 Inhibitor' used in heart failure?", "Milrinone", "Digoxin", "Captopril", "Furosemide", "An 'Inodilator' (increases contraction and causes vasodilation)."],
+        ["What is the most serious side effect of 'Amiodarone'?", "Pulmonary Fibrosis", "Cough", "Tachycardia", "Hyperglycemia", "Requires baseline and periodic Chest X-rays and PFTs."],
+        ["Which drug is a Class IC anti-arrhythmic that should NOT be used post-MI?", "Flecainide", "Lidocaine", "Propranolol", "Verapamil", "Increases mortality in patients with structural heart disease."],
+        ["'Atropine' is used in Advanced Cardiac Life Support (ACLS) to treat:", "Bradycardia", "V-fib", "Tachycardia", "Hypertension", "A muscarinic antagonist that increases heart rate."],
+        ["Which anticoagulant is monitored using the PTT (Partial Thromboplastin Time)?", "Unfractionated Heparin", "Warfarin", "Low Molecular Weight Heparin", "Aspirin", "Monitors the intrinsic pathway."],
+        ["Which anticoagulant is monitored using the PT/INR?", "Warfarin", "Heparin", "Dabigatran", "Clopidogrel", "Monitors the extrinsic pathway."],
+        ["Which drug is a 'Direct Thrombin Inhibitor'?", "Dabigatran", "Rivaroxaban", "Warfarin", "Apixaban", "Oral anticoagulant; antidote is Idarucizumab."],
+        ["'Clopidogrel' mechanism involve blocking which receptors on platelets?", "P2Y12 (ADP) Receptors", "COX-1", "GP IIb/IIIa", "Thrombin receptors", "A thienopyridine prodrug."],
+        ["Which drug is a 'GP IIb/IIIa Inhibitor' used in ACS?", "Abciximab", "Aspirin", "Clopidogrel", "Heparin", "Monoclonal antibody against the final common pathway of aggregation."],
+        ["'Alteplase' (tPA) works by:", "Converting Plasminogen to Plasmin", "Inhibiting Thrombin", "Blocking Factor X", "None", "A fibrinolytic 'clot buster' used in acute stroke and MI."],
+        ["Which drug is a 'Potassium Channel Opener' used for severe hypertension and hair growth?", "Minoxidil", "Propranolol", "Lisinopril", "Amlodipine", "Hyperpolarizes smooth muscle; causes hypertrichosis."],
+        ["'Methyldopa' is the drug of choice for hypertension in:", "Pregnancy", "Children", "Elderly", "Diabetics", "A central Alpha-2 agonist."],
+        ["Which drug is a selective 'Beta-1 Blocker' (Cardioselective)?", "Atenolol", "Propranolol", "Timolol", "Nadolol", "Safer for patients with mild COPD or Asthma."],
+        ["'Sacubitril' is a Neprilysin inhibitor always combined with:", "Valsartan", "Lisinopril", "Digoxin", "Furosemide", "Used in HFrEF (ARNI class)."],
+        ["What is the major side effect of 'Spironolactone' in males?", "Gynecomastia", "Hirsutism", "Baldness", "Tachycardia", "Due to its anti-androgenic effects."],
+        ["Which drug is a 'Thiazide' diuretic that can cause Hypercalcemia?", "Hydrochlorothiazide", "Furosemide", "Amiloride", "Ethacrynic acid", "Increases distal calcium reabsorption."],
+        ["'Acetazolamide' is a Carbonic Anhydrase inhibitor used for:", "Glaucoma and Altitude Sickness", "Heart Failure", "HTN", "None", "Works in the proximal convoluted tubule."],
+        ["Which drug is an 'Osmotic Diuretic' used to reduce intracranial pressure?", "Mannitol", "Furosemide", "Hydrochlorothiazide", "Spironolactone", "Remains in the tubule and pulls water by osmosis."],
+        ["'Fenoldopam' is a D1 agonist used for:", "Hypertensive Emergency", "Chronic HTN", "Heart failure", "None", "Maintains renal perfusion while lowering BP."],
+        ["'Bosentan' is used for Pulmonary Arterial Hypertension (PAH); it blocks:", "Endothelin Receptors", "Calcium channels", "Sodium channels", "ACE", "Potent vasoconstrictor antagonist."],
+        ["'Sildenafil' (Viagra) is used for erectile dysfunction and PAH; it inhibits:", "PDE-5", "PDE-3", "Cyclooxygenase", "ATPase", "Increases cGMP levels."],
+        ["Which drug is a Class II anti-arrhythmic?", "Metoprolol (Beta-blockers)", "Verapamil", "Lidocaine", "Amiodarone", "Decreases SA and AV node activity."],
+        ["Which drug is a Class IV anti-arrhythmic?", "Diltiazem (CCBs)", "Metoprolol", "Amiodarone", "Sotalol", "Primarily used for rate control in A-fib."],
+        ["'Magnesium Sulfate' is the treatment of choice for which arrhythmia?", "Torsades de Pointes", "V-fib", "SVT", "A-fib", "Polymorphic ventricular tachycardia."],
+        ["Which drug can cause 'Blue-gray skin discoloration' and Thyroid issues?", "Amiodarone", "Digoxin", "Lisinopril", "Aspirin", "Due to iodine accumulation in the skin."],
+        ["'Cinchonism' (headache, tinnitus) is a side effect of which Class IA drug?", "Quinidine", "Procainamide", "Disopyramide", "Lidocaine", "Derived from cinchona bark."],
+        ["'Drug-induced Lupus' is a famous side effect of which CVS drug?", "Hydralazine (and Procainamide)", "Lisinopril", "Amlodipine", "Furosemide", "Usually in slow acetylators."],
+        ["'Ivabradine' acts by blocking which channels in the SA node?", "Funny Sodium Channels (If)", "Potassium", "Calcium", "Chloride", "Reduces heart rate without affecting contractility."],
+        ["Which drug is a 'Bile acid sequestrant' that can interfere with absorption of other drugs?", "Cholestyramine", "Ezetimibe", "Atorvastatin", "Niacin", "Must take other meds 1 hour before or 4 hours after."],
+        ["'Ranolazine' is used for chronic Angina by inhibiting:", "Late Sodium Current", "Beta receptors", "ACE", "Calcium", "Reduces wall tension and O2 demand."],
+        ["Which drug is a 'Direct Xa inhibitor' with an antidote called Andexanet Alfa?", "Rivaroxaban / Apixaban", "Heparin", "Warfarin", "Dabigatran", "Specific reversal agent for Xa inhibitors."],
+        ["'Low Molecular Weight Heparin' (Enoxaparin) is preferred because:", "Better bioavailability and predictable response", "Cheaper", "Oral use", "None", "Does not require routine monitoring of PTT."],
+        ["What is 'Heparin-Induced Thrombocytopenia' (HIT)?", "Immune-mediated drop in platelets and risk of thrombosis", "Bleeding only", "High platelets", "None", "Switch to Argatroban if this occurs."],
+        ["'Argatroban' is a direct thrombin inhibitor used specifically in:", "Patients with HIT", "Diabetics", "Athletes", "Pregnancy", "A safe alternative to heparin in HIT."],
+        ["Which CVS drug is known to cause 'Gingival Hyperplasia'?", "Nifedipine (CCBs)", "Aspirin", "Lisinopril", "Propranolol", "Overgrowth of gums."],
+        ["Which drug can cause a 'Malignant Hyperthermia' (not purely CVS but related)?", "Succinylcholine (used during surgery)", "Aspirin", "Digoxin", "Amlodipine", "Treated with Dantrolene."],
+        ["'Nisoldipine' is a CCB primarily used for:", "Hypertension", "Angina", "Heart failure", "None", "Dihydropyridine CCB."],
+        ["Which drug class can 'Mask the symptoms of hypoglycemia' in diabetics?", "Beta Blockers", "ACE Inhibitors", "Diuretics", "CCBs", "They block the tachycardia and tremors caused by low sugar."],
+        ["'Carvedilol' and 'Labetalol' are unique because they block:", "Beta-1, Beta-2, and Alpha-1", "Only Beta-1", "Only Alpha-1", "None", "Used in heart failure and hypertensive emergencies."],
+        ["'Nesiritide' is a recombinant form of which natural substance?", "Brain Natriuretic Peptide (BNP)", "ADH", "Renin", "Insulin", "Used for acute decompensated heart failure."],
+        ["'Epoprostenol' is a synthetic ______ used for PAH.", "Prostacyclin (PGI2)", "Thromboxane", "Adrenaline", "ACE", "Powerful vasodilator and anti-aggregant."],
+        ["Which drug is a 'Selective Alpha-2 Agonist' used in ICU for sedation?", "Dexmedetomidine", "Clonidine", "Prazosin", "Dopamine", "Provides sedation with minimal respiratory depression."],
+        ["'Urokinase' is a fibrinolytic found naturally in:", "Urine", "Saliva", "Blood", "Tears", "Used to dissolve clots in various conditions."],
+        ["'Vitamin K' (Phytonadione) is the antidote for:", "Warfarin", "Heparin", "Aspirin", "Lidocaine", "Takes several hours to work as it requires synthesis of new factors."],
+        ["'Tranexamic Acid' (TXA) works by:", "Inhibiting Plasminogen activation", "Digesting clots", "Blocking platelets", "None", "An anti-fibrinolytic used to stop heavy bleeding."],
+        ["Which drug is an 'Aldosterone antagonist' that does NOT cause gynecomastia?", "Eplerenone", "Spironolactone", "Amiloride", "Triamterene", "More selective than spironolactone."],
+        ["'Minoxidil' side effect 'Hypertrichosis' led to its use as:", "Rogaine (Hair growth)", "Eye drops", "Muscle builder", "None", "Topical formulation for baldness."],
+        ["Which drug class can cause 'Hyperuricemia' and trigger Gout?", "Thiazide and Loop Diuretics", "ACE Inhibitors", "Beta Blockers", "CCBs", "They compete with uric acid for secretion in the kidney."],
+        ["'Isosorbide Mononitrate' is preferred over Dinitrate because:", "100% bioavailability (no first-pass)", "It's faster", "It's cheaper", "None", "Effective for long-term angina prophylaxis."],
+        ["'Sildenafil' should NEVER be taken with which drug class?", "Nitrates", "Beta blockers", "ACEI", "Diuretics", "Can cause life-threatening hypotension."],
+        ["'Digitalis' effect is INCREASED by which electrolyte imbalance?", "Hypokalemia", "Hyperkalemia", "Hypercalcemia", "Hyponatremia", "Potassium and Digoxin compete for the same pump binding site."],
+        ["What is the 'Therapeutic Window' of Digoxin?", "Very Narrow (0.5 - 2 ng/mL)", "Very Wide", "Non-existent", "None", "Small differences can lead to fatal toxicity."],
+        ["'Amiodarone' has a half-life of approximately:", "Weeks to Months", "Hours", "Minutes", "Days", "Stored extensively in adipose tissue."],
+        ["Which drug is a 'V3 receptor' antagonist for hyponatremia?", "Tolvaptan", "Furosemide", "Lisinopril", "Amlodipine", "Used in SIADH."],
+        ["'Labetalol' is commonly used for 'Hypertensive Emergencies' in:", "Pregnancy (Preeclampsia)", "Athletes", "Children", "Diabetics", "Rapidly lowers BP with minimal reflex tachycardia."],
+        ["Which anti-lipemic drug inhibits 'VLDL' secretion from the liver?", "Niacin", "Atorvastatin", "Gemfibrozil", "Cholestyramine", "Most effective for raising HDL."],
+        ["'PCSK9 Inhibitors' (Evolocumab) work by:", "Increasing LDL receptor density on hepatocytes", "Blocking fat", "Burning sugar", "None", "Powerful injectables for severe hyperlipidemia."],
+        ["'Midodrine' is an Alpha-1 agonist used for:", "Orthostatic Hypotension", "Hypertension", "Shock", "None", "Helps patients who faint upon standing."],
+        ["Which drug class is 'Contraindicated' in Prinzmetal (Variant) Angina?", "Non-selective Beta Blockers", "CCBs", "Nitrates", "ACEI", "Can cause worsening of vasospasm."],
+        ["'Diltiazem' is a CCB belonging to which chemical class?", "Benzothiazepines", "Phenylalkylamines", "Dihydropyridines", "None", "Intermediate between Verapamil and Nifedipine."],
+        ["'Esmolol' is used for intraoperative arrhythmias because it is:", "Ultra short-acting (Half-life ~9 mins)", "Long-acting", "Oral", "None", "Rapidly metabolized by blood esterases."],
+        ["'Captopril' is unique among ACEIs because it:", "Is not a prodrug", "Is very long acting", "Is a CCB", "None", "Does not require liver activation."],
+        ["'Milrinone' is used in short-term management of:", "Severe Heart Failure", "Mild HTN", "High LDL", "None", "Increases cAMP in the heart and blood vessels."],
+        ["Which drug is a 'P-glycoprotein' inhibitor affecting Digoxin levels?", "Quinidine / Verapamil / Amiodarone", "Aspirin", "Lisinopril", "Furosemide", "Increases Digoxin toxicity risk."],
+        ["What is the 'Target INR' for a patient on Warfarin for A-fib?", "2.0 - 3.0", "1.0", "5.0", "10.0", "Balance between preventing clots and causing bleeds."],
+        ["'Pharmacology' of CVS is essential for:", "Saving lives in emergencies", "Bodybuilding", "Bone growth", "Vision", "Cornerstone of modern internal medicine."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Pharma-Insight:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Outstanding, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Cardiovascular Pharmacologist 💊" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

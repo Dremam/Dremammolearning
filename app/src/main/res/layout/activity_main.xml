@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/backgroundColor">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="15dp">
+
+        <ImageView
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:layout_gravity="center"
+            android:src="@drawable/app_logo"
+            android:layout_marginTop="20dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="اختر النظام الطبي للبدء"
+            android:layout_gravity="center"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/colorPrimary"
+            android:layout_marginBottom="20dp"/>
+
+        <GridLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="2"
+            android:alignmentMode="alignMargins">
+
+            <androidx.cardview.widget.CardView android:id="@+id/cardRepro" style="@style/MyCardStyle" app:cardBackgroundColor="#2C3E50">
+                <TextView style="@style/CardTextStyle" android:text="Reproductive" />
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView android:id="@+id/cardCVS" style="@style/MyCardStyle" app:cardBackgroundColor="#E74C3C">
+                <TextView style="@style/CardTextStyle" android:text="CVS" />
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView android:id="@+id/cardCNS" style="@style/MyCardStyle" app:cardBackgroundColor="#8E44AD">
+                <TextView style="@style/CardTextStyle" android:text="CNS" />
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView android:id="@+id/cardResp" style="@style/MyCardStyle" app:cardBackgroundColor="#3498DB">
+                <TextView style="@style/CardTextStyle" android:text="Respiratory" />
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView android:id="@+id/cardGIT" style="@style/MyCardStyle" app:cardBackgroundColor="#27AE60">
+                <TextView style="@style/CardTextStyle" android:text="GIT" />
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView android:id="@+id/cardRenal" style="@style/MyCardStyle" app:cardBackgroundColor="#F39C12">
+                <TextView style="@style/CardTextStyle" android:text="Renal" />
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView android:id="@+id/cardMSK" style="@style/MyCardStyle" app:cardBackgroundColor="#34495E">
+                <TextView style="@style/CardTextStyle" android:text="MSK" />
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView android:id="@+id/cardEndo" style="@style/MyCardStyle" app:cardBackgroundColor="#C0392B">
+                <TextView style="@style/CardTextStyle" android:text="Endocrine" />
+            </androidx.cardview.widget.CardView>
+
+        </GridLayout>
+
+        <Button
+            android:id="@+id/telegramBtn"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_marginTop="20dp"
+            android:text="انضم لقناة التليجرام"
+            android:backgroundTint="@color/telegramBlue"
+            android:textColor="@color/white"
+            app:cornerRadius="15dp" />
+    </LinearLayout>
+</ScrollView>

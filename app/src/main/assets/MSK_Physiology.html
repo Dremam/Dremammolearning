@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | MSK PHYSIOLOGY 100 PRO</title>
+    <style>
+        :root { --primary: #607d8b; --accent: #263238; --success: #27ae60; --bg: #f1f4f5; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #f1f4f5; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: #d63031 !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #f1f4f5; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake MSK Physio Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">Musculoskeletal Physiology: 100 Clinical MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["What is the functional unit of a skeletal muscle fiber?", "Sarcomere", "Myofibril", "Sarcolemma", "Sarcoplasmic reticulum", "The sarcomere is the area between two Z-lines."],
+        ["Which ion is essential for triggering muscle contraction by binding to Troponin C?", "Calcium (Ca2+)", "Sodium (Na+)", "Potassium (K+)", "Magnesium (Mg2+)", "Calcium release from the sarcoplasmic reticulum is the key trigger."],
+        ["What is the 'Sliding Filament Theory'?", "Actin and Myosin filaments slide past each other", "Filaments shorten in length", "Z-lines move apart", "Myosin disappears", "The filaments themselves do not shorten, they overlap more."],
+        ["The 'Neuromuscular Junction' uses which neurotransmitter?", "Acetylcholine (ACh)", "Norepinephrine", "Dopamine", "GABA", "ACh is released into the synaptic cleft to bind with nicotinic receptors."],
+        ["Which enzyme breaks down Acetylcholine to stop muscle stimulation?", "Acetylcholinesterase", "ATPase", "Creatine Kinase", "Myokinase", "Prevents continuous contraction or 'tetany'."],
+        ["The 'Power Stroke' of muscle contraction occurs when:", "ADP and Pi are released from the myosin head", "ATP binds to myosin", "Calcium enters the cell", "Sodium leaves the cell", "This release causes the myosin head to tilt and pull the actin."],
+        ["What is the role of 'ATP' in muscle relaxation?", "It detaches the myosin head from actin", "It binds to troponin", "It opens calcium channels", "It blocks sodium", "Without new ATP, the muscle stays in a contracted state (Rigor Mortis)."],
+        ["Which muscle type is 'Involuntary' and 'Non-striated'?", "Smooth Muscle", "Skeletal Muscle", "Cardiac Muscle", "None", "Found in the walls of hollow organs like the gut and blood vessels."],
+        ["The 'Sarcoplasmic Reticulum' functions primarily to:", "Store and release Calcium", "Produce ATP", "Synthesize protein", "Transmit electrical signals", "It is a specialized form of endoplasmic reticulum in muscle cells."],
+        ["Which protein covers the binding sites on actin in a relaxed muscle?", "Tropomyosin", "Troponin I", "Myosin", "Titine", "Tropomyosin prevents the cross-bridge formation until calcium is present."],
+        ["'Rigor Mortis' after death is due to the lack of:", "ATP", "Calcium", "Oxygen", "Acetylcholine", "ATP is needed to break the bond between actin and myosin."],
+        ["What is a 'Motor Unit'?", "One motor neuron and all the muscle fibers it innervates", "One muscle fiber", "A group of neurons", "The spinal cord", "Small motor units are for fine movements (eyes), large for power (legs)."],
+        ["'Summation' that leads to a sustained contraction is called:", "Tetanus", "Twitch", "Fatigue", "Treppe", "Occurs when frequency of stimulation is so high that no relaxation happens."],
+        ["The 'Oxygen Debt' refers to the amount of O2 needed to:", "Convert lactic acid back to glucose", "Stop breathing", "Produce heat", "Build muscle", "Also called excess post-exercise oxygen consumption (EPOC)."],
+        ["'Type I' muscle fibers are characterized by:", "Slow-twitch, high resistance to fatigue", "Fast-twitch, white color", "Low mitochondria", "Anaerobic metabolism", "Commonly known as 'Red fibers', used for endurance."],
+        ["'Type IIb' muscle fibers are:", "Fast-twitch, easily fatigued", "Slow-twitch", "Rich in myoglobin", "Used for posture", "Known as 'White fibers', used for explosive power (weightlifting)."],
+        ["What is 'Isometric' contraction?", "Muscle tension increases but length stays same", "Muscle shortens with constant tension", "Muscle lengthens", "No tension", "Example: pushing against a wall."],
+        ["What is 'Isotonic' contraction?", "Muscle length changes while tension stays constant", "Length is fixed", "Tension is zero", "None", "Example: lifting a dumbbell."],
+        ["The 'Treppe' phenomenon (Staircase effect) is due to:", "Gradual buildup of Calcium in the cytosol", "Loss of ATP", "Muscle damage", "Cold temperature", "A warmed-up muscle contracts more strongly."],
+        ["'Muscle Fatigue' is primarily caused by the accumulation of:", "Lactic acid and Pi (Inorganic Phosphate)", "Oxygen", "Glucose", "Calcium", "Also due to depletion of glycogen and ACh."],
+        ["Which system provides the fastest source of ATP for short bursts (1-5 sec)?", "Phosphocreatine system", "Anaerobic glycolysis", "Aerobic respiration", "Fatty acid oxidation", "Creatine phosphate donates a phosphate to ADP instantly."],
+        ["Anaerobic metabolism in muscles produces:", "Lactic acid and 2 ATP", "CO2 and 38 ATP", "Oxygen", "Urea", "Occurs during high-intensity exercise when O2 is low."],
+        ["'Myoglobin' is a protein in muscles that:", "Stores Oxygen", "Stores Glucose", "Transports CO2", "Digests fat", "Gives 'Red fibers' their color and high endurance."],
+        ["The 'T-tubules' (Transverse tubules) function to:", "Conduct action potentials deep into the fiber", "Produce ATP", "Store calcium", "Synthesize actin", "Ensures that all myofibrils contract at the same time."],
+        ["The 'Triad' in skeletal muscle consists of:", "One T-tubule and two terminal cisternae", "Three fibers", "Actin, Myosin, Troponin", "None", "Located at the A-I junction."],
+        ["'Hypertrophy' of muscle refers to:", "Increase in the size of muscle fibers", "Increase in number of fibers", "Muscle wasting", "Fat accumulation", "Common in weight trainers."],
+        ["'Atrophy' of muscle occurs due to:", "Disuse or Nerve damage", "Exercise", "High protein diet", "Growth", "Fibers shrink in diameter."],
+        ["In 'Smooth Muscle', calcium binds to ______ instead of Troponin.", "Calmodulin", "Myosin light chain", "Actin", "Tropomyosin", "The calcium-calmodulin complex activates myosin light chain kinase."],
+        ["'Multi-unit' smooth muscle is found in:", "Ciliary muscle of the eye and Iris", "The gut", "The uterus", "Blood vessels", "Each fiber operates independently."],
+        ["'Single-unit' (Visceral) smooth muscle is found in:", "Walls of the gut and uterus", "Eyes", "Skin", "Heart", "Fibers contract together as a syncytium via gap junctions."],
+        ["The 'Latch-bridge' mechanism in smooth muscle allows for:", "Prolonged contraction with low energy use", "Fast movement", "Fast relaxation", "No movement", "Essential for maintaining blood vessel tone."],
+        ["'Myasthenia Gravis' is an autoimmune disease where antibodies attack:", "ACh Receptors", "Myelin", "Calcium channels", "Actin", "Leads to muscle weakness that improves with rest."],
+        ["'Lambert-Eaton Syndrome' involves antibodies against:", "Presynaptic Calcium channels", "ACh Receptors", "Sodium channels", "ATPase", "Often associated with small cell lung cancer."],
+        ["The 'Duchenne Muscular Dystrophy' is caused by a lack of:", "Dystrophin protein", "Myosin", "ATP", "Creatine", "X-linked genetic disease leading to progressive wasting."],
+        ["'Bone Remodeling' involves Osteoblasts and:", "Osteoclasts", "Osteocytes", "Chondrocytes", "Fibroblasts", "Osteoblasts build bone; Osteoclasts break it down."],
+        ["'Osteoporosis' is characterized by:", "Decreased bone density", "Increased bone growth", "Soft bones", "Infection", "Common in post-menopausal women."],
+        ["'Vitamin D' deficiency in children causes:", "Rickets", "Osteomalacia", "Scurvy", "Osteoporosis", "Causes soft, bowed bones."],
+        ["'Vitamin D' deficiency in adults causes:", "Osteomalacia", "Rickets", "Gout", "Fractures only", "Leads to bone pain and fragility."],
+        ["The primary mineral stored in bone is:", "Calcium and Phosphate (Hydroxyapatite)", "Iron", "Sodium", "Potassium", "99% of body calcium is in bone."],
+        ["'Parathyroid Hormone' (PTH) increases blood calcium by:", "Stimulating Osteoclasts", "Stimulating Osteoblasts", "Decreasing kidney reabsorption", "None", "Bone resorption releases calcium into the blood."],
+        ["'Calcitonin' functions to:", "Decrease blood calcium", "Increase blood calcium", "Strengthen muscles", "Dissolve bone", "Produced by thyroid C-cells to inhibit osteoclasts."],
+        ["'Synovial Fluid' in joints functions as:", "Lubricant and Nutrient source", "Glue", "Waste product", "Blood", "Produced by the synovial membrane."],
+        ["'Osteoarthritis' is primarily due to:", "Wear and tear of articular cartilage", "Autoimmune attack", "Uric acid", "Infection", "Common in old age and weight-bearing joints."],
+        ["'Rheumatoid Arthritis' is an:", "Autoimmune inflammatory disease", "Age-related change", "Infection", "Dietary problem", "Attacks the synovial membrane."],
+        ["'Gout' is caused by the accumulation of ______ crystals in joints.", "Uric Acid", "Calcium", "Sodium", "Oxalate", "Often affects the big toe first."],
+        ["The 'All-or-None' law applies to:", "Single muscle fibers", "The whole muscle", "The heart only", "Nerves only", "A fiber either contracts fully or not at all."],
+        ["Which enzyme is a marker for muscle damage (e.g., in MI or Myositis)?", "Creatine Kinase (CK)", "Amylase", "Lipase", "Alkaline Phosphatase", "CK-MM is for skeletal muscle, CK-MB for heart."],
+        ["The 'Lactic Acid' produced during exercise is transported to the:", "Liver (Cori Cycle)", "Kidneys", "Lungs", "Brain", "Converted back to glucose."],
+        ["'Muscle Spindles' detect changes in:", "Muscle length (Stretch)", "Muscle tension", "Pain", "Temperature", "Responsible for the stretch reflex."],
+        ["'Golgi Tendon Organs' detect changes in:", "Muscle tension", "Muscle length", "pH", "Heat", "Prevent muscle tearing by causing relaxation."],
+        ["The 'latent period' in a muscle twitch is the time for:", "Excitation-contraction coupling", "Contraction", "Relaxation", "Sleeping", "Time between stimulus and start of tension."],
+        ["'Calsequestrin' is a protein that:", "Binds Calcium inside the SR", "Binds ATP", "Moves Actin", "Digests protein", "Allows high storage of Ca2+ without high osmotic pressure."],
+        ["Smooth muscle lacks ______.", "Troponin", "Actin", "Myosin", "Calmodulin", "This is why it is 'smooth' and doesn't have striations."],
+        ["'Caveolae' in smooth muscle are analogous to ______ in skeletal muscle.", "T-tubules", "Z-lines", "Ribosomes", "Mitochondria", "They help in calcium signaling."],
+        ["'Dense bodies' in smooth muscle are analogous to:", "Z-lines", "A-bands", "I-bands", "T-tubules", "Actin filaments attach here."],
+        ["The 'Motor End Plate' is the specialized part of the:", "Sarcolemma (Muscle membrane)", "Axon", "Spinal cord", "Dendrite", "Rich in ACh receptors."],
+        ["'Botulinum Toxin' (Botox) causes paralysis by:", "Inhibiting ACh release", "Blocking receptors", "Destroying nerves", "Blocking calcium", "Prevents vesicles from fusing with the membrane."],
+        ["'Curare' causes paralysis by:", "Competing with ACh for receptors", "Blocking ACh release", "Activating ATPase", "Destroying actin", "A competitive nicotinic antagonist."],
+        ["'Organophosphates' (Pesticides) cause muscle twitching/paralysis by:", "Inhibiting Acetylcholinesterase", "Blocking ACh", "Increasing ATP", "None", "Leads to 'ACh flood' and continuous stimulation."],
+        ["'Tetanus Toxin' causes constant contraction by:", "Inhibiting inhibitory neurotransmitters (GABA/Glycine)", "Directly stimulating muscle", "Killing nerves", "None", "Leads to 'Lockjaw'."],
+        ["Which factor is the main 'Trigger' for smooth muscle contraction?", "Extracellular Calcium", "Intracellular Sodium", "Potassium", "ATP only", "Smooth muscle relies heavily on Ca2+ entering through the membrane."],
+        ["'Multi-unit' smooth muscle is controlled primarily by:", "Nerve signals", "Hormones", "Spontaneous waves", "Stretch", "Unlike single-unit which is myogenic."],
+        ["'Single-unit' smooth muscle can be stimulated by:", "Stretch, Hormones, and Nerves", "Only nerves", "Only ATP", "None", "Stretch often triggers contraction (e.g., in the gut)."],
+        ["What is 'Plasticity' in smooth muscle?", "Ability to maintain tension at different lengths", "Ability to become hard", "Ability to grow", "None", "Important for the bladder and stomach."],
+        ["The 'Heat' produced during muscle contraction is due to:", "Inefficiency of ATP use (Metabolism)", "Sunlight", "Friction", "None", "Muscle activity is a major source of body temperature."],
+        ["'Shivering' is a physiological response to:", "Generate heat via muscle micro-contractions", "Cool the body", "Exercise", "Anxiety only", "Involuntary muscle activity controlled by the hypothalamus."],
+        ["The energy for 'Sustained' muscle activity (Marathon) comes from:", "Aerobic oxidation of Fatty Acids and Glucose", "Anaerobic glycolysis", "Creatine", "None", "Requires constant O2 delivery."],
+        ["'Hyperkalemia' (High Potassium) affects muscle by:", "Lowering the resting membrane potential (closer to threshold)", "Raising threshold", "Stopping ATP", "None", "Makes the muscle more excitable initially but eventually paralyzes it."],
+        ["'Hypocalcemia' (Low Calcium) causes:", "Muscle tetany (cramps)", "Muscle weakness", "Fast heart rate", "Strong bones", "Lower Ca2+ increases Na+ permeability, making nerves/muscles hyperexcitable."],
+        ["'Epiphysial Plate' is the site of:", "Longitudinal bone growth", "Bone width growth", "Fracture repair only", "Marrow storage", "Closes after puberty."],
+        ["The 'Endosteum' lines the:", "Medullary cavity of bone", "Outer surface", "Joints", "Muscles", "Contains bone-forming cells."],
+        ["'Red Bone Marrow' is the site of:", "Hematopoiesis (Blood cell production)", "Fat storage", "Calcium storage only", "Nerve endings", "Found in flat bones and ends of long bones."],
+        ["'Yellow Bone Marrow' is primarily composed of:", "Fat (Adipose tissue)", "Blood cells", "Water", "Protein", "Can convert to red marrow during severe anemia."],
+        ["'Osteocytes' are found in small spaces called:", "Lacunae", "Canaliculi", "Haversian canals", "Osteons", "They maintain the bone matrix."],
+        ["The 'Haversian System' (Osteon) is the unit of:", "Compact Bone", "Spongy Bone", "Cartilage", "Muscle", "Contains blood vessels and nerves."],
+        ["'Trabeculae' are characteristic of:", "Spongy (Cancellous) Bone", "Compact Bone", "Tendons", "Ligaments", "Arranged along lines of stress."],
+        ["Which hormone is essential for bone growth during childhood?", "Growth Hormone", "Insulin", "Aldosterone", "Adrenaline", "Acts via IGF-1."],
+        ["Excessive 'Glucocorticoids' (Cortisol) lead to:", "Bone loss (Osteoporosis)", "Bone gain", "Muscle gain", "Faster healing", "They inhibit osteoblasts and decrease calcium absorption."],
+        ["'Estrogen' protects bone by:", "Inhibiting Osteoclasts", "Stimulating Osteoclasts", "Breaking down collagen", "None", "Loss after menopause leads to osteoporosis."],
+        ["'Weight-bearing exercise' increases bone density by stimulating:", "Osteoblasts", "Osteoclasts", "Cartilage", "Fat", "Wolff's Law: bone adapts to the loads placed upon it."],
+        ["'Tendon' connects:", "Muscle to Bone", "Bone to Bone", "Muscle to Muscle", "Skin to Muscle", "Made of dense regular connective tissue."],
+        ["'Ligament' connects:", "Bone to Bone", "Muscle to Bone", "Muscle to Muscle", "Nerve to Bone", "Stabilizes joints."],
+        ["'Aponeurosis' is a:", "Flat, sheet-like tendon", "Nerve", "Bone", "Muscle", "e.g., in the scalp or abdomen."],
+        ["'Bursae' are fluid-filled sacs that:", "Reduce friction between structures", "Produce blood", "Store fat", "Move joints", "Located near joints where tendons rub."],
+        ["'Flexion' is a movement that:", "Decreases the angle between bones", "Increases the angle", "Moves away from midline", "Rotates", "e.g., bending the elbow."],
+        ["'Extension' is a movement that:", "Increases the angle between bones", "Decreases angle", "Closes joint", "None", "e.g., straightening the knee."],
+        ["'Abduction' moves a limb:", "Away from the midline", "Toward the midline", "In a circle", "Upward", "Example: raising arms to the side."],
+        ["'Adduction' moves a limb:", "Toward the midline", "Away from midline", "Downward", "Inward", "Example: bringing arms back to the body."],
+        ["'Circumduction' is a combination of:", "Flexion, Extension, Abduction, Adduction", "Only rotation", "Only flexion", "None", "Moves the limb in a cone shape."],
+        ["'Pronation' of the forearm turns the palm:", "Posteriorly/Downward", "Anteriorly/Upward", "Sideways", "None", "Radius crosses over the ulna."],
+        ["'Supination' of the forearm turns the palm:", "Anteriorly/Upward", "Downward", "Backward", "None", "Mnemonic: 'Holding a bowl of Soup'."],
+        ["'Inversion' of the foot turns the sole:", "Medially (Inward)", "Laterally (Outward)", "Upward", "Downward", "Common mechanism of ankle sprain."],
+        ["'Dorsiflexion' moves the foot:", "Upward toward the shin", "Downward (pointing toes)", "Sideways", "None", "Walking on heels."],
+        ["'Plantarflexion' moves the foot:", "Downward (pointing toes)", "Upward", "Inward", "Outward", "Walking on tip-toes."],
+        ["Which mineral is necessary for 'Collagen' synthesis in bone?", "Vitamin C", "Calcium", "Iron", "Iodine", "Deficiency leads to Scurvy and weak bones."],
+        ["The 'Intervertebral Disc' is an example of a:", "Cartilaginous Joint (Symphysis)", "Synovial Joint", "Fibrous Joint", "Suture", "Acts as a shock absorber for the spine."],
+        ["'Fontanelles' in an infant's skull are:", "Fibrous joints (Sutures) not yet ossified", "Holes", "Brain tumors", "Muscles", "Allow the head to pass through the birth canal."],
+        ["'Cartilage' heals slowly because it is:", "Avascular (no blood supply)", "Too hard", "Dead", "Too small", "Relies on diffusion for nutrients."],
+        ["Which protein gives bone its 'Tensile Strength' (flexibility)?", "Collagen", "Calcium", "Keratin", "Actin", "Prevents the bone from being too brittle."],
+        ["The 'Hydroxyapatite' crystals give bone its:", "Compressional strength (Hardness)", "Elasticity", "Color", "Transparency", "Consist of calcium phosphate."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Physio-Insight:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Excellent Work, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: MSK Physiologist 🦴" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

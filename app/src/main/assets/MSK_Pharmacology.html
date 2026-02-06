@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | MSK PHARMACOLOGY 100 PRO</title>
+    <style>
+        :root { --primary: #4682b4; --accent: #2c3e50; --success: #27ae60; --bg: #f4f7f9; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #f0f7ff; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: #d63031 !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #f0f7ff; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake MSK Pharma Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">MSK Pharmacology: 100 Clinical MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the Pharma Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["Which drug is a 'Depolarizing' neuromuscular blocker?", "Succinylcholine", "Rocuronium", "Vecuronium", "Pancuronium", "Succinylcholine acts as an ACh agonist that persists in the cleft, causing initial fasciculation followed by paralysis."],
+        ["What is the major side effect of 'Succinylcholine' in patients with burns or trauma?", "Hyperkalemia", "Hypokalemia", "Hypertension", "Liver failure", "Due to massive potassium release from damaged muscle cells."],
+        ["Which drug is the antidote for 'Malignant Hyperthermia'?", "Dantrolene", "Atropine", "Neostigmine", "Naloxone", "It blocks the Ryanodine receptor (RyR1), stopping Calcium release from the SR."],
+        ["Which class of drugs is first-line for acute attacks of 'Gout'?", "NSAIDs (e.g., Indomethacin)", "Allopurinol", "Probenecid", "Febuxostat", "NSAIDs reduce pain and inflammation rapidly during the acute phase."],
+        ["What is the mechanism of 'Allopurinol'?", "Xanthine Oxidase Inhibitor", "Uricosuric agent", "COX-2 inhibitor", "TNF blocker", "It reduces the production of uric acid."],
+        ["Which drug is a 'Uricosuric' agent that increases uric acid excretion in the kidney?", "Probenecid", "Allopurinol", "Colchicine", "Febuxostat", "Inhibits URAT1 transporter in the proximal tubule."],
+        ["'Colchicine' works primarily by:", "Inhibiting microtubule assembly (Tubulin)", "Blocking COX-1", "Reducing purines", "None", "Prevents neutrophil migration and degranulation in gouty joints."],
+        ["Which NSAID is a 'Selective COX-2 Inhibitor'?", "Celecoxib", "Ibuprofen", "Naproxen", "Aspirin", "Lower risk of GI ulcers, but higher cardiovascular risk."],
+        ["'Aspirin' at low doses should be avoided in acute gout because it:", "Competes with uric acid for excretion (Increases levels)", "Is too strong", "Causes bleeding", "None", "Low-dose salicylates decrease renal uric acid clearance."],
+        ["Which drug is a 'Bisphosphonate' used for Osteoporosis?", "Alendronate", "Calcitonin", "Teriparatide", "Denosumab", "Inhibits osteoclast activity to maintain bone density."],
+        ["What is a serious side effect of 'Alendronate'?", "Esophageal Erosion", "Cough", "Hair loss", "Diarrhea", "Patients must sit upright for 30 minutes after oral administration."],
+        ["Which drug is a monoclonal antibody that targets RANKL?", "Denosumab", "Infliximab", "Adalimumab", "Rituximab", "Mimics Osteoprotegerin (OPG) to inhibit osteoclasts."],
+        ["'Teriparatide' is a recombinant form of:", "PTH (Parathyroid Hormone)", "Vitamin D", "Growth Hormone", "Insulin", "It is the only 'anabolic' drug that stimulates new bone formation."],
+        ["Which drug is a 'Disease-Modifying Anti-Rheumatic Drug' (DMARD) of first choice for RA?", "Methotrexate", "Prednisone", "Aspirin", "Celecoxib", "Inhibits dihydrofolate reductase and has potent anti-inflammatory effects."],
+        ["'Leflunomide' treats Rheumatoid Arthritis by inhibiting:", "Dihydroorotate Dehydrogenase (Pyrimidine synthesis)", "COX-2", "Histamine", "None", "Arrests lymphocytes in the G1 phase."],
+        ["Which biologic DMARD is a TNF-alpha inhibitor?", "Infliximab", "Rituximab", "Abatacept", "Anakinra", "A chimeric monoclonal antibody used in RA and Crohn's."],
+        ["'Rituximab' targets which marker on B-cells in Rheumatoid Arthritis?", "CD20", "CD3", "CD4", "CD8", "Leads to B-cell depletion."],
+        ["'Anakinra' is a recombinant antagonist of which cytokine?", "IL-1", "IL-6", "TNF-alpha", "IL-17", "Used for RA and various autoinflammatory syndromes."],
+        ["Which drug is a 'Janus Kinase' (JAK) inhibitor used for RA?", "Tofacitinib", "Methotrexate", "Sulfasalazine", "Gold salts", "The first oral 'targeted' small molecule for RA."],
+        ["What is a major concern before starting TNF inhibitors?", "Latent Tuberculosis (TB) reactivation", "Diabetes", "Baldness", "Weight gain", "PPD or IGRA testing is mandatory because TNF is needed for granuloma stability."],
+        ["Which drug is used for 'Centrally acting' muscle relaxation by being a GABA-B agonist?", "Baclofen", "Diazepam", "Tizanidine", "Dantrolene", "Used for spasticity in MS or spinal cord injuries."],
+        ["'Tizanidine' is an Alpha-2 agonist used for muscle spasms; it is similar in mechanism to:", "Clonidine", "Albuterol", "Prazosin", "Dopamine", "Reduces spasticity by increasing presynaptic inhibition of motor neurons."],
+        ["Which drug is used for short-term relief of localized muscle spasms (e.g., back strain)?", "Cyclobenzaprine", "Methotrexate", "Allopurinol", "Baclofen", "Has strong sedative and anticholinergic effects."],
+        ["'Glucocorticoids' like Prednisone are used in MSK for:", "Rapid suppression of acute inflammation", "Building bone", "Curing RA", "None", "Used as 'bridge therapy' until DMARDs take effect."],
+        ["Chronic use of Prednisone can lead to which bone disease?", "Osteoporosis", "Osteosarcoma", "Paget", "Gout", "Due to decreased calcium absorption and osteoblast inhibition."],
+        ["Which drug is a 'Vitamin D' analog used for Vitamin D-resistant rickets?", "Calcitriol", "Ergocalciferol", "PTH", "Calcium Gluconate", "The active 1,25-(OH)2D3 form."],
+        ["'Raloxifene' is a SERM used for osteoporosis because it acts as an:", "Estrogen AGONIST in bone", "Estrogen Antagonist in bone", "Testosterone blocker", "None", "Increases bone density without the risk of breast/uterine cancer."],
+        ["Which drug is used to treat 'Paget Disease' of bone to reduce high bone turnover?", "Bisphosphonates or Calcitonin", "Aspirin", "Vitamin C", "None", "Reduces the overactive bone resorption/formation cycles."],
+        ["'Sulfasalazine' is used in RA and IBD; it is a combination of 5-ASA and:", "Sulfapyridine", "Aspirin", "Ibuprofen", "Penicillin", "Sulfapyridine acts as the carrier to the colon."],
+        ["Which DMARD can cause 'Ocular Toxicity' (Retinopathy) requiring regular eye exams?", "Hydroxychloroquine", "Methotrexate", "Leflunomide", "Azathioprine", "Used for SLE and RA; can deposit in the pigment layer of the retina."],
+        ["'Azathioprine' is converted to which active metabolite?", "6-Mercaptopurine", "Aspirin", "GABA", "None", "Inhibits purine synthesis; watch out for TPMT deficiency."],
+        ["Which drug is a recombinant 'Urate Oxidase' used for tumor lysis syndrome?", "Rasburicase", "Allopurinol", "Colchicine", "Probenecid", "Converts uric acid to the highly soluble allantoin."],
+        ["'Febuxostat' is a ______ Xanthine Oxidase inhibitor compared to Allopurinol.", "Non-purine / More selective", "Purine analog", "Uricosuric", "None", "Used when allopurinol is not tolerated or ineffective."],
+        ["Which NSAID is used IV to close a Patent Ductus Arteriosus (PDA) in neonates?", "Indomethacin", "Ibuprofen", "Aspirin", "Naproxen", "Inhibits the prostaglandins keeping the duct open."],
+        ["'Acetaminophen' (Paracetamol) lacks which property of NSAIDs?", "Anti-inflammatory", "Analgesic", "Antipyretic", "None", "It is NOT an NSAID because it doesn't inhibit peripheral COX significantly."],
+        ["What is the specific antidote for 'Acetaminophen' toxicity?", "N-Acetylcysteine", "Naloxone", "Flumazenil", "Atropine", "Replenishes glutathione to neutralize the toxic NAPQI metabolite."],
+        ["Which drug class can cause 'Tendon Rupture' (especially Achilles)?", "Fluoroquinolones (Antibiotics)", "Steroids", "NSAIDs", "Bisphosphonates", "Ciprofloxacin/Levofloxacin are the most common culprits."],
+        ["'Botulinum Toxin' (Botox) treats focal dystonia/spasticity by:", "Inhibiting ACh release", "Blocking receptors", "Destroying nerves", "None", "Cleaves SNARE proteins at the NMJ."],
+        ["Which drug is used for 'Hypocalcemia' and 'Hyperkalemia' to stabilize the heart?", "Calcium Gluconate", "Furosemide", "Lisinopril", "Insulin", "Stabilizes membrane potential during electrolyte crises."],
+        ["'Gold Salts' (Auranofin) are an older treatment for RA that primarily affects:", "Macrophage function", "DNA", "Bones", "Calcium", "Rarely used now due to high toxicity (kidney/skin)."],
+        ["Which drug is an 'IL-6 Receptor Antagonist' for severe RA?", "Tocilizumab", "Infliximab", "Etanercept", "Anakinra", "A potent biological used when TNF blockers fail."],
+        ["'Etanercept' is a 'Fusion Protein' that acts as a:", "Soluble TNF-receptor 'Decoy'", "Monoclonal antibody", "Enzyme", "Vitamin", "Binds TNF before it can reach the cell receptor."],
+        ["'Abatacept' treats RA by inhibiting:", "T-cell activation (CTLA-4-Ig)", "B-cells", "COX-2", "None", "Blocks the co-stimulatory signal between APCs and T-cells."],
+        ["Which drug is a 'Dopamine D2 agonist' that can help in NMS?", "Bromocriptine", "Haloperidol", "Clozapine", "Lithium", "Used alongside Dantrolene for management."],
+        ["'Methocarbamol' is used for:", "Acute muscle spasms (Skeletal Muscle Relaxant)", "Bone growth", "Gout", "Diabetes", "Acts as a general CNS depressant."],
+        ["Which drug class can cause 'Blue Sclera' as a side effect (hint: it's a bone drug variant)?", "None (trick question; blue sclera is OI, but Bisphosphonates can cause inflammation)", "Alendronate", "Aspirin", "None", "Osteogenesis imperfecta is the disease, but drugs don't cause it."],
+        ["'Calcitonin' Nasal Spray is used for:", "Osteoporosis / Paget's", "Asthma", "High BP", "None", "Less effective than bisphosphonates but useful for bone pain."],
+        ["Which hormone is 'Catabolic' to bone in high doses?", "Glucocorticoids (Cortisol)", "Estrogen", "GH", "Calcitonin", "Chronic high levels destroy the bone matrix."],
+        ["Which drug inhibits '11-beta-HSD' in the skin (Topical steroid use)?", "None (standard topical steroids bypass this)", "Prednisone", "Lidocaine", "None", "Focuses on the delivery mechanism of topical anti-inflammatories."],
+        ["'Ketorolac' is a very potent NSAID often used IV for:", "Short-term Post-operative Pain", "Chronic RA", "Asthma", "Gout", "Use is limited to 5 days due to high renal/GI risk."],
+        ["'Diclofenac' is commonly used as a topical gel (Voltaren) for:", "Local Osteoarthritis pain", "Systemic RA", "Cough", "None", "Reduces systemic side effects significantly."],
+        ["'Meloxicam' is slightly more selective for which enzyme?", "COX-2", "COX-1", "Lipoxygenase", "Aromatase", "Allows for once-daily dosing with better GI tolerance."],
+        ["Which drug class can 'Mask' the inflammation of a joint infection?", "Corticosteroids", "NSAIDs", "Antibiotics", "Bisphosphonates", "Reduces redness and pain, making diagnosis difficult."],
+        ["'Cinacalcet' is used for Hyperparathyroidism by mimicking which ion?", "Calcium", "Sodium", "Potassium", "Iron", "A 'calcimimetic' that signals the gland to stop PTH."],
+        ["Which drug is a 'Phosphodiesterase-4' inhibitor for Psoriatic Arthritis?", "Apremilast", "Sildenafil", "Milrinone", "Theophylline", "Oral therapy for skin and joint symptoms."],
+        ["'Ustekinumab' targets which cytokines in Psoriatic Arthritis?", "IL-12 and IL-23", "TNF", "IL-1", "IL-6", "Monoclonal antibody that blocks the common p40 subunit."],
+        ["'Secukinumab' targets which cytokine?", "IL-17A", "TNF", "IL-6", "IL-1", "Highly effective for psoriasis and ankylosing spondylitis."],
+        ["Which drug is used for 'Hypocalcemia' after parathyroidectomy?", "Calcium Gluconate + Calcitriol", "Furosemide", "PTH only", "None", "Requires both calcium and its active absorbing vitamin."],
+        ["'Sevelamer' is a non-absorbable drug used for:", "Phosphate Binding in Renal Failure", "Gout", "Diabetes", "Fat loss", "Prevents hyperphosphatemia which causes bone disease."],
+        ["'Probenecid' can also be used to prolong the half-life of:", "Penicillin", "Insulin", "Aspirin", "Digoxin", "By inhibiting its tubular secretion in the kidney."],
+        ["Which drug treats 'Chronic' gout and is a recombinant uricase?", "Pegloticase", "Rasburicase", "Allopurinol", "Colchicine", "Pegylated to allow for longer half-life and reduced immunogenicity."],
+        ["'NSAID-induced Gastropathy' is due to deficiency of:", "Prostaglandin E2 (PGE2)", "Acid", "Protein", "Bile", "PGE2 is protective for the gastric mucosa."],
+        ["Which drug is a 'Proton Pump Inhibitor' given with NSAIDs for protection?", "Omeprazole", "Sucralfate", "Misoprostol", "Cimetidine", "The standard co-therapy to prevent ulcers."],
+        ["'Plicamycin' (Mithramycin) is an antibiotic sometimes used for:", "Severe Hypercalcemia or Paget's", "TB", "Pneumonia", "Skin infection", "Potent but toxic inhibitor of osteoclasts."],
+        ["'Strontium Ranelate' treats osteoporosis by:", "Dual action: Building bone and stopping resorption", "Only stopping", "Only building", "None", "Used in Europe; has cardiovascular concerns."],
+        ["Which drug class can cause 'Esophageal Cancer' risk (Theoretical/Long term)?", "Bisphosphonates (due to irritation)", "NSAIDs", "Laxatives", "PPIs", "Due to chronic direct contact if taken incorrectly."],
+        ["'Misoprostol' side effect that often limits use is:", "Diarrhea", "Hypertension", "Hair loss", "Cough", "Occurs in up to 30% of patients."],
+        ["'Leflunomide' has a very long half-life; how is it cleared in an emergency?", "Cholestyramine (Bile binding)", "Dialysis", "Charcoal", "None", "Binding the drug in the enterohepatic circulation."],
+        ["Which DMARD is also used as an antimalarial?", "Hydroxychloroquine", "Methotrexate", "Sulfasalazine", "Penicillamine", "Safe in pregnancy compared to other DMARDs."],
+        ["'Penicillamine' is a chelating agent used for Wilson's and:", "Severe Rheumatoid Arthritis (rarely now)", "Gout", "Osteoporosis", "None", "Reduces collagen cross-linking."],
+        ["Which drug class is 'Contraindicated' in patients with CHF for RA?", "TNF inhibitors (Etanercept/Infliximab)", "Methotrexate", "Aspirin", "Prednisone", "Can worsen or trigger heart failure."],
+        ["'Denosumab' is given via which route?", "Subcutaneous injection every 6 months", "Oral daily", "IV monthly", "None", "Very convenient for compliance."],
+        ["Which drug is a 'Vitamin D2' supplement?", "Ergocalciferol", "Cholecalciferol (D3)", "Calcitriol", "None", "Derived from plants/fungi."],
+        ["Which drug is a 'Vitamin D3' supplement?", "Cholecalciferol", "Ergocalciferol", "Dihydrotachysterol", "None", "The form synthesized in human skin."],
+        ["'Bone pain' in Vitamin D deficiency is due to:", "Inadequate mineralization of osteoid", "Too much calcium", "Nerve death", "None", "Osteoid is soft and painful when pressed."],
+        ["'Risedronate' and 'Ibandronate' are types of:", "Bisphosphonates", "Biologics", "NSAIDs", "Steroids", "Common alternatives to alendronate."],
+        ["Which muscle relaxant acts on the 'Ryanodine' receptor?", "Dantrolene", "Baclofen", "Diazepam", "Succinylcholine", "Crucial for anesthesia safety."],
+        ["'Sugammadex' is a new drug used to:", "Reverse Rocuronium/Vecuronium (Encapsulation)", "Treat Gout", "Stop Bleeding", "None", "Works instantly by trapping the drug molecules."],
+        ["Which neuromuscular blocker is metabolized by 'Pseudocholinesterase'?", "Succinylcholine", "Atracurium", "Pancuronium", "Rocuronium", "Deficiency leads to prolonged apnea."],
+        ["'Atracurium' is unique because it undergoes:", "Hofmann Elimination (Spontaneous)", "Liver metabolism", "Kidney excretion", "None", "Safe for patients with renal or hepatic failure."],
+        ["'Cisatracurium' is a stereoisomer of atracurium with:", "Fewer side effects (no histamine release)", "More pain", "Short duration", "None", "The preferred isomer for ICU patients."],
+        ["'Mivacurium' is a short-acting non-depolarizing blocker metabolized by:", "Butyrylcholinesterase", "Liver", "Kidney", "Blood", "Duration is approx. 15-20 mins."],
+        ["'Neostigmine' is often given with ______ to prevent bradycardia.", "Atropine or Glycopyrrolate", "Adrenaline", "Lidocaine", "Insulin", "Anticholinergics block the muscarinic side effects."],
+        ["Which drug is a 'Mast Cell Stabilizer' for allergic joints (rare use)?", "Cromolyn", "NSAIDs", "Steroids", "None", "Prevents histamine release."],
+        ["'Piroxicam' is an NSAID with a very ______ half-life.", "Long (50 hours)", "Short", "1 hour", "None", "Increased risk of GI side effects in the elderly."],
+        ["Which NSAID is 'Irreversible' in its action?", "Aspirin", "Ibuprofen", "Naproxen", "Indomethacin", "Acetylation of the COX enzyme."],
+        ["'Rofecoxib' (Vioxx) was withdrawn from the market due to:", "Increased risk of Myocardial Infarction", "Liver failure", "Blindness", "None", "Found to cause more heart attacks than other NSAIDs."],
+        ["Which drug treats 'Chronic' joint pain by inhibiting 'Substance P'?", "Capsaicin (Topical)", "Aspirin", "Morphine", "Lidocaine", "Derived from chili peppers; desensitizes nociceptors."],
+        ["'Glucosamine' and 'Chondroitin' are supplements used for:", "Osteoarthritis (Cartilage support)", "Gout", "RA", "Fractures", "Mixed evidence on effectiveness but very popular."],
+        ["Which drug is a 'Catabolic' hormone for muscle?", "Glucocorticoids (Cortisol)", "Testosterone", "Insulin", "None", "Leads to muscle wasting with long-term use."],
+        ["'Nandrolone' is an anabolic steroid that:", "Builds muscle mass and bone", "Causes gout", "Stops pain", "None", "Used in cases of severe wasting or anemia."],
+        ["Which drug class can cause 'Hypophosphatemia' (Low Phosphate)?", "Aluminum Antacids", "NSAIDs", "Steroids", "None", "Bind phosphate in the gut, leading to bone softening."],
+        ["'Parathyroid Hormone' (PTH) intermittent dosing ______ bone; continuous dose ______ bone.", "Builds / Destroys", "Destroys / Builds", "Both destroy", "Both build", "The 'Anabolic Window' concept."],
+        ["'Focal Dystonia' is often treated with:", "Botulinum Toxin", "Aspirin", "Calcium", "Magnesium", "Local injection for relief."],
+        ["'Musculoskeletal Pharmacology' is the science of:", "Managing pain, inflammation, and structural integrity", "Only bones", "Only nerves", "None", "Crucial for physical rehabilitation and surgery."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Pharma-Insight:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Magnificent, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: MSK Pharmacologist 💊" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

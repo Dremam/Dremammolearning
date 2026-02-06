@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | ENDOCRINE PHARMA 100 PRO</title>
+    <style>
+        :root { --primary: #e67e22; --accent: #d35400; --success: #27ae60; --bg: #fffaf0; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #fffaf0; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: #d63031 !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #fffaf0; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake Endocrine Pharma Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">Endocrine Pharmacology: 100 Clinical MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["Which type of insulin has the fastest onset of action?", "Insulin Lispro", "Regular Insulin", "NPH Insulin", "Insulin Glargine", "Lispro, Aspart, and Glulisine are rapid-acting analogs."],
+        ["Which insulin is 'peakless' and provides a steady basal level for 24 hours?", "Insulin Glargine", "NPH", "Regular", "Insulin Aspart", "Glargine and Detemir are long-acting basal insulins."],
+        ["What is the primary mechanism of action of 'Metformin'?", "Inhibition of hepatic gluconeogenesis", "Stimulation of insulin release", "Blocking sugar absorption", "Increasing glucagon", "It also increases peripheral glucose sensitivity via AMPK activation."],
+        ["Which class of oral hypoglycemics carries the highest risk of 'Hypoglycemia'?", "Sulfonylureas", "Biguanides (Metformin)", "DPP-4 Inhibitors", "Thiazolidinediones", "They directly stimulate insulin secretion regardless of blood sugar levels."],
+        ["'Glipizide' and 'Glyburide' belong to which class?", "Sulfonylureas (Second generation)", "Biguanides", "Meglitinides", "SGLT2 inhibitors", "They close ATP-sensitive K+ channels in Beta cells."],
+        ["Which drug is a 'Thiazolidinedione' (TZD) that activates PPAR-gamma?", "Pioglitazone", "Metformin", "Acarbose", "Sitagliptin", "Increases insulin sensitivity in adipose and muscle tissue."],
+        ["What is a major side effect/contraindication for TZDs like Pioglitazone?", "Heart Failure (Fluid retention)", "Lactic acidosis", "Cough", "Vitamin B12 deficiency", "They cause weight gain and edema."],
+        ["'Exenatide' and 'Liraglutide' act as:", "GLP-1 Receptor Agonists", "DPP-4 Inhibitors", "SGLT2 Inhibitors", "Alpha-glucosidase inhibitors", "They are 'Incretin mimetics' that promote glucose-dependent insulin release."],
+        ["Which drug class inhibits the enzyme that breaks down natural GLP-1?", "DPP-4 Inhibitors (Gliptins)", "GLP-1 Agonists", "Biguanides", "Sulfonylureas", "Examples include Sitagliptin and Vildagliptin."],
+        ["'Canagliflozin' works by inhibiting which transporter in the kidney?", "SGLT2", "GLUT4", "Na+/K+ Pump", "Loop transporter", "Promotes glucose excretion in the urine (Glucosuria)."],
+        ["What is a common side effect of SGLT2 inhibitors?", "Urinary Tract Infections (UTIs)", "Hypoglycemia", "Weight gain", "Hypertension", "Sugar in urine promotes bacterial and yeast growth."],
+        ["Which drug is used for the treatment of 'Hypothyroidism'?", "Levothyroxine (T4)", "Propylthiouracil", "Methimazole", "Radioactive Iodine", "Synthetic T4 is the standard of care."],
+        ["'Methimazole' and 'Propylthiouracil' (PTU) work by inhibiting:", "Thyroid Peroxidase (TPO)", "Iodine absorption", "TSH receptors", "Thyroglobulin synthesis", "They block the organification and coupling of thyroid hormones."],
+        ["Which anti-thyroid drug is preferred in the FIRST trimester of pregnancy?", "Propylthiouracil (PTU)", "Methimazole", "Radioactive Iodine", "Levothyroxine", "PTU is less teratogenic early on; Methimazole is preferred later."],
+        ["'Propranolol' is used in Hyperthyroidism (Thyroid Storm) primarily to:", "Block sympathetic symptoms and T4 to T3 conversion", "Lower TSH", "Increase iodine", "Kill thyroid cells", "Controls tachycardia and tremors."],
+        ["Which drug is the treatment of choice for 'Adrenal Insufficiency' (Addison's)?", "Hydrocortisone + Fludrocortisone", "Dexamethasone only", "Prednisone only", "Insulin", "Hydrocortisone replaces cortisol; Fludrocortisone replaces aldosterone."],
+        ["Which corticosteroid has the highest 'Mineralocorticoid' (salt-retaining) potency?", "Fludrocortisone", "Dexamethasone", "Betamethasone", "Methylprednisolone", "Used specifically for volume replacement."],
+        ["'Dexamethasone' is used in the 'Dexamethasone Suppression Test' to diagnose:", "Cushing's Syndrome", "Addison's", "Diabetes", "Graves", "Helps differentiate the source of excess cortisol."],
+        ["Which drug is a 'Somatostatin Analog' used for Acromegaly?", "Octreotide", "Somatropin", "Pegvisomant", "Bromocriptine", "Inhibits GH release from the pituitary."],
+        ["'Pegvisomant' treats Acromegaly by:", "Blocking GH Receptors", "Inhibiting GH release", "Increasing Insulin", "Lowering IGF-1 directly", "A GH receptor antagonist."],
+        ["Which drug is used to induce 'Ovulation' by blocking estrogen receptors in the hypothalamus?", "Clomiphene", "Tamoxifen", "Letrozole", "Progesterone", "Triggers increased GnRH, FSH, and LH."],
+        ["'Tamoxifen' is a SERM used primarily for:", "ER-positive Breast Cancer", "Osteoporosis", "Diabetes", "Asthma", "Acts as an antagonist in breast and agonist in bone/uterus."],
+        ["Which drug is a 'Proton Pump Inhibitor' for the thyroid (hypothetically) - meaning it blocks the final step?", "There is no such drug (Methimazole is closest)", "Levothyroxine", "Amiodarone", "None", "Trick question: Methimazole blocks synthesis, not release."],
+        ["'Spironolactone' is used in PCOS to treat:", "Hirsutism (due to anti-androgen effect)", "Diabetes", "Weight gain", "None", "Blocks androgen receptors and inhibits 5-alpha reductase."],
+        ["Which drug is a 'Vitamin D Analog' used in secondary hyperparathyroidism?", "Calcitriol", "Ergocalciferol", "Cinacalcet", "Calcium gluconate", "The active form of Vitamin D."],
+        ["'Cinacalcet' works as a:", "Calcimimetic (sensitizes Ca-sensing receptors)", "Calcium supplement", "PTH analog", "Phosphate binder", "Lowers PTH without increasing calcium."],
+        ["Which drug is used for 'Diabetes Insipidus' (Central)?", "Desmopressin (DDAVP)", "Furosemide", "Metformin", "Vasopressin only", "An ADH analog with less pressor activity."],
+        ["'Bromocriptine' and 'Cabergoline' are used for Prolactinomas as:", "Dopamine (D2) Agonists", "Dopamine Antagonists", "Serotonin agonists", "None", "Dopamine naturally inhibits prolactin release."],
+        ["Which drug is used for 'Preterm Labor' to accelerate fetal lung maturity?", "Betamethasone / Dexamethasone", "Oxytocin", "Terbutaline", "Magnesium", "Stimulates surfactant production in the fetus."],
+        ["'Mifepristone' (RU-486) acts as an antagonist at which receptors?", "Progesterone and Glucocorticoid", "Estrogen", "Androgen", "Insulin", "Used for medical abortion and Cushing's."],
+        ["Which drug is an 'Aromatase Inhibitor' used for breast cancer in postmenopausal women?", "Anastrozole (or Letrozole)", "Tamoxifen", "Finasteride", "Flutamide", "Blocks the conversion of androgens to estrogens."],
+        ["'Finasteride' treats BPH and male-pattern baldness by inhibiting:", "5-alpha Reductase", "Aromatase", "COX-2", "PDE-5", "Prevents conversion of Testosterone to DHT."],
+        ["'Flutamide' and 'Bicalutamide' are:", "Androgen Receptor Antagonists", "Progestins", "Estrogen agonists", "None", "Used in the treatment of prostate cancer."],
+        ["Which drug is used to treat 'Hypercalcemia of Malignancy'?", "Bisphosphonates (e.g., Zoledronate)", "Calcium", "Vitamin D", "PTH", "Inhibits osteoclast activity."],
+        ["'Alendronate' (Fosamax) side effect of concern is:", "Esophageal Ulceration", "Diarrhea", "Hypertension", "Hair loss", "Patients must stay upright for 30 mins after taking."],
+        ["Which drug is a 'GnRH Analog' used for prostate cancer (continuous dose)?", "Leuprolide", "Clomiphene", "Oxytocin", "Prednisone", "Initial flare followed by down-regulation of receptors."],
+        ["'Danazol' is a synthetic androgen used for:", "Endometriosis and Hereditary Angioedema", "Diabetes", "Pregnancy", "Thyroid", "Suppresses the pituitary-ovarian axis."],
+        ["Which drug is a 'Bisphosphonate' that can cause jaw osteonecrosis?", "Zoledronic Acid", "Metformin", "Aspirin", "Insulin", "Rare but serious side effect of high-dose IV bisphosphonates."],
+        ["'Teriparatide' is a recombinant version of:", "PTH (Parathyroid Hormone)", "GH", "ADH", "Insulin", "The only drug that 'builds' new bone (anabolic)."],
+        ["What is the main side effect of 'Radioactive Iodine' (I-131) treatment?", "Hypothyroidism", "Cancer", "Hyperthyroidism", "None", "Most patients eventually require T4 replacement."],
+        ["'Lugol's Solution' (Potassium Iodide) is used before thyroid surgery to:", "Decrease vascularity and size of the gland", "Increase hormone", "Kill bacteria", "None", "The 'Wolff-Chaikoff effect' causes temporary shutdown."],
+        ["Which drug class can cause 'Lactic Acidosis' especially in renal failure?", "Biguanides (Metformin)", "Sulfonylureas", "Gliptins", "TZDs", "Rare but fatal; Metformin is cleared by the kidneys."],
+        ["'Acarbose' works by inhibiting:", "Alpha-glucosidase in the gut", "Insulin breakdown", "Glucagon release", "None", "Delays carbohydrate absorption; causes bloating."],
+        ["Which drug is a 'Meglitinide' used for post-prandial glucose control?", "Repaglinide", "Metformin", "Pioglitazone", "Sitagliptin", "Short-acting insulin secretagogue."],
+        ["'Pramlintide' is a synthetic analog of:", "Amylin", "Insulin", "Glucagon", "Somatostatin", "Injectable used with insulin to slow gastric emptying."],
+        ["Which drug is used to treat 'SIADH' by blocking V2 receptors?", "Tolvaptan (or Conivaptan)", "ADH", "Desmopressin", "Lisinopril", "Promotes 'aquaresis' (water loss without salt loss)."],
+        ["'Ketoconazole' can be used in Cushing's because it:", "Inhibits steroid synthesis (CYP450 enzymes)", "Increases cortisol", "Blocks ACTH", "None", "Also an antifungal drug."],
+        ["'Metyrapone' inhibits which enzyme in the adrenal cortex?", "11-beta hydroxylase", "Aromatase", "5-alpha reductase", "None", "Used in the diagnosis and treatment of Cushing's."],
+        ["Which drug is an 'Inhaled' rapid-acting insulin?", "Afrezza", "Lispro", "NPH", "Lantus", "Contraindicated in asthma and COPD."],
+        ["'Glucagon' (IM/SC) is the emergency treatment for:", "Severe Hypoglycemia in an unconscious patient", "High sugar", "Asthma", "None", "Works by mobilizing liver glycogen."],
+        ["Which drug is a 'Selective Estrogen Receptor Modulator' (SERM) for Osteoporosis?", "Raloxifene", "Tamoxifen", "Clomiphene", "Fulvestrant", "Agonist in bone, antagonist in breast/uterus (no cancer risk)."],
+        ["'Denosumab' is a monoclonal antibody used for osteoporosis that targets:", "RANKL", "PTH", "Calcium", "Vitamin D", "Inhibits osteoclast maturation."],
+        ["Which hormone is used to treat 'Pituitary Dwarfism'?", "Somatropin (rhGH)", "Somatostatin", "Thyroxine", "Insulin", "Recombinant human growth hormone."],
+        ["'Cosyntropin' is a synthetic version of:", "ACTH", "TSH", "FSH", "LH", "Used in the ACTH stimulation test for Addison's."],
+        ["Which drug can cause 'Fat Redistribution' (Cushingoid features)?", "Chronic Glucocorticoids (e.g., Prednisone)", "Insulin", "Metformin", "Aspirin", "The most common cause of Cushing's syndrome."],
+        ["'Propylthiouracil' has a 'Black Box Warning' for:", "Severe Hepatotoxicity", "Kidney failure", "Blindness", "Cough", "Methimazole is usually preferred for this reason."],
+        ["'L-Thyroxine' should be taken:", "On an empty stomach (30-60 mins before breakfast)", "With food", "At bedtime with milk", "None", "Food and calcium interfere with absorption."],
+        ["Which drug class can 'Mask' the symptoms of hypoglycemia?", "Beta-blockers", "ACE inhibitors", "CCBs", "Statins", "Blocking tachycardia/tremors that warn of low sugar."],
+        ["'Metformin' does NOT cause weight gain.", "True", "False", "None", "None", "It is usually weight-neutral or helps with weight loss."],
+        ["'Thiazolidinediones' can increase the risk of which type of fractures?", "Distal limb/Long bone fractures in women", "Spine", "Skull", "None", "Due to effects on bone marrow stem cells."],
+        ["'Sitagliptin' (Januvia) is associated with a rare risk of:", "Acute Pancreatitis", "Liver failure", "LUNG cancer", "Gout", "Requires monitoring for abdominal pain."],
+        ["Which SGLT2 inhibitor was the first to show cardiovascular benefits?", "Empagliflozin", "Canagliflozin", "Dapagliflozin", "None", "Reduced hospitalizations for heart failure."],
+        ["'Somatostatin' (natural) is rarely used because:", "It has a very short half-life (minutes)", "It's too expensive", "It's toxic", "None", "Octreotide is the long-acting alternative."],
+        ["'Desmopressin' is also used to treat which bleeding disorder?", "Von Willebrand Disease Type 1", "Hemophilia B", "DIC", "None", "Releases stored vWF and Factor VIII from endothelium."],
+        ["'Oxytocin' (Pitocin) is used for:", "Labor induction and stopping postpartum hemorrhage", "Growing tall", "Treating diabetes", "None", "High doses can cause water intoxication (ADH-like effect)."],
+        ["'Ethinyl Estradiol' is the most common component of:", "Combined Oral Contraceptives", "Asthma inhalers", "Insulin mix", "None", "Highly potent synthetic estrogen."],
+        ["Which progestin is known for its 'Anti-mineralocorticoid' and anti-androgen effects?", "Drospirenone", "Levonorgestrel", "Norethindrone", "Medroxyprogesterone", "Found in Yaz/Yasmin; can cause hyperkalemia."],
+        ["'Morning-after pill' (Plan B) typically contains high-dose:", "Levonorgestrel", "Estrogen only", "Oxytocin", "None", "Works by delaying ovulation."],
+        ["'Ulipristal' is a Selective Progesterone Receptor Modulator used for:", "Emergency Contraception (up to 5 days)", "Abortion", "Labor", "None", "More effective than levonorgestrel in later windows."],
+        ["'Finasteride' should NOT be handled by pregnant women because:", "It can cause feminization of a male fetus", "It causes rash", "It causes headache", "None", "Absorbed through skin and blocks DHT."],
+        ["Which drug is a 'GnRH Antagonist' used for IVF to prevent premature LH surge?", "Ganirelix / Cetrorelix", "Leuprolide", "Clomiphene", "None", "Immediate suppression without the 'flare' effect."],
+        ["'Cinacalcet' is primarily used in which condition?", "Secondary hyperparathyroidism in Dialysis patients", "Rickets", "Gout", "Diabetes", "Lowers PTH by mimicking calcium."],
+        ["Which drug is an 'Amylin Analog' that CANNOT be mixed in the same syringe as insulin?", "Pramlintide", "Exenatide", "Liraglutide", "None", "pH differences lead to precipitation."],
+        ["'Sulfonylureas' are ineffective in Type 1 Diabetes because:", "They require functioning Beta cells to work", "They are too weak", "They cause coma", "None", "Type 1 has no beta cells to stimulate."],
+        ["What is the most common side effect of 'Metformin'?", "GI upset (Diarrhea, Nausea)", "Hypoglycemia", "Weight gain", "Rash", "Usually improves over time or with extended-release forms."],
+        ["'Incretin' hormones are released from the ______ after eating.", "Gastrointestinal Tract", "Brain", "Pancreas", "Liver", "Explain why oral glucose works better than IV."],
+        ["'Glimepiride' is which generation of Sulfonylurea?", "Third Generation", "First", "Second", "Fourth", "Potent and used once daily."],
+        ["Which drug is used for 'Hyperprolactinemia' and is safer in pregnancy?", "Bromocriptine", "Cabergoline", "Octreotide", "None", "Cabergoline is more effective but less studied in pregnancy."],
+        ["'Vasopressin' acts on V1 receptors to cause:", "Vasoconstriction", "Water reabsorption", "Milk ejection", "None", "V2 is for water; V1 is for blood vessels."],
+        ["'Spironolactone' is the drug of choice for which endocrine tumor?", "Conn Syndrome (Aldosteronoma)", "Insulinoma", "Pheochromocytoma", "None", "Medical management of hyperaldosteronism."],
+        ["Which drug treats 'Hypercholesterolemia' but is also an Endocrine concern?", "Statins", "Niacin", "Bile acid resins", "None", "Can slightly increase the risk of developing diabetes."],
+        ["'Liothyronine' is a synthetic version of:", "T3", "T4", "TSH", "Iodine", "Rapid acting but shorter duration than Levothyroxine."],
+        ["'Propylthiouracil' also inhibits the ______ conversion of T4 to T3.", "Peripheral", "Central", "Hepatic only", "None", "Provides an extra benefit in thyroid storm."],
+        ["Which drug is a 'Mineralocorticoid Receptor Antagonist' that is more selective than Spironolactone?", "Eplerenone", "Amiloride", "Triamterene", "None", "Does not cause gynecomastia."],
+        ["'Growth Hormone' (Somatropin) is contraindicated in:", "Active Malignancy", "Short stature", "Turner syndrome", "None", "It can promote the growth of existing tumors."],
+        ["'Lanreotide' is a long-acting analog of:", "Somatostatin", "Insulin", "ADH", "None", "Used for acromegaly and carcinoid tumors."],
+        ["'Li-Fraumeni' patients should avoid which osteoporosis drug?", "Teriparatide", "Alendronate", "Calcium", "None", "Risk of osteosarcoma (seen in rat studies)."],
+        ["'Calcitonin' (Salmon) can be administered via:", "Nasal Spray", "Oral tablet", "Inhalation", "None", "Commonly used for Paget's or osteoporosis."],
+        ["Which drug is used for 'Hypocalcemia' after thyroid surgery?", "Calcium Gluconate (IV)", "PTH", "Calcitonin", "None", "Rapid replacement of calcium."],
+        ["'Sevelamer' is a phosphate binder used in renal failure that is:", "Non-calcium based", "Calcium-rich", "A vitamin", "None", "Prevents hyperphosphatemia without raising calcium."],
+        ["'Metformin' use is restricted when GFR falls below:", "30 mL/min", "60", "90", "10", "Due to the increased risk of lactic acidosis."],
+        ["Which GLP-1 agonist is given 'Once Weekly'?", "Dulaglutide / Semaglutide", "Exenatide (regular)", "Liraglutide", "None", "Improves patient compliance significantly."],
+        ["'Orlistat' can cause deficiency of which vitamins?", "Fat-soluble (A, D, E, K)", "B complex", "Vitamin C", "None", "Since it prevents fat absorption."],
+        ["'Dexamethasone' has practically ZERO mineralocorticoid activity.", "True", "False", "None", "None", "Purely glucocorticoid, unlike hydrocortisone."],
+        ["'Adrenal Crisis' is treated with high-dose IV:", "Hydrocortisone and Saline", "Insulin", "Glucose only", "Thyroxine", "A life-threatening emergency."],
+        ["Which drug is a 'Potassium sparing diuretic' used for Liddle's Syndrome (pseudoaldosteronism)?", "Amiloride", "Spironolactone", "Furosemide", "None", "Blocks the ENaC channel directly."],
+        ["'Endocrine Pharmacology' focuses on:", "Restoring or blocking hormonal balance", "Surgery", "Bone setting", "None", "The science of chemical regulation."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Pharma-Insight:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Magnificent, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Endocrine Pharmacologist 💊" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

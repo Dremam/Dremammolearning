@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | GIT PHARMACOLOGY 100 PRO</title>
+    <style>
+        :root { --primary: #1b5e20; --accent: #2ecc71; --success: #27ae60; --bg: #f1f8e9; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #f1f8e9; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: #d63031 !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #f1f8e9; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake GIT Pharma Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">GIT Pharmacology: 100 Clinical MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["Which class of drugs is the most potent inhibitor of gastric acid secretion?", "Proton Pump Inhibitors (PPIs)", "H2 Receptor Antagonists", "Antacids", "Sucralfate", "PPIs like Omeprazole irreversibly block the H+/K+ ATPase pump."],
+        ["What is the mechanism of action of 'Cimetidine'?", "H2 Receptor Antagonist", "PPI", "Prokinetic", "Antispasmodic", "It competitively inhibits histamine at the H2 receptors on parietal cells."],
+        ["Which PPI is available as an IV formulation for acute GI bleeding?", "Pantoprazole", "Omeprazole", "Rabeprazole", "Lansoprazole", "Commonly used in hospitals for stress ulcer prophylaxis."],
+        ["Which drug is a 'Mucosal Protective Agent' that requires an acidic pH to polymerize?", "Sucralfate", "Misoprostol", "Bismuth", "Aluminum hydroxide", "It forms a protective paste over the ulcer bed."],
+        ["'Misoprostol' is a synthetic analog of which prostaglandin?", "PGE1", "PGI2", "PGF2a", "TXA2", "Used to prevent NSAID-induced gastric ulcers."],
+        ["What is a major contraindication for the use of 'Misoprostol'?", "Pregnancy", "Diarrhea", "Hypertension", "Asthma", "It causes uterine contractions and can induce abortion."],
+        ["Which drug is used in 'Triple Therapy' for H. pylori infection?", "Clarithromycin + Amoxicillin + PPI", "Ciprofloxacin + PPI", "Metronidazole only", "Aspirin + PPI", "Standard regimen to eradicate the bacteria."],
+        ["'Metoclopramide' works primarily as an antagonist at which receptors?", "Dopamine D2 Receptors", "Serotonin 5-HT3", "Muscarinic M1", "Histamine H1", "It has both prokinetic and anti-emetic effects."],
+        ["What is a serious extrapyramidal side effect of Metoclopramide?", "Tardive Dyskinesia", "Cough", "Diarrhea", "Hypertension", "Due to central D2 receptor blockade."],
+        ["Which drug is a selective 5-HT3 receptor antagonist used for chemo-induced vomiting?", "Ondansetron", "Metoclopramide", "Promethazine", "Domperidone", "Highly effective for preventing nausea in cancer patients."],
+        ["'Domperidone' is preferred over Metoclopramide in Parkinson's patients because:", "It does not cross the Blood-Brain Barrier", "It is stronger", "It is cheaper", "None", "Does not worsen movement disorders."],
+        ["Which class of laxatives works by pulling water into the intestinal lumen by osmosis?", "Osmotic Laxatives (e.g., Lactulose)", "Bulk-forming", "Stimulants", "Stool softeners", "Example: Magnesium hydroxide or Lactulose."],
+        ["'Loperamide' (Imodium) is used for diarrhea; what is its mechanism?", "Mu-opioid receptor agonist", "Anticholinergic", "Antibiotic", "PPI", "Slows intestinal motility without significant CNS effects."],
+        ["Which drug is a 'Bulk-forming' laxative?", "Psyllium (Metamucil)", "Bisacodyl", "Docusate", "Mineral oil", "Absorbs water and increases stool mass."],
+        ["'Bismuth Subsalicylate' can cause which harmless side effect?", "Blackening of tongue and stool", "Blue skin", "Green urine", "None", "May be mistaken for GI bleeding (melena)."],
+        ["Which drug is a 'Chloride Channel Activator' used for chronic constipation?", "Lubiprostone", "Linaclotide", "Lactulose", "Senna", "Increases fluid secretion into the gut."],
+        ["'Linaclotide' treats IBS-C by activating which enzyme?", "Guanylate Cyclase-C", "Adenylate Cyclase", "ATPase", "COX-2", "Increases cGMP, leading to secretion and reduced pain."],
+        ["Which 5-HT4 agonist is used for chronic idiopathic constipation?", "Prucalopride", "Alosetron", "Ondansetron", "Granisetron", "Stimulates the peristaltic reflex."],
+        ["'Alosetron' is a 5-HT3 antagonist used specifically for:", "Severe IBS with Diarrhea in women", "Constipation", "Vomiting", "Reflux", "Has restricted use due to risk of ischemic colitis."],
+        ["Which drug is used to treat 'Inflammatory Bowel Disease' (IBD) and contains 5-ASA?", "Sulfasalazine", "Prednisone", "Metronidazole", "Omeprazole", "The active part (Mesalamine) acts locally in the colon."],
+        ["'Infliximab' is a monoclonal antibody used in Crohn's that targets:", "TNF-alpha", "IL-5", "IgE", "CD20", "A potent biological therapy for refractory IBD."],
+        ["Which drug is used for 'Motion Sickness' and is a Muscarinic antagonist?", "Scopolamine (Hyoscine)", "Dimenhydrinate", "Meclizine", "Ondansetron", "Often used as a transdermal patch behind the ear."],
+        ["'Aprepitant' is an anti-emetic that targets which receptors?", "Neurokinin-1 (NK1) Receptors", "5-HT3", "D2", "H1", "Blocks Substance P in the brain."],
+        ["Which antacid can cause 'Constipation'?", "Aluminum Hydroxide", "Magnesium Hydroxide", "Sodium Bicarbonate", "None", "Mnemonic: ALU-minimum amount of stool."],
+        ["Which antacid can cause 'Diarrhea'?", "Magnesium Hydroxide", "Aluminum Hydroxide", "Calcium Carbonate", "None", "Mnemonic: MAG-nesium MAG-nifies stool."],
+        ["'Milk-Alkali Syndrome' is a complication of overusing which antacid?", "Calcium Carbonate", "Magnesium", "PPI", "Loperamide", "Causes hypercalcemia and renal failure."],
+        ["Which drug is a 'Bile Acid Sequestrant' that can cause constipation?", "Cholestyramine", "Atorvastatin", "Gemfibrozil", "Ezetimibe", "Used for pruritus in jaundice or bile-acid diarrhea."],
+        ["'Ursodeoxycholic Acid' (Ursodiol) is used to:", "Dissolve small cholesterol gallstones", "Stop diarrhea", "Increase acid", "None", "Reduces cholesterol secretion into bile."],
+        ["Which drug is used for 'Variceal Bleeding' and is a Somatostatin analog?", "Octreotide", "Vasopressin", "Propranolol", "Epinephrine", "Reduces splanchnic blood flow."],
+        ["What is the mechanism of 'Orlistat' in weight management?", "Inhibition of Gastric and Pancreatic Lipases", "Appetite suppression", "Increased metabolism", "None", "Prevents the breakdown and absorption of dietary fats."],
+        ["Which drug class can cause 'Clostridium difficile' infection due to acid suppression?", "PPIs", "Antacids", "H2 blockers", "Laxatives", "Reduced acid allows bacteria to survive and colonize."],
+        ["'Lactulose' is used in Hepatic Encephalopathy to:", "Trap Ammonia (NH3) as Ammonium (NH4+)", "Digest protein", "Kill bacteria", "Stop bleeding", "Acidifies the gut to promote ammonia excretion."],
+        ["Which antibiotic is used 'Non-absorbably' for travelers' diarrhea and encephalopathy?", "Rifaximin", "Amoxicillin", "Ciprofloxacin", "Doxycycline", "Stays in the gut to reduce ammonia-producing bacteria."],
+        ["'Senna' and 'Bisacodyl' are examples of:", "Stimulant Laxatives", "Osmotic", "Bulk-forming", "Softeners", "They irritate the mucosa to induce peristalsis."],
+        ["Chronic use of Stimulant Laxatives can lead to which colon finding?", "Melanosis Coli (brown pigment)", "Polyps", "Cancer", "Ulcers", "A benign pigment accumulation in macrophages."],
+        ["'Docusate' works as a:", "Surfactant / Stool Softener", "Osmotic agent", "Prokinetic", "Antispasmodic", "Allows water and fats to penetrate the stool."],
+        ["Which drug is an 'Alpha-2 agonist' used for diabetic diarrhea?", "Clonidine", "Prazosin", "Salbutamol", "Dopamine", "Increases absorption and slows motility."],
+        ["'Dicyclomine' and 'Hyoscine' are used in IBS as:", "Antispasmodics (Anticholinergics)", "Laxatives", "Antacids", "Prokinetics", "Reduce bowel cramping by relaxing smooth muscle."],
+        ["Which anti-emetic is a 'First-generation Antihistamine' with sedative effects?", "Promethazine", "Ondansetron", "Metoclopramide", "Domperidone", "Used for nausea and morning sickness."],
+        ["'Dexamethasone' is used in oncology primarily to:", "Enhance the effect of other anti-emetics", "Digest food", "Stop acid", "None", "Potentiates 5-HT3 antagonists."],
+        ["'Pancrelipase' is used for patients with:", "Exocrine Pancreatic Insufficiency (e.g., CF)", "Pancreatitis only", "Diabetes", "Gastritis", "Contains lipase, amylase, and protease."],
+        ["Which drug is used to treat 'Autoimmune Hepatitis'?", "Prednisone and Azathioprine", "Antibiotics", "PPIs", "Laxatives", "Suppresses the immune attack on the liver."],
+        ["'Pegylated Interferon' and 'Ribavirin' were standard for:", "Hepatitis C", "Hepatitis A", "GERD", "Ulcers", "Now largely replaced by direct-acting antivirals (DAAs)."],
+        ["'Sofosbuvir' is a DAA that inhibits which enzyme in HCV?", "NS5B Polymerase", "Protease", "Integrase", "None", "Part of highly effective 'cure' regimens for Hep C."],
+        ["Which drug is used for 'Chronic Hepatitis B' and is a Nucleoside analog?", "Entecavir or Tenofovir", "Ribavirin", "Aspirin", "PPI", "Suppresses viral replication long-term."],
+        ["'Mesalamine' (5-ASA) works primarily through which mechanism?", "Anti-inflammatory (Inhibiting prostaglandins/leukotrienes)", "Antibiotic", "Antacid", "Muscle relaxant", "The mainstay of treatment for Ulcerative Colitis."],
+        ["Which IBD drug can cause 'Thiopurine Methyltransferase' (TPMT) toxicity?", "Azathioprine", "Infliximab", "Mesalamine", "Prednisone", "Testing for TPMT activity is recommended before starting."],
+        ["'Vedolizumab' is an IBD drug that blocks:", "Alpha-4 Beta-7 Integrin", "TNF-alpha", "IL-12", "IgE", "Prevents leukocyte migration specifically into the gut."],
+        ["Which drug is a 'Guanylate Cyclase-C agonist' used for IBS-C?", "Linaclotide", "Montelukast", "Alosetron", "Loperamide", "Increases intestinal fluid and decreases pain."],
+        ["'Eluxadoline' is used for IBS with Diarrhea (IBS-D) as a:", "Mixed Opioid agonist/antagonist", "Antacid", "Laxative", "Antibiotic", "Acts on Mu and Kappa receptors locally."],
+        ["Which drug class can cause 'Osteoporosis' with long-term use?", "PPIs", "H2 blockers", "Antacids", "Prokinetics", "Likely due to decreased calcium/magnesium absorption."],
+        ["'Gynaecomastia' and 'Galactorrhea' are rare side effects of:", "Cimetidine", "Omeprazole", "Sucralfate", "Antacids", "Due to anti-androgenic effects and increased prolactin."],
+        ["Which drug should be avoided with 'Warfarin' due to CYP450 inhibition?", "Cimetidine", "Famotidine", "Ranitidine", "None", "Cimetidine is a potent P450 inhibitor."],
+        ["'Magnesium' antacids are contraindicated in which patients?", "Renal Failure", "Diabetics", "Athletes", "Asthmatics", "Risk of hypermagnesemia."],
+        ["'Sodium Bicarbonate' antacid should be avoided in patients with:", "Heart Failure / Hypertension", "Ulcers", "Cough", "None", "High sodium load can cause fluid retention."],
+        ["'Sucralfate' should be taken:", "On an empty stomach (1h before meals)", "With food", "After PPIs only", "At bedtime only", "Requires acidity to be active and food interferes with coating."],
+        ["'Bismuth' compounds have a secondary beneficial effect by:", "Inhibiting H. pylori", "Increasing acid", "Decreasing mucus", "None", "Used in quadruple therapy for H. pylori."],
+        ["Which drug is a 'D2 antagonist' that also increases LES tone?", "Metoclopramide", "Atropine", "Ondansetron", "Loperamide", "Used in GERD and gastroparesis."],
+        ["'Erythromycin' can be used as a prokinetic because it mimics:", "Motilin", "Gastrin", "Secretin", "CCK", "Stimulates smooth muscle via motilin receptors."],
+        ["'Methylnaltrexone' is used specifically for:", "Opioid-induced constipation", "Diarrhea", "Vomiting", "Reflux", "A peripheral opioid antagonist that does not cross the BBB."],
+        ["'Alvimopan' is used for:", "Postoperative Ileus", "Asthma", "Ulcers", "Cancer", "Shortens the time to bowel recovery after surgery."],
+        ["Which laxative is a 'Stimulant' derived from the Castor bean?", "Castor Oil", "Senna", "Mineral oil", "Lactulose", "Very potent; hydrolyzed in the gut to ricinoleic acid."],
+        ["'Mineral Oil' should not be taken long-term because it inhibits:", "Absorption of fat-soluble vitamins (A, D, E, K)", "Acid", "Protein", "Water", "Can also cause lipid pneumonia if aspirated."],
+        ["'Glycerin Suppositories' are commonly used in:", "Infants and children for constipation", "Adults only", "Ulcer treatment", "None", "Works by local irritation and lubrication."],
+        ["'Eluxadoline' is contraindicated in patients without a:", "Gallbladder", "Stomach", "Spleen", "Kidney", "Increased risk of Sphincter of Oddi spasm and pancreatitis."],
+        ["'Octreotide' is also used for the treatment of:", "Acromegaly and secretory tumors", "Asthma", "High BP", "None", "Inhibits GH and various GI hormones."],
+        ["Which anti-emetic is a 'Cannabinoid' used in chemo patients?", "Dronabinol", "Ondansetron", "Aprepitant", "Promethazine", "Synthetic THC (Tetrahydrocannabinol)."],
+        ["'Diclegis' is a combination of Pyridoxine (B6) and ______ for morning sickness.", "Doxylamine", "Aspirin", "Omeprazole", "None", "Safe and effective for pregnancy-related nausea."],
+        ["Which drug treats 'Bile Acid Malabsorption'?", "Colestipol", "Loperamide", "Bisacodyl", "Lansoprazole", "Binds the excess bile acids that cause diarrhea."],
+        ["'Sulfasalazine' can cause a yellowish discoloration of the:", "Skin and Urine", "Eyes only", "Hair", "None", "Contains a sulfa moiety."],
+        ["Which drug is a 'Janus Kinase' (JAK) inhibitor for Ulcerative Colitis?", "Tofacitinib", "Infliximab", "Mesalamine", "Prednisone", "An oral small-molecule therapy."],
+        ["'Azathioprine' is converted to which active metabolite?", "6-Mercaptopurine", "Aspirin", "Insulin", "None", "Inhibits purine synthesis and leukocyte proliferation."],
+        ["'Methotrexate' is used in Crohn's disease to:", "Inhibit Dihydrofolate Reductase", "Block TNF", "Stop acid", "None", "Interferes with DNA synthesis and immune cell function."],
+        ["Which drug is a specific 'Anti-integrin' for IBD?", "Natalizumab", "Infliximab", "Adalimumab", "None", "Blocks leukocyte entry into tissues; risk of PML."],
+        ["'Budesonide' (Entocort) is unique as a steroid for IBD because:", "High local effect and high first-pass metabolism", "It's IV only", "No side effects", "None", "Controlled release in the ileum/colon."],
+        ["Which drug class can 'Mask' the symptoms of a perforated ulcer?", "Corticosteroids", "PPIs", "Antacids", "Laxatives", "Due to potent anti-inflammatory and pain-masking effects."],
+        ["'Cimetidine' inhibits which hormone's binding to its receptor?", "Dihydrotestosterone (DHT)", "Insulin", "Thyroxine", "GH", "Causes side effects like decreased libido in men."],
+        ["'PPIs' should be taken 30-60 mins BEFORE a meal because:", "They need the pump to be 'active' to bind it", "Food destroys them", "They work fast", "None", "They are prodrugs that require acid activation near an active pump."],
+        ["'Gaviscon' is an antacid that contains ______ to form a foam 'raft'.", "Alginic Acid", "Simethicone", "Bicarbonate", "None", "Physically prevents reflux."],
+        ["'Simethicone' (Gas-X) works by:", "Merging small gas bubbles into larger ones", "Stopping gas production", "Digesting gas", "None", "An anti-foaming agent."],
+        ["'Saccharomyces boulardii' is a ______ used for diarrhea.", "Probiotic (Yeast)", "Bacteria", "Virus", "Drug", "Helps restore normal flora."],
+        ["'Diphenoxylate' is usually combined with ______ to prevent abuse.", "Atropine", "Aspirin", "Caffeine", "None", "Atropine causes unpleasant side effects at high doses."],
+        ["'Bismuth' subsalicylate is contraindicated in children with viral fever due to:", "Reye Syndrome", "Cough", "Diabetes", "None", "Due to the salicylate (aspirin-like) component."],
+        ["'Lubiprostone' is specifically a ______ activator.", "Type 2 Chloride Channel (ClC-2)", "Sodium", "Potassium", "None", "Used in opioid-induced constipation."],
+        ["Which drug inhibits 'SGLT-1' to reduce glucose absorption in the gut (used in research/diabetes)?", "Sotagliflozin", "Metformin", "Insulin", "None", "Blocks both renal and intestinal glucose transport."],
+        ["'Cholera Toxin' causes diarrhea by permanently activating:", "Adenylyl Cyclase (increasing cAMP)", "Guanylate cyclase", "ATPase", "None", "Treated primarily with ORS."],
+        ["'Crohn's Disease' fistula management often involves which antibiotic?", "Metronidazole", "Amoxicillin", "Penicillin", "Vancomycin", "Effective against anaerobic bacteria in the perianal area."],
+        ["'Ursodiol' acts by decreasing the ______ of bile.", "Cholesterol Saturation Index", "Water", "Acid", "Protein", "Prevents stone formation."],
+        ["Which drug class is 'Category X' (Absolute contraindication) in pregnancy?", "Misoprostol", "PPIs", "H2 blockers", "Antacids", "Due to abortifacient properties."],
+        ["'Metoclopramide' is useful in 'Gastroparesis' because it:", "Increases gastric emptying", "Slows the gut", "Increases acid", "None", "Commonly used in diabetic patients with full stomachs."],
+        ["'Ondansetron' has a major side effect of:", "QT Prolongation", "High BP", "Cough", "Hair loss", "Requires caution in patients with cardiac conduction issues."],
+        ["Which drug is used for 'Post-radiation' nausea?", "Ondansetron", "Aspirin", "PPI", "None", "5-HT3 antagonists are the gold standard."],
+        ["'Scopolamine' side effects include:", "Dry mouth and Blurred vision", "Diarrhea", "Slow heart rate", "None", "Classic anticholinergic (muscarinic) side effects."],
+        ["'Lactulose' is broken down by colonic bacteria into:", "Lactic and Acetic acids", "Glucose", "Amino acids", "Bile", "The acid environment traps ammonia."],
+        ["'PEG' (Polyethylene Glycol) is used for:", "Whole bowel irrigation (colonoscopy prep)", "Acid reflux", "Weight loss", "None", "Non-absorbable osmotic agent."],
+        ["'Sulfasalazine' is composed of 5-ASA and:", "Sulfapyridine", "Aspirin", "Insulin", "None", "Sulfapyridine is responsible for many of the drug's side effects."],
+        ["Which drug is a 'Calcineurin inhibitor' used for severe refractory Ulcerative Colitis?", "Cyclosporine", "Prednisone", "Mesalamine", "Infliximab", "Used as a bridge to avoid surgery."],
+        ["'Adalimumab' (Humira) is administered via:", "Subcutaneous injection", "Oral tablet", "IV infusion only", "Inhalation", "A fully human TNF-alpha antibody."],
+        ["'Golimumab' is a TNF inhibitor specifically approved for:", "Ulcerative Colitis", "GERD", "Ulcers", "Vomiting", "Used for moderate-to-severe UC."],
+        ["'GIT Pharmacology' is essential because it addresses disorders that affect:", "Digestion, Absorption, and Elimination", "Only bones", "Only eyes", "None", "Crucial for maintaining nutrition and systemic health."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Pharma-Insight:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Magnificent, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Gastroenterology Pharmacologist 💊" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

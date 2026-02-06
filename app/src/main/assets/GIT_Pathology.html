@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | GIT PATHOLOGY 100 PRO</title>
+    <style>
+        :root { --primary: #8b4513; --accent: #c0392b; --success: #27ae60; --bg: #fdf5e6; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #fffbf0; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: var(--accent) !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #fffbf0; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake Pathology Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">GIT Pathology: 100 Expert MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the Pathology Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["What is the most common cause of 'Esophagitis' worldwide?", "GERD", "Candida", "Herpes", "Chemical injury", "Gastroesophageal Reflux Disease is the leading cause of esophageal inflammation."],
+        ["Which histological change is characteristic of 'Barrett Esophagus'?", "Intestinal Metaplasia (Goblet cells)", "Squamous Metaplasia", "Dysplasia", "Hyperplasia", "Replacement of stratified squamous epithelium with columnar epithelium."],
+        ["'Barrett Esophagus' is a major risk factor for which cancer?", "Adenocarcinoma", "Squamous cell carcinoma", "Lymphoma", "Leiomyosarcoma", "Persistent reflux leads to adenocarcinoma in the distal esophagus."],
+        ["What is the most common location for 'Squamous Cell Carcinoma' of the esophagus?", "Middle third", "Lower third", "Upper third", "GE junction", "Adenocarcinoma is usually in the lower third; Squamous is middle."],
+        ["'Mallory-Weiss tears' are most commonly associated with:", "Severe vomiting (Alcoholism)", "Reflux", "Cancer", "Infection", "Longitudinal lacerations at the gastroesophageal junction."],
+        ["Which infection is the primary cause of 'Chronic Gastritis' and Peptic Ulcers?", "Helicobacter pylori", "Herpes simplex", "CMV", "E. coli", "H. pylori is associated with 90% of duodenal ulcers."],
+        ["'Autoimmune Gastritis' is characterized by antibodies against:", "Parietal cells and Intrinsic Factor", "Chief cells", "G-cells", "Mucous cells", "Leads to Vitamin B12 deficiency (Pernicious Anemia)."],
+        ["What is the most common site for a 'Peptic Ulcer'?", "Duodenum (First part)", "Stomach (Antrum)", "Esophagus", "Jejunum", "Duodenal ulcers are 4 times more common than gastric ulcers."],
+        ["The 'Virchow's Node' (left supraclavicular) is a sign of metastasis from:", "Gastric Carcinoma", "Lung cancer", "Breast cancer", "Thyroid cancer", "Classically associated with advanced stomach cancer."],
+        ["Which histological type is the most common for 'Gastric Cancer'?", "Adenocarcinoma", "Lymphoma", "GIST", "Carcinoid", "Divided into Intestinal and Diffuse (Signet ring) types."],
+        ["'Signet-ring cells' are a characteristic finding in:", "Diffuse type Gastric Adenocarcinoma", "Intestinal type Gastric Cancer", "GERD", "Colonic polyps", "Cells filled with mucin pushing the nucleus to the periphery."],
+        ["'Krukenberg tumor' refers to gastric cancer metastasizing to the:", "Ovaries", "Liver", "Lungs", "Brain", "Classically bilateral involvement of the ovaries."],
+        ["What is the most common cause of 'Small Bowel Obstruction' in developed countries?", "Adhesions (Post-surgery)", "Hernias", "Tumors", "Intussusception", "Adhesions occur after abdominal operations."],
+        ["'Intussusception' in children is most commonly associated with:", "Viral infection (Rotavirus/Adenovirus)", "Cancer", "Meckel diverticulum", "Polyp", "Telescoping of one segment of bowel into another."],
+        ["'Celiac Disease' is an immune-mediated sensitivity to:", "Gluten (Gliadin)", "Lactose", "Fat", "Protein", "Characterized by villous atrophy and malabsorption."],
+        ["Which HLA types are associated with 'Celiac Disease'?", "HLA-DQ2 and HLA-DQ8", "HLA-B27", "HLA-DR4", "None", "Strong genetic association."],
+        ["'Crohn Disease' can affect which part of the GIT?", "Any part (Mouth to Anus)", "Colon only", "Rectum only", "Stomach only", "Classically involves the terminal ileum and cecum."],
+        ["'Ulcerative Colitis' is primarily limited to the:", "Colon and Rectum", "Small Intestine", "Esophagus", "Stomach", "It always involves the rectum and spreads proximally."],
+        ["'Skip lesions' and 'Transmural inflammation' are hallmarks of:", "Crohn Disease", "Ulcerative Colitis", "Infectious colitis", "Ischemic bowel", "Inflammation goes through all layers of the wall."],
+        ["'Continuous colonic involvement' and 'Pseudopolyps' are seen in:", "Ulcerative Colitis", "Crohn Disease", "Celiac Disease", "GERD", "Inflammation is limited to the mucosa and submucosa."],
+        ["Which condition carries a higher risk of developing 'Colorectal Cancer'?", "Ulcerative Colitis", "Celiac Disease", "GERD", "IBS", "Risk increases with the duration and extent of the disease."],
+        ["What is the most common cause of 'Ischemic Bowel Disease'?", "Atherosclerosis of SMA", "Infection", "Autoimmune", "Cancer", "Usually affects the 'watershed' areas like the splenic flexure."],
+        ["'Pseudomembranous Colitis' is caused by an overgrowth of:", "Clostridium difficile", "H. pylori", "Salmonella", "Shigella", "Often follows broad-spectrum antibiotic use."],
+        ["Which polyp has the highest risk of malignant transformation?", "Villous Adenoma", "Tubular Adenoma", "Hyperplastic polyp", "Hamartomatous polyp", "Size and 'villous' architecture are the key risk factors."],
+        ["'Familial Adenomatous Polyposis' (FAP) is due to a mutation in which gene?", "APC Gene", "p53", "KRAS", "DCC", "Hundreds to thousands of polyps; 100% cancer risk if not treated."],
+        ["What is the most common site for 'Colorectal Adenocarcinoma'?", "Rectosigmoid Colon", "Cecum", "Ascending colon", "Transverse colon", "Often presents with 'pencil-thin' stools or obstruction."],
+        ["'Apple-core lesion' on barium enema is indicative of:", "Annular Colonic Carcinoma", "Crohn disease", "Intussusception", "Diverticulitis", "Radiographic sign of constricting cancer."],
+        ["'Diverticulitis' most commonly affects which part of the colon?", "Sigmoid Colon", "Cecum", "Transverse", "Rectum", "Due to high pressure in the sigmoid segment."],
+        ["What is the most common cause of 'Acute Appendicitis'?", "Obstruction (Fecalith)", "Virus", "Parasite", "Carcinoid tumor", "Leads to bacterial overgrowth and ischemia."],
+        ["Which tumor is the most common primary tumor of the 'Appendix'?", "Carcinoid tumor", "Adenocarcinoma", "Lymphoma", "Sarcoma", "Usually found incidentally at the tip of the appendix."],
+        ["'Akalasia' of the esophagus is caused by loss of ganglion cells in the:", "Myenteric (Auerbach) plexus", "Submucosal plexus", "Vagus nerve", "Mucosa", "Results in failure of the LES to relax."],
+        ["'Zenker Diverticulum' is a false diverticulum located in the:", "Pharyngoesophageal junction", "Distal esophagus", "Stomach", "Cecum", "Due to cricopharyngeal muscle dysfunction."],
+        ["'Peutz-Jeghers Syndrome' is characterized by:", "Hamartomatous polyps and mucosal pigmentation", "Thousands of adenomas", "Gastric cancer", "Thyroid cancer", "Genetic disorder (STK11 mutation)."],
+        ["What is the most common tumor of the 'Salivary Glands'?", "Pleomorphic Adenoma", "Warthin tumor", "Mucoepidermoid carcinoma", "Adenoid cystic", "Most common in the parotid gland."],
+        ["'Warthin Tumor' is almost exclusively found in which gland?", "Parotid Gland", "Submandibular", "Sublingual", "Pancreas", "Strongly associated with smoking."],
+        ["'Acute Pancreatitis' is most commonly caused by:", "Gallstones and Alcohol", "Infection", "Trauma", "Autoimmune", "Premature activation of trypsinogen within the pancreas."],
+        ["'Fat Necrosis' and 'Saponification' are key pathological features of:", "Acute Pancreatitis", "Liver Cirrhosis", "Gastritis", "Appendicitis", "Enzymes digest peripancreatic fat."],
+        ["'Chronic Pancreatitis' is most often due to long-term:", "Alcohol abuse", "Smoking", "Sugar intake", "Infection", "Leads to fibrosis and loss of endocrine/exocrine function."],
+        ["What is the most common site for 'Pancreatic Adenocarcinoma'?", "Head of the pancreas", "Tail", "Body", "Neck", "Often presents with 'painless jaundice'."],
+        ["'Courvoisier's Law' states that a palpable, painless gallbladder indicates:", "Pancreatic head cancer (obstructive jaundice)", "Gallstones", "Hepatitis", "Gastritis", "A non-tender gallbladder is unlikely to be due to stones."],
+        ["'Trousseau Sign' of malignancy (Migratory thrombophlebitis) is associated with:", "Pancreatic Cancer", "Colon cancer", "Gastric cancer", "Lung cancer", "Due to procoagulants released by the tumor."],
+        ["What is the defining feature of 'Cirrhosis'?", "Diffuse fibrosis and Regenerative nodules", "Fatty change only", "Inflammation", "Infection", "Irreversible end-stage of various liver diseases."],
+        ["What is the most common cause of 'Liver Cirrhosis' in the US?", "Alcoholic liver disease and NAFLD", "Hepatitis B", "Autoimmune", "Drugs", "Nonalcoholic fatty liver disease is rising rapidly."],
+        ["'Portal Hypertension' leads to which clinical finding?", "Esophageal Varices and Splenomegaly", "Jaundice", "Fever", "Weight loss", "Blood is shunted away from the liver."],
+        ["'Mallory bodies' (alcoholic hyaline) are seen in:", "Alcoholic Hepatitis", "Viral Hepatitis", "Wilson disease", "Hemochromatosis", "Tangled intermediate filaments in hepatocytes."],
+        ["'Hemochromatosis' is an iron overload disease caused by mutation in the:", "HFE Gene", "APC", "p53", "BRCA", "Leads to 'Bronze Diabetes' (skin pigment + diabetes)."],
+        ["'Wilson Disease' is a disorder of:", "Copper metabolism (ATP7B mutation)", "Iron", "Zinc", "Protein", "Accumulation in liver, brain, and eyes (Kayser-Fleischer rings)."],
+        ["'Kayser-Fleischer rings' in the cornea are diagnostic for:", "Wilson Disease", "Hemochromatosis", "Hepatitis", "Cirrhosis", "Golden-brown deposits of copper."],
+        ["'Alpha-1 Antitrypsin Deficiency' leads to liver disease and:", "Emphysema (Lungs)", "Heart failure", "Kidney failure", "Skin rash", "Misfolded proteins accumulate in the liver."],
+        ["Which virus is the most common cause of 'Hepatocellular Carcinoma' (HCC) globally?", "Hepatitis B and C", "Hepatitis A", "CMV", "EBV", "Chronic infection leads to cirrhosis and cancer."],
+        ["'Aflatoxin' (from Aspergillus) is a risk factor for:", "Hepatocellular Carcinoma", "Gastric cancer", "Colon cancer", "Esophageal cancer", "Found in contaminated grains/nuts."],
+        ["'Cholangiocarcinoma' is a cancer of the:", "Bile ducts", "Hepatocytes", "Pancreas", "Gallbladder", "Associated with liver flukes in Southeast Asia."],
+        ["'Cholelithiasis' refers to:", "Gallstones", "Inflamed liver", "Kidney stones", "Pancreas stones", "80% are cholesterol stones."],
+        ["Which type of 'Gallstone' is associated with hemolysis?", "Pigment stones (Bilirubin)", "Cholesterol stones", "Calcium stones", "None", "Black stones found in chronic hemolytic anemias."],
+        ["'Acute Cholecystitis' is usually due to:", "Gallstone obstruction of the cystic duct", "Infection only", "Cancer", "Trauma", "Leads to inflammation and RUQ pain."],
+        ["'Porcelain Gallbladder' is a result of chronic inflammation and:", "Dystrophic calcification", "Cancer", "Fat necrosis", "Infection", "High risk for gallbladder carcinoma."],
+        ["What is the most common site of 'Volvulus' (bowel twisting)?", "Sigmoid Colon", "Cecum", "Small intestine", "Transverse", "Twisting of the mesentery leading to ischemia."],
+        ["'Hirschsprung Disease' is caused by a congenital absence of:", "Ganglion cells in the distal colon", "Villi", "Muscle", "Mucosa", "Leads to 'Megacolon' and neonatal obstruction."],
+        ["'Meckel Diverticulum' is a true diverticulum due to persistence of the:", "Vitelline duct", "Urachus", "Allantois", "Gubernaculum", "Follows the 'Rule of 2s'."],
+        ["'Whipple Disease' is caused by infection with:", "Tropheryma whipplei", "H. pylori", "Shigella", "E. coli", "Characterized by PAS-positive macrophages in the small bowel."],
+        ["Which parasite is associated with 'Achalasia' and Megacolon in South America?", "Trypanosoma cruzi (Chagas disease)", "Schistosoma", "Ascaris", "Giardia", "Destroys the autonomic plexuses of the gut."],
+        ["'Councilman bodies' (Apoptotic hepatocytes) are seen in:", "Viral Hepatitis", "Cirrhosis", "Fatty liver", "Cancer", "Small, shrunken eosinophilic cells."],
+        ["Which Hepatitis virus is transmitted via the Fecal-Oral route?", "Hepatitis A and E", "Hepatitis B", "Hepatitis C", "Hepatitis D", "Vowels (A and E) hit the Bowel."],
+        ["Which Hepatitis virus requires HBV to cause infection?", "Hepatitis D", "Hepatitis C", "Hepatitis A", "Hepatitis E", "HDV is a defective virus (Delta agent)."],
+        ["Which Hepatitis virus has the highest risk of 'Chronic' infection?", "Hepatitis C", "Hepatitis B", "Hepatitis A", "Hepatitis E", "About 80% of HCV cases become chronic."],
+        ["'Ground-glass hepatocytes' (HBsAg in cytoplasm) are seen in:", "Hepatitis B", "Hepatitis C", "Alcoholic liver", "Wilson disease", "Indicates chronic HBV carrier state."],
+        ["'Nutmeg liver' is a pathological sign of:", "Congestive Heart Failure (Passive congestion)", "Cirrhosis", "Infection", "Aflatoxin", "Due to congestion around the central veins."],
+        ["'Budd-Chiari Syndrome' is due to obstruction of the:", "Hepatic Veins", "Portal Vein", "Hepatic Artery", "IVC only", "Causes painful hepatomegaly and ascites."],
+        ["'Primary Biliary Cholangitis' (PBC) is characterized by:", "Anti-mitochondrial antibodies (AMA)", "Anti-nuclear antibodies", "Hepatitis B", "Stones", "Destruction of small intrahepatic bile ducts."],
+        ["'Primary Sclerosing Cholangitis' (PSC) is strongly associated with:", "Ulcerative Colitis", "Crohn disease", "Smoking", "Alcohol", "Characterized by 'beaded' appearance of bile ducts on imaging."],
+        ["'Hereditary Non-Polyposis Colorectal Cancer' (HNPCC/Lynch Syndrome) is due to:", "DNA Mismatch Repair mutation", "APC mutation", "p53 mutation", "KRAS", "Causes colon cancer at a young age, often on the right side."],
+        ["'Signet-ring' carcinoma in the colon has a ______ prognosis than tubular type.", "Worse", "Better", "Similar", "Excellent", "Often more aggressive and metastatic."],
+        ["'Carcinoembryonic Antigen' (CEA) is used for:", "Monitoring recurrence of colon cancer", "Screening for cancer", "Diagnosis", "None", "Not specific enough for primary screening."],
+        ["'Esophageal Varices' are a life-threatening complication of:", "Portal Hypertension", "GERD", "Cancer", "Achalasia", "Causes massive upper GI bleeding."],
+        ["'Plummer-Vinson Syndrome' triad includes Esophageal web, Glossitis, and:", "Iron Deficiency Anemia", "Fever", "Diarrhea", "Jaundice", "Increased risk of squamous cell carcinoma."],
+        ["'Hemorrhoids' are dilated veins in the:", "Anal Canal", "Rectum", "Sigmoid", "Esophagus", "Internal (painless) or External (painful)."],
+        ["What is the most common benign tumor of the 'Liver'?", "Cavernous Hemangioma", "Hepatocellular Adenoma", "Focal Nodular Hyperplasia", "Lipoma", "Often found incidentally on ultrasound."],
+        ["'Hepatocellular Adenoma' is strongly linked to:", "Oral Contraceptive use", "Alcohol", "Smoking", "Sugar", "Risk of rupture during pregnancy."],
+        ["'Gilbert Syndrome' is a benign condition causing mild jaundice due to:", "Decreased Bilirubin Conjugation (UGT mutation)", "Hemolysis", "Obstruction", "Cancer", "Jaundice appears during stress or fasting."],
+        ["'Crigler-Najjar Syndrome' is a severe deficiency of:", "UGT1A1 enzyme", "Bile salts", "Albumin", "Iron", "Type 1 is fatal without liver transplant."],
+        ["'Dubin-Johnson Syndrome' causes a ______ liver.", "Black liver (due to pigment)", "Fatty liver", "Small liver", "White liver", "Due to defect in canalicular transport of bilirubin."],
+        ["'Fecalith' is a common cause of obstruction in:", "Appendicitis", "Diverticulitis", "Small bowel", "Esophagus", "A stone-like mass of stool."],
+        ["'Ischemic Colitis' typically occurs at which 'Watershed' area?", "Splenic Flexure", "Cecum", "Rectum", "Hepatic flexure", "Point where SMA and IMA territories meet."],
+        ["'Linitis Plastica' refers to a ______ stomach wall in diffuse cancer.", "Leathery/Thickened", "Soft", "Polypoid", "Ulcerated", "Due to signet-ring cell infiltration."],
+        ["'Signet-ring' cells are filled with ______.", "Mucin", "Fat", "Glycogen", "Bile", "Pushes the nucleus to one side."],
+        ["'Gallstone Ileus' occurs when a stone obstructs the:", "Small Intestine (Ileocecal valve)", "Cystic duct", "Bile duct", "Esophagus", "Via a cholecystoenteric fistula."],
+        ["'Hydatid cyst' in the liver is caused by:", "Echinococcus granulosus", "Entamoeba histolytica", "H. pylori", "Virus", "Larval stage of a dog tapeworm."],
+        ["'Anchovy paste' liver abscess is characteristic of:", "Amoebic Liver Abscess (Entamoeba)", "Pyogenic abscess", "Hydatid cyst", "Cancer", "Necrotic brown material."],
+        ["'Councilman bodies' represent ______ of hepatocytes.", "Apoptosis", "Necrosis", "Fatty change", "Dysplasia", "Eosinophilic bodies in acute viral hepatitis."],
+        ["'Bridging Fibrosis' is a feature of:", "Chronic Hepatitis", "Acute Hepatitis", "Fatty liver", "Normal liver", "Fibrosis connecting portal tracts and central veins."],
+        ["'Steatosis' (Fatty change) in the liver is primarily due to:", "Alcohol and Metabolic Syndrome", "Protein deficiency", "Smoking", "Infection", "Accumulation of triglycerides."],
+        ["'Non-Alcoholic Steatohepatitis' (NASH) involves fatty change plus:", "Inflammation and cell injury", "Cancer only", "No symptoms", "Bile stones", "Can progress to cirrhosis."],
+        ["'Macrovesicular Steatosis' is typical for:", "Alcoholic liver disease", "Pregnancy", "Reye Syndrome", "Valproate toxicity", "Large fat droplets displacing the nucleus."],
+        ["'Microvesicular Steatosis' is a medical emergency seen in:", "Reye Syndrome and Fatty Liver of Pregnancy", "Alcoholism", "Obesity", "Hepatitis C", "Small droplets; nucleus remains central."],
+        ["'Reye Syndrome' is triggered in children by taking ______ during viral illness.", "Aspirin", "Paracetamol", "Antibiotics", "Cough syrup", "Causes liver failure and encephalopathy."],
+        ["'Hemobilia' refers to blood in the:", "Biliary tree", "Stomach", "Urine", "Lungs", "Usually after liver trauma or biopsy."],
+        ["'Schistosomiasis' (Bilharzia) in the liver causes:", "Pipestem Fibrosis and Portal Hypertension", "Cirrhosis", "Cancer", "Stones", "S. mansoni eggs in the portal branches."],
+        ["Which GIT tumor has the best prognosis generally?", "Carcinoid tumor (if small)", "Adenocarcinoma", "Signet-ring cancer", "Squamous cell carcinoma", "Depends on the site and size."],
+        ["'Hereditary Hemochromatosis' is an autosomal ______ disorder.", "Recessive", "Dominant", "X-linked", "None", "HFE gene mutation."],
+        ["The 'Watershed Area' between SMA and IMA is the:", "Splenic Flexure", "Hepatic Flexure", "Rectosigmoid", "Cecum", "Most vulnerable to low-flow ischemia."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Patho-Insight:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Outstanding, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Consultant Pathologist 🏆" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

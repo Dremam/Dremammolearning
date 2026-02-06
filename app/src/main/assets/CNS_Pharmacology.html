@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | CNS PHARMACOLOGY 100 PRO</title>
+    <style>
+        :root { --primary: #4834d4; --accent: #686de0; --success: #27ae60; --bg: #f9f8ff; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #f0edff; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: #d63031 !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #f0edff; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake CNS Pharma Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">CNS Pharmacology: 100 expert MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["Which neurotransmitter is the primary target for Benzodiazepines?", "GABA", "Glutamate", "Dopamine", "Serotonin", "Benzodiazepines increase the frequency of GABA-A chloride channel opening."],
+        ["What is the antidote for Benzodiazepine overdose?", "Flumazenil", "Naloxone", "Atropine", "Protamine", "A competitive antagonist at the BZ binding site on the GABA receptor."],
+        ["Which drug is a 'Short-acting' Benzodiazepine often used for insomnia?", "Midazolam", "Diazepam", "Chlordiazepoxide", "Flurazepam", "Midazolam is commonly used for pre-surgical sedation due to its short half-life."],
+        ["What is the mechanism of Barbiturates on the GABA receptor?", "Increase the DURATION of chloride channel opening", "Increase frequency only", "Block GABA", "None", "Barbiturates can also directly activate the receptor at high doses, making them more dangerous than BZs."],
+        ["Which drug is the treatment of choice for 'Absence Seizures' (Petit Mal)?", "Ethosuximide", "Phenytoin", "Carbamazepine", "Diazepam", "It blocks T-type calcium channels in the thalamus."],
+        ["'Phenytoin' mechanism of action involves:", "Blocking voltage-gated Sodium channels", "Opening Chloride channels", "Blocking Calcium", "None", "It exhibits zero-order kinetics at high therapeutic doses."],
+        ["A common side effect of long-term 'Phenytoin' use is:", "Gingival Hyperplasia", "Dry cough", "Hypertension", "Diarrhea", "Also causes hirsutism and megaloblastic anemia."],
+        ["Which drug is first-line for both Trigeminal Neuralgia and Seizures?", "Carbamazepine", "Valproic Acid", "Phenobarbital", "Gabapentin", "A potent sodium channel blocker; can cause SIADH and SJS."],
+        ["'Valproic Acid' is unique because it treats:", "All types of seizures (Broad spectrum)", "Only Absence", "Only Grand Mal", "Only focal", "Increases GABA levels and blocks both Na+ and Ca2+ channels."],
+        ["Which anti-epileptic drug is a known Teratogen causing Neural Tube Defects?", "Valproic Acid", "Levetiracetam", "Ethosuximide", "Gabapentin", "Associated with Spina Bifida; high-yield for exams."],
+        ["What is the drug of choice for 'Status Epilepticus' (acute relief)?", "Lorazepam (or Diazepam)", "Phenytoin", "Ethosuximide", "Valproate", "IV Benzodiazepines are first-line to stop the seizure immediately."],
+        ["Which drug acts by irreversibly inhibiting GABA Transaminase (Gabatril)?", "Vigabatrin", "Gabapentin", "Pregabalin", "Tiagabine", "Leads to increased GABA concentrations; can cause permanent visual field loss."],
+        ["What is the mechanism of 'Levetiracetam' (Keppra)?", "Binding to synaptic vesicle protein SV2A", "Sodium block", "Potassium block", "None", "A widely used drug with fewer drug-drug interactions."],
+        ["Which drug is used in Parkinson's to increase Dopamine levels directly?", "Levodopa", "Bromocriptine", "Selegiline", "Amantadine", "A precursor that crosses the BBB and is converted to dopamine."],
+        ["Why is 'Carbidopa' always given with Levodopa?", "To inhibit peripheral DOPA-decarboxylase", "To increase BBB crossing", "To block dopamine", "None", "Prevents peripheral breakdown of Levodopa, reducing side effects like vomiting."],
+        ["Which drug is a selective MAO-B inhibitor used in early Parkinson's?", "Selegiline", "Phenelzine", "Imipramine", "Fluoxetine", "Prevents the breakdown of dopamine specifically in the brain."],
+        ["'Entacapone' and 'Tolcapone' work by inhibiting which enzyme?", "COMT", "MAO-A", "Acetylcholinesterase", "DDC", "Prevents Levodopa breakdown, extending its 'on' time."],
+        ["'Bromocriptine' and 'Pramipexole' act as:", "Dopamine Receptor Agonists", "Dopamine Antagonists", "Serotonin blockers", "None", "Directly stimulate post-synaptic dopamine receptors."],
+        ["Which drug is an antiviral used in Parkinson's that also increases dopamine release?", "Amantadine", "Acyclovir", "Oseltamivir", "Ribavirin", "Also known for causing 'Livedo reticularis' (skin mottling)."],
+        ["What is the primary mechanism of 'Antipsychotic' drugs (Neuroleptics)?", "D2 Receptor Blockade", "Beta-blockade", "GABA activation", "None", "Dopamine antagonism in the mesolimbic pathway reduces positive symptoms of schizophrenia."],
+        ["'Haloperidol' is a 'Typical' antipsychotic; what is its major side effect class?", "Extrapyramidal Symptoms (EPS)", "Weight gain", "Diabetes", "Agranulocytosis", "Causes high risk of Parkinsonism, Akathisia, and Dystonia."],
+        ["Which 'Atypical' antipsychotic carries a high risk of 'Agranulocytosis'?", "Clozapine", "Risperidone", "Quetiapine", "Olanzapine", "Requires mandatory weekly blood monitoring of WBCs."],
+        ["What is 'Neuroleptic Malignant Syndrome' (NMS)?", "Life-threatening reaction to antipsychotics with high fever and rigidity", "Mild rash", "Weight loss", "Sleepiness", "Treated with Dantrolene and Bromocriptine."],
+        ["'Lithium' is the gold standard treatment for:", "Bipolar Disorder (Mania)", "Schizophrenia", "Depression only", "Anxiety", "Has a very narrow therapeutic index."],
+        ["A common side effect of 'Lithium' affecting the kidney is:", "Nephrogenic Diabetes Insipidus", "Kidney stones", "Renal cancer", "UTI", "Causes ADH resistance in the collecting ducts."],
+        ["'Fluoxetine' (Prozac) and 'Sertraline' belong to which class?", "SSRIs (Selective Serotonin Reuptake Inhibitors)", "Tricyclics", "MAOIs", "SNRIs", "The most commonly prescribed antidepressants."],
+        ["What is 'Serotonin Syndrome'?", "Excessive serotonin causing fever, tremor, and hyperreflexia", "Too little serotonin", "Blindness", "None", "Often occurs when SSRIs are mixed with MAOIs or St. John's Wort."],
+        ["'Amitriptyline' and 'Imipramine' are:", "Tricyclic Antidepressants (TCAs)", "SSRIs", "Antipsychotics", "Benzos", "Block reuptake of NE and 5-HT; have strong anticholinergic side effects."],
+        ["The most dangerous side effect of TCA overdose is:", "Cardiac Arrhythmias (3 Cs: Coma, Convulsions, Cardiotoxicity)", "Cough", "Diarrhea", "Hypertension", "Sodium channel blockade leads to QRS widening and fatal rhythm issues."],
+        ["Which antidepressant is used for smoking cessation and lacks sexual side effects?", "Bupropion", "Fluoxetine", "Paroxetine", "Venlafaxine", "Inhibits reuptake of NE and Dopamine."],
+        ["'Trazodone' is an antidepressant often used off-label for sleep; a rare side effect is:", "Priapism (Trazo-bone)", "Hair loss", "Gout", "Blindness", "A painful, prolonged erection requiring emergency treatment."],
+        ["Which drug class requires a 'Tyramine-free diet' (no cheese/wine)?", "MAO Inhibitors", "SSRIs", "TCAs", "Benzos", "Tyramine displacement of NE leads to a 'Hypertensive Crisis'."],
+        ["'Morphine' and 'Fentanyl' act primarily on which opioid receptor?", "Mu (µ) Receptors", "Kappa", "Delta", "Sigma", "Responsible for analgesia, euphoria, and respiratory depression."],
+        ["What is the antidote for 'Opioid' overdose?", "Naloxone", "Flumazenil", "Atropine", "Vitamin K", "A rapid-acting opioid antagonist given IV or intranasally."],
+        ["'Methadone' is used in heroin addiction because it is a:", "Long-acting Mu agonist", "Short-acting agonist", "Antagonist", "None", "Reduces withdrawal symptoms with less euphoria due to its long half-life."],
+        ["Which opioid is a 'Partial Agonist' used for maintenance therapy in addiction?", "Buprenorphine", "Heroin", "Morphine", "Codeine", "Has a 'ceiling effect' on respiratory depression, making it safer."],
+        ["'Loperamide' is an opioid used for diarrhea because:", "It does not cross the BBB", "It's stronger", "It's cheap", "None", "Acts purely on the gut mu receptors at normal doses."],
+        ["Which drug is used for 'Alzheimer's Disease' and is an Acetylcholinesterase inhibitor?", "Donepezil (Aricept)", "Memantine", "Levodopa", "Dopamine", "Increases ACh availability in the synaptic cleft."],
+        ["'Memantine' treats Alzheimer's by:", "NMDA Receptor Antagonism", "Increasing ACh", "Blocking Serotonin", "None", "Reduces glutamate-induced excitotoxicity."],
+        ["Which gas has the lowest MAC (highest potency) in general anesthesia?", "Halothane", "Nitrous Oxide", "Isoflurane", "Desflurane", "MAC (Minimum Alveolar Concentration) is inversely proportional to potency."],
+        ["Which anesthetic is associated with 'Malignant Hyperthermia'?", "Halothane (and Succinylcholine)", "Propofol", "Ketamine", "Midazolam", "Due to uncontrolled calcium release from the sarcoplasmic reticulum."],
+        ["'Propofol' is commonly used for IV induction of anesthesia; its main benefit is:", "Rapid recovery (The milk of amnesia)", "No BP change", "Analgesia", "None", "Allows for fast, 'clean' awakening."],
+        ["'Ketamine' is a 'Dissociative Anesthetic' that acts as an antagonist at:", "NMDA Receptors", "GABA", "Mu", "D2", "Causes the patient to feel detached; maintains respiratory drive."],
+        ["Which local anesthetic is an 'Ester' and can cause allergic reactions?", "Procaine (or Cocaine)", "Lidocaine", "Bupivacaine", "Mepivacaine", "Esters are metabolized to PABA, which is allergenic."],
+        ["'Lidocaine' is an 'Amide' local anesthetic; its mechanism is:", "Blocking voltage-gated Sodium channels", "Blocking Calcium", "Opening Potassium", "None", "Prevents the initiation and conduction of nerve impulses."],
+        ["Why is 'Epinephrine' often added to local anesthetics?", "To cause vasoconstriction and prolong action", "To wake the patient", "To reduce pain", "None", "Reduces systemic absorption and bleeding at the site."],
+        ["'Sumatriptan' is the drug of choice for acute Migraines; it acts as an agonist at:", "5-HT 1B/1D Receptors", "5-HT 2", "5-HT 3", "D2", "Causes vasoconstriction of cranial vessels and inhibits inflammation."],
+        ["Which drug is a CNS stimulant used for 'ADHD'?", "Methylphenidate (Ritalin)", "Diazepam", "Chlorpromazine", "Morphine", "Increases NE and Dopamine in the prefrontal cortex."],
+        ["'Disulfiram' is used in alcohol addiction because it:", "Inhibits Aldehyde Dehydrogenase", "Blocks cravings", "Is an alcohol substitute", "None", "Causes severe vomiting and flushing if alcohol is consumed (Aversion therapy)."],
+        ["Which drug treats 'Muscle Spasticity' by acting as a GABA-B agonist?", "Baclofen", "Diazepam", "Dantrolene", "Tizanidine", "Commonly used in Multiple Sclerosis and spinal cord injury."],
+        ["'Dantrolene' treats Malignant Hyperthermia by:", "Blocking the Ryanodine Receptor (RyR)", "Inhibiting ACh", "Cooling the skin", "None", "Directly prevents Calcium release from the muscle."],
+        ["Which drug is a 'VMA' (Vesicular Monoamine Transporter) inhibitor used for Huntington's?", "Tetrabenazine", "Levodopa", "Lithium", "Aspirin", "Depletes dopamine stores to reduce chorea movements."],
+        ["'Buspirone' is used for Chronic Anxiety; its main advantage over Benzos is:", "No sedation or addiction potential", "It works instantly", "It's IV only", "None", "A partial 5-HT1A agonist; takes 1-2 weeks to work."],
+        ["Which anti-epileptic is also used for weight loss and migraine prophylaxis?", "Topiramate", "Phenytoin", "Valproate", "Carbamazepine", "Can cause 'brain fog' and kidney stones."],
+        ["'Zolpidem' (Ambien) is a 'Z-drug' used for sleep; it is selective for:", "Omega-1 BZ receptor", "GABA-B", "D2", "Alpha-2", "Less effect on sleep architecture than traditional Benzos."],
+        ["'Ramelteon' is a sleep aid that acts as an agonist at:", "Melatonin Receptors (MT1/MT2)", "GABA", "Histamine", "Orexin", "Useful for sleep-onset insomnia without addiction risk."],
+        ["Which drug class can cause 'Serotonin Syndrome' if combined with an SSRI?", "MAOIs / St. John's Wort / Tramadol", "Antacids", "Statins", "Beta-blockers", "Lethal combination resulting from excessive synaptic serotonin."],
+        ["'Venlafaxine' and 'Duloxetine' are:", "SNRIs (Serotonin-Norepinephrine Reuptake Inhibitors)", "SSRIs", "TCAs", "MAOIs", "Duloxetine is also used for chronic pain (neuropathy)."],
+        ["Which drug is a selective Alpha-2 agonist used for muscle spasticity?", "Tizanidine", "Clonidine", "Prazosin", "Albuterol", "Centrally acting muscle relaxant."],
+        ["'Lithium' toxicity is increased by which drug class?", "Thiazide Diuretics / NSAIDs / ACEIs", "Antibiotics", "Statins", "Steroids", "Decreased renal clearance leads to toxic buildup."],
+        ["'Atomoxetine' is a non-stimulant for ADHD that inhibits reuptake of:", "Norepinephrine only", "Dopamine", "Serotonin", "GABA", "Alternative for those who cannot tolerate stimulants."],
+        ["Which anesthetic can cause 'Megaloblastic Anemia' with chronic exposure?", "Nitrous Oxide", "Halothane", "Propofol", "Ketamine", "Inactivates Vitamin B12."],
+        ["'Cocaine' acts in the CNS by inhibiting the reuptake of:", "Dopamine, NE, and Serotonin", "Only GABA", "Only ACh", "None", "A potent sympathomimetic and local anesthetic."],
+        ["'Phencyclidine' (PCP/Angel Dust) acts as an antagonist at:", "NMDA Receptors", "GABA", "Alpha-1", "D2", "Causes dissociative effects and violent behavior."],
+        ["Which drug is used to reverse 'Non-depolarizing' neuromuscular blockers?", "Neostigmine (+ Atropine)", "Sugammadex", "Both A & B", "Naloxone", "Inhibits AChesterase or encapsulates the drug directly."],
+        ["'Succinylcholine' is a 'Depolarizing' blocker; it can cause:", "Hyperkalemia", "Hypokalemia", "Blindness", "None", "Risky in burn or trauma patients due to massive K+ release."],
+        ["Which anti-epileptic is known to cause 'Visual Field Constriction'?", "Vigabatrin", "Levetiracetam", "Phenytoin", "Valproate", "Requires regular ophthalmology check-ups."],
+        ["'Aripiprazole' is unique among antipsychotics as a:", "D2 Partial Agonist", "Pure D2 blocker", "GABA blocker", "None", "The 'Dopamine Stabilizer'."],
+        ["'Mirtazapine' is an antidepressant that blocks Alpha-2 and:", "5-HT2 and 5-HT3 receptors", "D2", "GABA", "ACh", "Causes sedation and weight gain (useful in elderly/cancer)."],
+        ["'Selegiline' becomes non-selective for MAO-A at:", "High doses", "Low doses", "Never", "None", "Loses its 'cheese effect' protection at high doses."],
+        ["Which drug is a COMT inhibitor that can cross the BBB?", "Tolcapone", "Entacapone", "Selegiline", "Levodopa", "Tolcapone is hepatotoxic; Entacapone is peripheral only."],
+        ["'Apomorphine' is a potent dopamine agonist used for:", "Acute 'off' episodes in Parkinson's (Rescue)", "Sleep", "Asthma", "None", "Administered via SC injection; causes severe vomiting."],
+        ["Which drug is a BZ-receptor antagonist (antidote)?", "Flumazenil", "Naloxone", "Fomepizole", "Disulfiram", "Can trigger seizures in chronic BZ users."],
+        ["'Thiopental' is a barbiturate used for induction; it is fast due to:", "High lipid solubility and redistribution", "Metabolism", "Excretion", "None", "Drug quickly leaves the brain and goes to fat/muscle."],
+        ["'Bupivacaine' is notably more ______ than Lidocaine.", "Cardiotoxic", "Potent", "Short-acting", "None", "Risk of fatal arrhythmias if given IV."],
+        ["'Clozapine' is reserved for 'Resistant Schizophrenia' because of:", "Agranulocytosis risk", "High cost", "Poor effect", "None", "But it is the most effective drug for negative symptoms."],
+        ["Which drug is an 'Orexin Receptor Antagonist' for insomnia?", "Suvorexant", "Zolpidem", "Ramelteon", "Diazepam", "Blocks the 'wakefulness' chemical in the brain."],
+        ["'Modafinil' is the drug of choice for:", "Narcolepsy", "Depression", "Mania", "Cancer", "Promotes wakefulness without the crash of amphetamines."],
+        ["'PCP' and 'Ketamine' act on the same receptor.", "True", "False", "None", "None", "Both are NMDA antagonists."],
+        ["'St. John's Wort' is a herbal antidepressant that:", "Induces CYP450 enzymes (Decreases other drug levels)", "Inhibits P450", "Is an antacid", "None", "Causes many dangerous drug-drug interactions."],
+        ["'Gabapentin' and 'Pregabalin' bind to which subunit of Calcium channels?", "Alpha-2-Delta", "Beta", "Gamma", "None", "Used for neuropathic pain and seizures."],
+        ["Which TCA is used specifically for 'OCD' (Obsessive-Compulsive Disorder)?", "Clomipramine", "Imipramine", "Amitriptyline", "Nortriptyline", "The most 'serotonergic' of the TCAs."],
+        ["'Paroxetine' is an SSRI that is generally avoided in pregnancy due to:", "Cardiac defects risk", "Liver failure", "Small size", "None", "Other SSRIs like Sertraline are usually preferred."],
+        ["Which drug class is first-line for 'Panic Disorder'?", "SSRIs", "Benzos (for acute only)", "TCAs", "MAOIs", "Long-term control is achieved with SSRIs."],
+        ["'Valproate' inhibits which metabolic cycle in the liver?", "Urea Cycle", "Krebs Cycle", "Glycolysis", "None", "Can cause hyperammonemia and encephalopathy."],
+        ["'Felbamate' is a potent anti-epileptic reserved for severe cases due to risk of:", "Aplastic Anemia and Hepatic failure", "Cough", "Gout", "None", "Requires informed consent and close monitoring."],
+        ["Which drug is a 'Sodium-channel blocker' and 'Carbonic Anhydrase inhibitor'?", "Topiramate", "Phenytoin", "Valproate", "Ethosuximide", "Also used for Migraine."],
+        ["'Lamotrigine' must be titrated slowly to avoid:", "Stevens-Johnson Syndrome (SJS)", "Hair loss", "Vomiting", "Diabetes", "A life-threatening skin rash."],
+        ["Which antidepressant is associated with 'Weight loss' initially?", "Fluoxetine", "Mirtazapine", "Amitriptyline", "Paroxetine", "Unlike most others which cause weight gain."],
+        ["'Varenicline' (Chantix) can have serious ______ side effects.", "Neuropsychiatric (Vivid dreams/Suicidal ideation)", "Renal", "Bone", "None", "Requires monitoring of mood changes."],
+        ["Which drug is a 'Nerve Growth Factor' researcher use (hypothetically)?", "None are standard clinical drugs yet", "Donepezil", "L-Dopa", "None", "Research continues into neuroprotective agents."],
+        ["'Rivastigmine' for Alzheimer's is available in which unique form?", "Transdermal Patch", "Inhaler", "Eye drop", "None", "Improves compliance and reduces GI side effects."],
+        ["'Galantamine' is an AChE inhibitor and also a:", "Nicotinic Receptor Modulator", "D2 blocker", "Serotonin agonist", "None", "Has a dual mechanism for dementia."],
+        ["'Reserpine' is an old drug that causes depression by:", "Depleting monoamine stores (NE, DA, 5-HT)", "Blocking receptors", "Increasing GABA", "None", "Historical evidence for the 'Monoamine Theory' of depression."],
+        ["'Phentolamine' is used in MAOI-hypertensive crisis to:", "Block Alpha-1 receptors", "Increase BP", "Stop heart", "None", "A non-selective alpha blocker."],
+        ["Which drug class is 'Contraindicated' in patients with Glaucoma?", "Anticholinergics (TCAs/Typical Antipsychotics)", "SSRIs", "Beta blockers", "None", "Can increase intraocular pressure."],
+        ["'Propofol' can cause a fatal 'Infusion Syndrome' in children.", "True", "False", "None", "None", "Involves metabolic acidosis and rhabdomyolysis."],
+        ["'Etomidate' is an IV anesthetic preferred in unstable heart patients because:", "It has minimal cardiovascular effects", "It's fast", "It's cheap", "None", "But it inhibits cortisol synthesis (adrenal suppression)."],
+        ["'Sevoflurane' is the most common volatile anesthetic for:", "Mask Induction (it doesn't irritate airways)", "Pain relief", "None", "None", "Standard in pediatric anesthesia."],
+        ["'CNS Pharmacology' is the study of drugs that:", "Modify brain and spinal cord function", "Only affect skin", "Only affect bones", "None", "Aim to restore chemical balance in the nervous system."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Pharma-Insight:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Outstanding, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Neuropharmacologist 💊" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

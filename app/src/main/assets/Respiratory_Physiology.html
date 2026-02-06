@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | RESPIRATORY PHYSIOLOGY 100 PRO</title>
+    <style>
+        :root { --primary: #3498db; --accent: #2c3e50; --success: #27ae60; --bg: #f0f7fb; }
+        body { font-family: 'Segoem UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #f0f7fb; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: #e74c3c !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #f0f7fb; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake Physiology Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">Respiratory Physiology: 100 Expert MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["What is the primary muscle used during quiet, restful inspiration?", "Diaphragm", "External Intercostals", "Internal Intercostals", "Abdominal muscles", "The diaphragm is responsible for about 75% of air movement during rest."],
+        ["During quiet expiration, the process is primarily:", "Passive (due to elastic recoil)", "Active contraction of diaphragm", "Active contraction of intercostals", "Forced by abdominal muscles", "Quiet expiration relies on the relaxation of muscles and lung elasticity."],
+        ["What is the function of 'Pulmonary Surfactant'?", "Reduces surface tension", "Increases surface tension", "Warms the air", "Fights bacteria", "It prevents the alveoli from collapsing, especially during expiration."],
+        ["Which cell type produces pulmonary surfactant?", "Type II Pneumocytes", "Type I Pneumocytes", "Alveolar Macrophages", "Goblet cells", "Type II pneumocytes are granular and secrete surfactant."],
+        ["What is 'Tidal Volume' (TV)?", "Volume of air in a single normal breath", "Maximum air after forced inspiration", "Air remaining after forced expiration", "Total lung capacity", "Normal TV is usually around 500 mL in an adult."],
+        ["The volume of air remaining in the lungs after a maximal forced expiration is:", "Residual Volume (RV)", "Tidal Volume", "Expiratory Reserve Volume", "Functional Residual Capacity", "RV cannot be measured by simple spirometry."],
+        ["Vital Capacity (VC) is the sum of:", "TV + IRV + ERV", "TV + RV", "IRV + ERV", "Total Lung Capacity", "It is the maximum volume of air a person can expel after a maximum inspiration."],
+        ["'Dead Space' refers to air that:", "Does not participate in gas exchange", "Is trapped in the alveoli", "Is exhaled first", "Is rich in CO2", "Anatomical dead space includes the trachea and bronchi."],
+        ["Which factor shifts the Oxygen-Hemoglobin dissociation curve to the RIGHT?", "Increased CO2 and Temperature", "Decreased CO2", "Increased pH (Alkalosis)", "Decreased 2,3-DPG", "Right shift facilitates oxygen unloading to the tissues."],
+        ["The majority of CO2 is transported in the blood as:", "Bicarbonate ions", "Dissolved in plasma", "Carbaminohemoglobin", "Carbonic acid", "About 70% of CO2 is converted to bicarbonate in red blood cells."],
+        ["What is the normal partial pressure of Oxygen (PO2) in arterial blood?", "95-100 mmHg", "40 mmHg", "46 mmHg", "150 mmHg", "Oxygenated blood leaving the lungs is near 100 mmHg."],
+        ["The 'Haldane Effect' describes how:", "O2 displacement affects CO2 transport", "CO2 affects O2 binding", "pH affects O2", "Pressure affects solubility", "Deoxygenated blood has an increased ability to carry CO2."],
+        ["Where is the 'Respiratory Center' located in the brain?", "Medulla and Pons", "Cerebellum", "Cerebrum", "Hypothalamus", "It controls the rhythm and depth of breathing."],
+        ["Central chemoreceptors are primarily sensitive to changes in:", "H+ concentration (pH) in CSF", "PO2 in blood", "Glucose levels", "Blood Pressure", "Changes in blood CO2 affect CSF pH, which triggers these receptors."],
+        ["Peripheral chemoreceptors (Carotid/Aortic bodies) respond mainly to:", "Low PO2 (Hypoxia)", "High PO2", "Low Temperature", "High Glucose", "They fire when arterial PO2 drops below 60 mmHg."],
+        ["The 'Hering-Breuer' inflation reflex prevents:", "Over-inflation of the lungs", "Lung collapse", "Coughing", "Choking", "Stretch receptors in bronchi trigger expiration to protect the lungs."],
+        ["What happens to intrapleural pressure during inspiration?", "It becomes more negative", "It becomes positive", "It stays zero", "It doubles", "This 'suction' helps pull the lungs open."],
+        ["'Compliance' of the lung refers to:", "Ease of lung expansion (Distensibility)", "Resistance to airflow", "Elastic recoil", "Volume of dead space", "High compliance means the lungs expand easily."],
+        ["An increase in airway resistance is characteristic of:", "Asthma", "Fibrosis", "Anemia", "Pneumothorax", "Due to bronchoconstriction and inflammation."],
+        ["The 'Bohr Effect' describes the influence of:", "CO2 and pH on Oxygen binding", "Oxygen on CO2 transport", "Nitrogen on breathing", "Pressure on volume", "Acidosis shifts the curve to the right, aiding O2 delivery."],
+        ["At the end of a normal expiration, the lungs are at:", "Functional Residual Capacity (FRC)", "Residual Volume", "Tidal Volume", "Total Lung Capacity", "FRC acts as a buffer for gas exchange between breaths."],
+        ["What is the partial pressure of CO2 (PCO2) in venous blood?", "46 mmHg", "40 mmHg", "100 mmHg", "20 mmHg", "Venous blood is rich in CO2 returning from tissues."],
+        ["'Anatomical Dead Space' is approximately:", "150 mL", "500 mL", "1000 mL", "Zero", "Usually estimated as 1 mL per pound of body weight."],
+        ["Hyperventilation leads to:", "Respiratory Alkalosis (Low CO2)", "Respiratory Acidosis", "Hypoxia", "High CO2", "Excessive blowing off of CO2 raises blood pH."],
+        ["The 'Chloride Shift' (Hamburger phenomenon) occurs in RBCs to:", "Maintain electrical neutrality", "Produce energy", "Transport O2", "Kill bacteria", "Chloride enters the cell as bicarbonate leaves."],
+        ["Diffusion of gases across the respiratory membrane is governed by:", "Fick's Law", "Frank-Starling Law", "Poiseuille's Law", "Boyle's Law", "Depends on surface area, thickness, and pressure gradient."],
+        ["Which gas has a higher diffusion coefficient (diffuses faster)?", "CO2", "O2", "N2", "CO", "CO2 is about 20 times more soluble than O2."],
+        ["In 'Restrictive' lung diseases (like Fibrosis), what is decreased?", "Total Lung Capacity", "Airway diameter", "Blood flow", "O2 saturation only", "The lungs cannot expand fully."],
+        ["In 'Obstructive' lung diseases (like COPD), what is typically reduced?", "FEV1 / FVC ratio", "Residual Volume", "Total Lung Capacity", "Inspiratory capacity", "Difficulty exhaling air quickly."],
+        ["The main drive for breathing in a healthy person is:", "Blood PCO2 levels", "Blood PO2 levels", "Blood pH only", "Blood Glucose", "Even small increases in CO2 trigger breathing."],
+        ["'Hypoxic Drive' becomes important in patients with:", "Chronic Hypercapnia (COPD)", "Anxiety", "Fever", "Anemia", "When they become insensitive to CO2."],
+        ["What is the partial pressure of Oxygen in the ALVEOLI?", "104 mmHg", "160 mmHg", "40 mmHg", "100 mmHg", "Slightly lower than atmospheric air due to water vapor and CO2."],
+        ["'Atelectasis' refers to:", "Alveolar collapse", "Lung over-inflation", "Fluid in the lungs", "Blood in the pleural space", "Can be caused by lack of surfactant or obstruction."],
+        ["The 'Ventilation-Perfusion (V/Q) ratio' is normally highest at the:", "Apex of the lung", "Base of the lung", "Middle lobe", "Hilum", "Both ventilation and blood flow are lower at the apex, but flow is even lower."],
+        ["A 'Shunt' (V/Q = 0) occurs when:", "Perfusion exists but no ventilation", "Ventilation exists but no perfusion", "Both are zero", "Normal breathing", "Example: Alveoli filled with fluid or mucus."],
+        ["'Physiological Dead Space' (V/Q = infinity) occurs when:", "Ventilation exists but no perfusion", "No ventilation", "Low pressure", "Fast breathing", "Example: Pulmonary Embolism."],
+        ["Which enzyme catalyzes the conversion of CO2 to Carbonic Acid?", "Carbonic Anhydrase", "Lactate Dehydrogenase", "Amylase", "Lipase", "Highly concentrated in Red Blood Cells."],
+        ["During 'Forced Expiration', which muscles are used?", "Abdominal and Internal Intercostals", "External Intercostals", "Diaphragm", "Sternocleidomastoid", "Abdominal pressure pushes the diaphragm up."],
+        ["'Dyspnea' is a clinical term for:", "Difficulty breathing (Shortness of breath)", "Fast heart rate", "Coughing blood", "Blue skin", "A subjective feeling of air hunger."],
+        ["'Cyanosis' (bluish skin) occurs when:", "Deoxygenated hemoglobin is high (>5g/dL)", "O2 is 100%", "Iron is low", "CO2 is zero", "Sign of poor oxygenation."],
+        ["The 'Pneumotaxic Center' in the upper pons:", "Limits the duration of inspiration", "Increases inspiration", "Stops heart", "Controls swallowing", "Helps regulate the rate and pattern of breathing."],
+        ["Apneustic breathing (long gasping gasps) occurs due to damage to:", "Lower Pons", "Medulla", "Midbrain", "Cerebellum", "Loss of inhibition to the inspiratory center."],
+        ["The oxygen-binding protein in MUSCLE cells is:", "Myoglobin", "Hemoglobin", "Albumin", "Ferritin", "Has a very high affinity for O2, acting as a reservoir."],
+        ["Carbon Monoxide (CO) is dangerous because it:", "Has 200x affinity for Hemoglobin than O2", "Causes coughing", "Is very smelly", "Destroys the lungs", "It blocks O2 transport and shifts the curve to the left."],
+        ["The 'Respiratory Membrane' is approximately how thick?", "0.6 micrometers", "1 millimeter", "1 centimeter", "10 micrometers", "Extremely thin to allow rapid gas diffusion."],
+        ["'Polycythemia' (increased RBCs) in high altitude is a response to:", "Chronic Hypoxia", "Low CO2", "High Pressure", "Cold weather", "Erythropoietin stimulates bone marrow to produce more RBCs."],
+        ["What happens to the Hb-O2 curve during Exercise?", "Shifts to the Right", "Shifts to the Left", "Stays same", "Disappears", "Due to high temp, high CO2, and low pH in muscles."],
+        ["'Pneumothorax' results in:", "Lung collapse", "Lung expansion", "Better breathing", "Higher BP", "Air in the pleural cavity destroys the negative pressure."],
+        ["Which gas is used to measure 'Lung Diffusing Capacity' (DLCO)?", "Carbon Monoxide (CO)", "Oxygen", "Nitrogen", "Carbon Dioxide", "Because it is diffusion-limited and has high Hb affinity."],
+        ["'Hypercapnia' means:", "Elevated CO2 in blood", "Low O2", "High pH", "Rapid heart rate", "Often leads to respiratory acidosis."],
+        ["The percentage of Oxygen in atmospheric air is:", "21%", "78%", "0.04%", "100%", "Nitrogen makes up about 78%."],
+        ["As one climbs a mountain (high altitude), atmospheric pressure:", "Decreases", "Increases", "Stays same", "Becomes zero", "Oxygen percentage stays 21%, but PO2 drops."],
+        ["'Acclimatization' to high altitude involves:", "Increased ventilation and RBCs", "Slower heart rate", "Shallower breathing", "Holding breath", "The body adapts over days to weeks."],
+        ["Nitrogen Narcosis (Rapture of the deep) affects:", "Deep sea divers", "Mountain climbers", "Pilots", "Athletes", "High nitrogen pressure acts like an anesthetic."],
+        ["'Decompression Sickness' (The Bends) is caused by:", "Nitrogen bubbles in blood", "Too much Oxygen", "High CO2", "Cold water", "Rapid ascent causes dissolved nitrogen to form bubbles."],
+        ["The 'Work of Breathing' is highest in which condition?", "Pulmonary Fibrosis", "Normal rest", "Sleep", "Low altitude", "Due to decreased compliance."],
+        ["'Minute Ventilation' is calculated as:", "Tidal Volume × Respiratory Rate", "Vital Capacity × HR", "TV + RV", "Dead space + TV", "The total volume of air entering the lungs per minute."],
+        ["Normal Respiratory Rate in an adult is:", "12 - 16 breaths/min", "70 - 80", "5 - 8", "30 - 40", "Increases with exercise or fever."],
+        ["Which factor stimulates the 'J-receptors' (Juxtacapillary)?", "Pulmonary Edema / Engorgement", "High O2", "Dry air", "Loud noise", "They cause rapid, shallow breathing (dyspnea)."],
+        ["What is the effect of 'Sympathetic' stimulation on the bronchi?", "Bronchodilation", "Bronchoconstriction", "No effect", "Increased mucus", "Via Beta-2 receptors."],
+        ["What is the effect of 'Parasympathetic' (Vagus) on the bronchi?", "Bronchoconstriction", "Bronchodilation", "Drying of secretions", "Stopping breath", "Via Muscarinic receptors."],
+        ["'Asthma' involves hyper-responsiveness of which structure?", "Bronchial smooth muscle", "Alveoli", "Diaphragm", "Trachea", "Leads to reversible airway narrowing."],
+        ["'Emphysema' is characterized by:", "Destruction of alveolar walls", "Excessive mucus", "Lung scarring", "Chest pain", "Loss of surface area and elastic recoil."],
+        ["'Chronic Bronchitis' is defined as a productive cough for:", "3 months in 2 consecutive years", "1 week", "1 year", "Life", "Part of COPD."],
+        ["The PO2 in the tissues (Interstitial fluid) is about:", "40 mmHg", "100 mmHg", "160 mmHg", "10 mmHg", "Lower than blood to allow O2 diffusion into cells."],
+        ["'Anemic Hypoxia' is characterized by:", "Low Hemoglobin / RBCs", "Low PO2 in air", "Poisoning", "Blocked blood flow", "PO2 is normal, but O2 carrying capacity is low."],
+        ["'Stagnant (Ischemic) Hypoxia' is caused by:", "Reduced blood flow", "Low O2 in air", "Cyanide poisoning", "Smoking", "Seen in heart failure or shock."],
+        ["'Histotoxic Hypoxia' (e.g., Cyanide) is the inability of:", "Cells to use O2", "Blood to carry O2", "Lungs to breathe", "Nerves to fire", "Cyanide blocks mitochondrial enzymes."],
+        ["The P50 value on the Hb-O2 curve refers to:", "PO2 at which Hb is 50% saturated", "Total O2", "pH level", "Age of patient", "Normally around 26-27 mmHg."],
+        ["What is the effect of Fever on Oxygen delivery?", "Increases O2 unloading (Right shift)", "Decreases unloading", "No effect", "Stops breathing", "Metabolically active tissues need more O2."],
+        ["'Cheyne-Stokes' respiration is a pattern of:", "Waxing and waning breathing with apnea", "Very fast breathing", "Normal rhythm", "Gasping", "Often seen in heart failure or brain injury."],
+        ["In the lungs, blood flow (Perfusion) is greatest at the:", "Base", "Apex", "Middle", "Hilum", "Due to the effect of gravity."],
+        ["'Pulmonary Edema' increases the diffusion distance for gases.", "True", "False", "None", "None", "Fluid in alveoli/interstitium slows gas exchange."],
+        ["Which nerve carries signals from the Carotid Body?", "Glossopharyngeal (CN IX)", "Vagus (CN X)", "Phrenic", "Facial", "Via the Hering's nerve."],
+        ["Which nerve carries signals from the Aortic Body?", "Vagus (CN X)", "Glossopharyngeal", "Phrenic", "Trigeminal", "Part of the peripheral chemoreflex."],
+        ["The 'Solubility' of CO2 in plasma is ______ times that of O2.", "24", "2", "100", "0.5", "This explains why CO2 diffuses so much easier."],
+        ["'Kussmaul breathing' (deep/labored) is typical in:", "Diabetic Ketoacidosis (Metabolic Acidosis)", "Sleep", "Drowning", "Asthma", "Blowing off CO2 to compensate for acidity."],
+        ["Which factor decreases lung compliance?", "Pulmonary Fibrosis", "Emphysema", "Old age", "Exercise", "The lungs become 'stiff'."],
+        ["What is the effect of 'Sleep' on the respiratory center?", "Decreases sensitivity to CO2", "Increases sensitivity", "No effect", "Stops breathing", "This is why PCO2 rises slightly during sleep."],
+        ["'Sleep Apnea' is a condition of:", "Repeated cessation of breathing during sleep", "Sleepwalking", "Talking while asleep", "Nightmares", "Can be obstructive or central."],
+        ["'Orthopnea' is difficulty breathing when:", "Lying flat", "Standing", "Exercising", "Eating", "Common in heart failure."],
+        ["The 'Ventilation' of the lungs is ______ during exercise.", "Increased (Hyperpnea)", "Decreased", "Unchanged", "Irregular", "To match the increased O2 demand."],
+        ["What is the 'Respiratory Exchange Ratio' (R)?", "CO2 output / O2 uptake", "O2 / CO2", "Breathing rate", "Blood pressure", "Normally around 0.8 on a mixed diet."],
+        ["'Surfactant' begins to be produced in the fetus at:", "24 - 28 weeks", "40 weeks", "10 weeks", "Birth", "Premature babies may suffer from RDS due to its lack."],
+        ["'Infant Respiratory Distress Syndrome' (IRDS) is treated with:", "Exogenous surfactant", "Oxygen only", "Antibiotics", "Glucose", "Helps keep the tiny alveoli open."],
+        ["Which brain area controls 'Voluntary' breath holding?", "Cerebral Cortex", "Medulla", "Pons", "Hypothalamus", "You can override the automatic system until CO2 gets too high."],
+        ["The 'Specific Gravity' of air is less than water.", "True", "False", "None", "None", "Air is much less dense than blood or water."],
+        ["During 'Coughing', the vocal cords first:", "Close tightly", "Open wide", "Vibrate", "Disappear", "To build up high intrathoracic pressure."],
+        ["The 'Sneezing' reflex is triggered by irritation in the:", "Nasal passages", "Larynx", "Trachea", "Alveoli", "Clears the upper airway."],
+        ["The 'Functional Residual Capacity' (FRC) can be measured by:", "Helium Dilution Method", "Simple Spirometry", "Peak Flow Meter", "Stethoscope", "Since it includes Residual Volume, spirometry is not enough."],
+        ["'Maximum Voluntary Ventilation' (MVV) tests:", "Overall respiratory muscle strength/endurance", "One breath", "O2 levels", "CO2 levels", "The max air breathed in 1 minute."],
+        ["Which reflex is triggered by 'Cold Water' on the face?", "Diving Reflex (Bradycardia/Apnea)", "Coughing", "Sneezing", "Tachycardia", "Optimizes O2 conservation."],
+        ["The partial pressure of Nitrogen in the alveoli is about:", "569 mmHg", "100 mmHg", "40 mmHg", "760 mmHg", "It is the most abundant gas but physiologically inert at sea level."],
+        ["'Dead Space' ventilation ______ as we age.", "Increases", "Decreases", "Stays same", "Disappears", "Due to changes in lung structure."],
+        ["'Pulmonary Vascular Resistance' is ______ than systemic resistance.", "Much lower", "Much higher", "Identical", "Zero", "The right ventricle works much less than the left."],
+        ["Oxygen is transported in two forms: Dissolved and:", "Bound to Hemoglobin", "Bound to Albumin", "As Bicarbonate", "As Gas", "98.5% is bound to hemoglobin."],
+        ["The 'Affinity' of Hemoglobin for Oxygen increases when:", "pH increases (Alkalosis)", "CO2 increases", "Temp increases", "2,3-DPG increases", "Left shift of the curve."],
+        ["Which part of the lung has the highest 'Ventilation' (air flow)?", "Base", "Apex", "Middle", "None", "Gravity affects both, but base gets more air per unit volume."],
+        ["The 'Partial Pressure' of a gas is calculated by:", "Total Pressure × Fractional Concentration", "Pressure / Volume", "Flow × Resistance", "None", "Dalton's Law of partial pressures."],
+        ["Normal 'Arterial Blood pH' is:", "7.35 - 7.45", "7.0", "6.8", "8.0", "Maintained by lungs (CO2) and kidneys (HCO3)."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Physio-Insight:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Excellent Work, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Respiratory Physiologist 🫁" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

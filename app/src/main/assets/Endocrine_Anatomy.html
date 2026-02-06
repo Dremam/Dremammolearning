@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | ENDOCRINE 100 PRO</title>
+    <style>
+        :root { --primary: #b8860b; --accent: #2c3e50; --success: #27ae60; --bg: #fdfaf0; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #fffdf5; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: #d63031 !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #fffdf5; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake Endocrine Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">Endocrine System: 100 Comprehensive MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the Endocrine Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["Where is the Pituitary Gland located?", "Sella Turcica", "Foramen Magnum", "Cavernous Sinus", "Cribriform plate", "The hypophysis cerebri sits in the hypophyseal fossa of the sphenoid bone."],
+        ["Which structure connects the hypothalamus to the pituitary gland?", "Infundibulum", "Corpus callosum", "Optic chiasm", "Septum pellucidum", "A stalk-like structure containing nerves and blood vessels."],
+        ["The 'Master Gland' of the endocrine system is usually referring to the:", "Pituitary Gland", "Thyroid Gland", "Adrenal Gland", "Pancreas", "It controls many other endocrine glands."],
+        ["Which part of the pituitary is a direct down-growth of the brain (Neural tissue)?", "Posterior Pituitary", "Anterior Pituitary", "Intermediate lobe", "Anterior Hypophysis", "Also known as the Neurohypophysis."],
+        ["The 'Rathke's Pouch' gives rise to which part of the pituitary?", "Anterior Pituitary", "Posterior Pituitary", "Hypothalamus", "Thalamus", "An embryological up-growth from the roof of the mouth."],
+        ["Which artery provides the primary blood supply to the Thyroid Gland?", "Superior & Inferior Thyroid Arteries", "Carotid Artery", "Vertebral Artery", "Subclavian only", "Branches of External Carotid and Thyrocervical trunk."],
+        ["The 'Isthmus' of the thyroid gland typically lies at the level of which tracheal rings?", "2nd, 3rd, and 4th", "1st and 2nd", "5th and 6th", "7th and 8th", "It connects the right and left lobes of the thyroid."],
+        ["Which nerve is at risk during thyroid surgery when ligating the superior thyroid artery?", "External Laryngeal Nerve", "Recurrent Laryngeal Nerve", "Vagus Nerve", "Phrenic Nerve", "It supplies the cricothyroid muscle."],
+        ["Injury to the 'Recurrent Laryngeal Nerve' during thyroidectomy results in:", "Hoarseness of voice", "Loss of taste", "Difficulty swallowing", "Dry mouth", "It supplies most intrinsic laryngeal muscles."],
+        ["How many Parathyroid glands are typically present in humans?", "Four", "Two", "Six", "Eight", "Located on the posterior surface of the thyroid lobes."],
+        ["Which cells in the thyroid gland secrete Calcitonin?", "Parafollicular (C) cells", "Follicular cells", "Chief cells", "Oxyphil cells", "Calcitonin helps regulate calcium levels."],
+        ["The Adrenal (Suprarenal) glands are located superior to which organ?", "Kidneys", "Liver", "Spleen", "Pancreas", "They are retroperitoneal organs."],
+        ["The 'Adrenal Medulla' is derived from which embryological tissue?", "Neural Crest Cells", "Mesoderm", "Endoderm", "Ectoderm (Surface)", "It acts as a modified sympathetic ganglion."],
+        ["Which zone of the adrenal cortex secretes Aldosterone (Mineralocorticoids)?", "Zona Glomerulosa", "Zona Fasciculata", "Zona Reticularis", "Adrenal Medulla", "Mnemonic: GFR - Salt, Sugar, Sex."],
+        ["The 'Zona Fasciculata' of the adrenal cortex secretes:", "Cortisol (Glucocorticoids)", "Aldosterone", "Androgens", "Epinephrine", "Regulates metabolism and stress response."],
+        ["The 'Adrenal Medulla' secretes Epinephrine and:", "Norepinephrine", "Cortisol", "Thyroxine", "Insulin", "Also known as Catecholamines."],
+        ["Which artery is a direct branch of the aorta supplying the adrenal gland?", "Middle Suprarenal Artery", "Superior Suprarenal", "Inferior Suprarenal", "Renal Artery", "The superior is from Phrenic, inferior from Renal."],
+        ["The left suprarenal vein drains directly into the:", "Left Renal Vein", "Inferior Vena Cava", "Splenic Vein", "Hepatic Vein", "The right suprarenal vein drains into the IVC."],
+        ["The 'Islets of Langerhans' are most numerous in which part of the pancreas?", "Tail", "Head", "Body", "Neck", "Endocrine part of the pancreas."],
+        ["Which cells in the Pancreatic Islets secrete Insulin?", "Beta Cells", "Alpha Cells", "Delta Cells", "F-cells", "Alpha cells secrete glucagon."],
+        ["The 'Pineal Gland' is located in the:", "Epithalamus", "Hypothalamus", "Thalamus", "Midbrain", "Part of the diencephalon."],
+        ["Which hormone is produced by the Pineal Gland to regulate sleep?", "Melatonin", "Serotonin", "Dopamine", "Oxytocin", "Secreted in response to darkness."],
+        ["The 'Thymus Gland' is located in which part of the mediastinum?", "Superior and Anterior", "Posterior", "Middle", "None", "It involutes after puberty."],
+        ["Which hormone is secreted by the 'Posterior Pituitary'?", "Oxytocin and ADH", "Growth Hormone", "TSH", "ACTH", "Stored and released, but produced in the hypothalamus."],
+        ["The 'Hypophyseal Portal System' carries hormones from the hypothalamus to the:", "Anterior Pituitary", "Posterior Pituitary", "Thyroid", "Adrenal", "Allows for direct regulation."],
+        ["Tumors of the pituitary gland can compress the ______ causing visual loss.", "Optic Chiasm", "Optic Nerve", "Occipital lobe", "Pons", "Results in bitemporal hemianopia."],
+        ["Which gland is both exocrine and endocrine?", "Pancreas", "Thyroid", "Pituitary", "Adrenal", "Exocrine for digestion, endocrine for glucose control."],
+        ["The 'Thyroid Ima Artery' is a variant found in 10% of people arising from the:", "Brachiocephalic trunk or Aorta", "Internal Carotid", "Subclavian", "Vertebral", "Important clinical consideration in tracheostomy."],
+        ["The 'Pyramidal Lobe' is a common anatomical variation of the:", "Thyroid Gland", "Adrenal Gland", "Pituitary", "Pancreas", "Remnant of the thyroglossal duct."],
+        ["Which hormone increases blood calcium levels by acting on bones and kidneys?", "Parathyroid Hormone (PTH)", "Calcitonin", "Thyroxine", "Aldosterone", "Produced by the parathyroid glands."],
+        ["The 'Zona Reticularis' primarily secretes:", "Androgens", "Cortisol", "Aldosterone", "Adrenaline", "Inner layer of the adrenal cortex."],
+        ["Hypersecretion of Growth Hormone in adults leads to:", "Acromegaly", "Gigantism", "Dwarfism", "Cretinism", "Causes enlargement of hands, feet, and face."],
+        ["Lack of Iodine in the diet primarily leads to the formation of a:", "Goiter", "Pheochromocytoma", "Cushing's Syndrome", "Diabetes", "Enlargement of the thyroid gland."],
+        ["Which endocrine gland is located in the neck, anterior to the larynx?", "Thyroid", "Parathyroid", "Thymus", "Pituitary", "It has a butterfly shape."],
+        ["The 'Supraoptic Nucleus' of the hypothalamus produces:", "ADH (Vasopressin)", "Oxytocin", "CRH", "TRH", "Paraventricular nucleus primarily produces oxytocin."],
+        ["'Diabetes Insipidus' is caused by a deficiency in:", "ADH", "Insulin", "Glucagon", "Cortisol", "Results in excessive thirst and urination."],
+        ["'Cushing's Syndrome' is caused by excess production of:", "Cortisol", "Insulin", "Thyroxine", "Growth Hormone", "Often characterized by a 'Moon Face' and 'Buffalo Hump'."],
+        ["The 'Pheochromocytoma' is a tumor of the:", "Adrenal Medulla", "Thyroid", "Pituitary", "Pancreas", "Causes severe hypertension due to excess adrenaline."],
+        ["Which gland is largest in infants and shrinks with age?", "Thymus", "Thyroid", "Pituitary", "Adrenal", "Vital for T-cell maturation."],
+        ["The 'Parafollicular cells' are also called:", "C-cells", "Chief cells", "Alpha cells", "G-cells", "Because they secrete Calcitonin."],
+        ["The 'Middle Thyroid Vein' drains into the:", "Internal Jugular Vein", "Brachiocephalic Vein", "Superior Vena Cava", "Subclavian", "Superior thyroid vein also drains to IJV; Inferior drains to Brachiocephalic."],
+        ["Which structure sits posterior to the thyroid gland lobes?", "Parathyroid glands", "Trachea", "Esophagus", "All of the above", "Also the recurrent laryngeal nerve."],
+        ["The 'T3' and 'T4' hormones contain which element?", "Iodine", "Iron", "Calcium", "Magnesium", "Essential for thyroid function."],
+        ["The 'Adrenal Cortex' is derived from which embryological layer?", "Mesoderm", "Ectoderm", "Endoderm", "Neural Crest", "Unlike the medulla which is from neural crest."],
+        ["Which hormone stimulates the 'Fight or Flight' response?", "Epinephrine", "Insulin", "Melatonin", "Thyroxine", "Released by the adrenal medulla."],
+        ["'Addison's Disease' is characterized by the failure of the:", "Adrenal Cortex", "Thyroid", "Pancreas", "Pituitary", "Leads to low cortisol and aldosterone."],
+        ["The 'Alpha cells' of the pancreas secrete:", "Glucagon", "Insulin", "Somatostatin", "Gastrin", "Glucagon increases blood sugar levels."],
+        ["Which hormone regulates the 'Metabolic Rate' of the body?", "Thyroxine (T4)", "Insulin", "PTH", "ADH", "Produced by the follicular cells."],
+        ["'Graves' Disease' is a form of:", "Hyperthyroidism", "Hypothyroidism", "Hypoparathyroidism", "Diabetes", "An autoimmune disorder."],
+        ["The 'Berry Aneurysm' in the Circle of Willis can affect the pituitary by:", "Compressing the stalk", "Increasing blood flow", "Shrinking the gland", "None", "Can lead to pituitary dysfunction."],
+        ["Which hormone stimulates uterine contractions during labor?", "Oxytocin", "Prolactin", "Estrogen", "Progesterone", "Produced by the hypothalamus, released by posterior pituitary."],
+        ["'Prolactin' is responsible for:", "Milk production", "Milk ejection", "Ovulation", "Growth", "Secreted by the anterior pituitary."],
+        ["The 'Delta cells' of the pancreas secrete:", "Somatostatin", "Insulin", "Glucagon", "Pancreatic polypeptide", "Inhibits secretion of other hormones."],
+        ["'Gynaecomastia' in males can be caused by excess:", "Prolactin", "Testosterone", "Insulin", "Thyroxine", "Enlargement of breast tissue."],
+        ["The 'Suprarenal Arteries' are how many in number usually?", "Three (Superior, Middle, Inferior)", "One", "Two", "Five", "Coming from different sources."],
+        ["The 'Zuckerkandl's organ' is related to which system?", "Endocrine/Sympathetic", "Digestive", "Urinary", "Respiratory", "A chromaffin body near the aorta."],
+        ["The 'Thyroglossal Duct' connects the thyroid to the:", "Tongue (Foramen Cecum)", "Pharynx", "Larynx", "Esophagus", "Its persistence causes cysts."],
+        ["The 'Chief cells' of the parathyroid gland secrete:", "PTH", "Calcitonin", "Thyroxine", "Insulin", "The primary cells of the parathyroid."],
+        ["'Tetany' is a clinical sign of low:", "Calcium (Hypocalcemia)", "Iodine", "Potassium", "Glucose", "Often due to hypoparathyroidism."],
+        ["Which hormone is essential for the 'Sodium/Potassium' balance?", "Aldosterone", "Cortisol", "Thyroxine", "PTH", "The main mineralocorticoid."],
+        ["The 'Adrenal Medulla' is innervated by ______ sympathetic fibers.", "Pre-ganglionic", "Post-ganglionic", "Parasympathetic", "None", "An exception to the rule."],
+        ["'Exophthalmos' (Bulging eyes) is a sign of:", "Graves' Disease", "Cretinism", "Diabetes", "Addison's", "Common in hyperthyroidism."],
+        ["'Myxedema' is a condition associated with severe:", "Hypothyroidism", "Hyperthyroidism", "Diabetes", "Cushing's", "Occurs in adults."],
+        ["'Cretinism' is the result of congenital deficiency of:", "Thyroid hormone", "Growth Hormone", "Insulin", "PTH", "Leads to mental and physical retardation."],
+        ["Which hormone is known as the 'Stress Hormone'?", "Cortisol", "Melatonin", "Insulin", "Glucagon", "Levels rise during long-term stress."],
+        ["The 'Hypothalamus' secretes 'Releasing Hormones' into the:", "Primary capillary plexus", "Posterior pituitary", "Systemic circulation", "Lymphatics", "Part of the portal system."],
+        ["Which part of the brain controls the 'Endocrine System'?", "Hypothalamus", "Cerebellum", "Medulla", "Occipital lobe", "The bridge between nervous and endocrine systems."],
+        ["'Diabetes Mellitus Type 1' is due to the destruction of:", "Beta cells", "Alpha cells", "Target receptors", "Thyroid", "An autoimmune destruction."],
+        ["The 'Tail' of the pancreas is located within the:", "Splenorenal ligament", "Lesser omentum", "Broad ligament", "Falciform", "It is the only intraperitoneal part."],
+        ["Which hormone stimulates 'Spermatogenesis' in males?", "FSH", "LH", "ACTH", "TSH", "Secreted by the anterior pituitary."],
+        ["'LH' (Luteinizing Hormone) in males stimulates:", "Leydig cells to produce Testosterone", "Sertoli cells", "Growth", "Metabolism", "Also known as ICSH."],
+        ["The 'Secondary Capillary Plexus' of the portal system is in the:", "Anterior Pituitary", "Hypothalamus", "Adrenal", "Thyroid", "Where hormones leave the blood to act on cells."],
+        ["'ANP' (Atrial Natriuretic Peptide) is an endocrine hormone produced by the:", "Heart", "Kidney", "Lungs", "Brain", "Helps lower blood pressure."],
+        ["'Erythropoietin' is an endocrine hormone primarily produced by the:", "Kidney", "Liver", "Spleen", "Bone marrow", "Stimulates red blood cell production."],
+        ["The 'Gastrointestinal Tract' produces which hormone?", "Gastrin", "Insulin", "Thyroxine", "ACTH", "Also secretin and CCK."],
+        ["'Vitamin D' is converted to its active endocrine form in the:", "Kidney", "Skin", "Liver", "Intestine", "The active form is Calcitriol."],
+        ["Which hormone is responsible for 'Skin Pigmentation' in Addison's?", "ACTH (due to shared precursor with MSH)", "Insulin", "Thyroxine", "Aldosterone", "High levels of ACTH lead to darkening of the skin."],
+        ["The 'Herring Bodies' are found in the:", "Posterior Pituitary", "Anterior Pituitary", "Thyroid", "Adrenal", "Dilated endings of axons containing hormones."],
+        ["Which cells in the parathyroid increase with age but have unknown function?", "Oxyphil cells", "Chief cells", "Alpha cells", "Beta cells", "Larger and paler than chief cells."],
+        ["The 'Superior Thyroid Artery' is a branch of the:", "External Carotid Artery", "Internal Carotid", "Subclavian", "Aorta", "Supplies the upper part of the gland."],
+        ["The 'Inferior Thyroid Artery' is a branch of the:", "Thyrocervical trunk", "Aorta", "Common Carotid", "Vertebral", "Supplies the lower part of the gland."],
+        ["Which hormone is antagonistic to Insulin?", "Glucagon", "ADH", "Oxytocin", "Melatonin", "Increases blood glucose."],
+        ["'Acromegaly' usually results from a tumor in the:", "Anterior Pituitary", "Posterior Pituitary", "Thyroid", "Adrenal", "Excess Growth Hormone after puberty."],
+        ["Which endocrine structure is derived from the 'Third and Fourth Pharyngeal Pouches'?", "Parathyroid Glands", "Thyroid", "Pituitary", "Adrenal", "Also the thymus."],
+        ["The 'Thyroid Gland' begins to develop at the:", "Foramen Cecum", "Uvula", "Epiglottis", "Trachea", "Then descends to its position in the neck."],
+        ["'Hashimoto's Thyroiditis' is an ______ cause of hypothyroidism.", "Autoimmune", "Infectious", "Nutritional", "Tumor-related", "Destruction of thyroid follicles."],
+        ["Which gland is located in the 'Epigastrium'?", "Pancreas", "Thyroid", "Pituitary", "Thymus", "Deep to the stomach."],
+        ["The 'Adrenal Glands' are at the level of which vertebra?", "T12", "L5", "T1", "L3", "Capping the kidneys."],
+        ["Which hormone inhibits 'Growth Hormone' release?", "Somatostatin", "Dopamine", "GnRH", "TRH", "Also inhibits insulin and glucagon."],
+        ["'TRH' from the hypothalamus stimulates the release of:", "TSH and Prolactin", "ACTH", "GH", "LH", "A tripeptide hormone."],
+        ["The 'Intermediate Lobe' of the pituitary produces:", "MSH (Melanocyte Stimulating Hormone)", "TSH", "ADH", "Insulin", "Very small in humans."],
+        ["'Renin' is an enzyme/hormone produced by the ______ to regulate BP.", "Kidney (Juxtaglomerular cells)", "Liver", "Heart", "Lungs", "Part of the RAAS system."],
+        ["Which hormone promotes 'Water Reabsorption' in the kidneys?", "ADH", "Aldosterone", "Insulin", "PTH", "Acts on the collecting ducts."],
+        ["The 'Leptin' hormone is produced by:", "Adipose tissue (Fat)", "Stomach", "Muscle", "Brain", "Regulates appetite and energy balance."],
+        ["Which endocrine gland is vital for 'Calcium Homeostasis'?", "Parathyroid", "Thyroid (follicular)", "Pituitary", "Adrenal", "Through PTH secretion."],
+        ["The 'Superior Suprarenal Arteries' arise from the:", "Inferior Phrenic Arteries", "Aorta", "Renal Arteries", "Celiac", "Multiple small branches."],
+        ["The 'Inferior Suprarenal Arteries' arise from the:", "Renal Arteries", "Aorta", "Phrenic", "SMA", "Branching off near the kidney hilum."],
+        ["Which hormone prepares the 'Endometrium' for implantation?", "Progesterone", "Estrogen", "LH", "FSH", "Secreted by the corpus luteum."],
+        ["The 'Human Chorionic Gonadotropin' (hCG) is produced by the:", "Placenta", "Ovary", "Pituitary", "Adrenal", "Used to detect pregnancy."],
+        ["Which hormone is involved in 'Social Bonding' and trust?", "Oxytocin", "Cortisol", "Thyroxine", "Adrenaline", "Also known as the 'Love Hormone'."],
+        ["The 'Endocrine System' works slower but ______ than the nervous system.", "Longer-lasting", "Faster", "Weaker", "None", "Uses blood as a transport medium."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Clinical Key:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Congratulations, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Endocrinologist 🧪" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

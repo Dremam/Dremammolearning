@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#1A252F</color>
+    <color name="colorPrimaryDark">#121920</color>
+    <color name="colorAccent">#D63031</color>
+    <color name="backgroundColor">#F4F7F6</color>
+    <color name="white">#FFFFFF</color>
+    <color name="telegramBlue">#0088cc</color>
+</resources>

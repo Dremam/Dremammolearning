@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | RESPIRATORY PHARMA 100 PRO</title>
+    <style>
+        :root { --primary: #2980b9; --accent: #3498db; --success: #27ae60; --bg: #f0faff; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #f0faff; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: #d63031 !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #f0faff; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake Respiratory Pharma Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">Respiratory Pharmacology: 100 Clinical MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the Pharma Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["Which drug is a Short-Acting Beta-2 Agonist (SABA) used for acute asthma attacks?", "Salbutamol (Albuterol)", "Salmeterol", "Formoterol", "Tiotropium", "SABAs are the first-line 'rescue' inhalers for rapid relief."],
+        ["What is the primary mechanism of action of Beta-2 agonists?", "Increasing cAMP via Adenylyl Cyclase activation", "Blocking Muscarinic receptors", "Inhibiting Leukotrienes", "Blocking Phosphodiesterase", "Increased cAMP leads to smooth muscle relaxation (bronchodilation)."],
+        ["Which drug is a Long-Acting Beta-2 Agonist (LABA)?", "Salmeterol", "Salbutamol", "Ipratropium", "Terbutaline", "LABAs have a long duration (12+ hours) and are used for maintenance, not acute attacks."],
+        ["Which class of drugs is the most effective for long-term control of airway inflammation?", "Inhaled Corticosteroids (ICS)", "SABAs", "Anticholinergics", "Theophylline", "ICS like Fluticasone target the underlying inflammatory process."],
+        ["A common local side effect of inhaled corticosteroids is:", "Oropharyngeal Candidiasis (Thrush)", "Tachycardia", "Hypertension", "Tremors", "Rinsing the mouth after use reduces this risk."],
+        ["What is the mechanism of 'Ipratropium Bromide'?", "Muscarinic (M3) Receptor Antagonist", "Beta-2 Agonist", "Leukotriene blocker", "Mast cell stabilizer", "It blocks the parasympathetic 'bronchoconstriction' signal."],
+        ["Which drug is a Long-Acting Muscarinic Antagonist (LAMA) used in COPD?", "Tiotropium", "Ipratropium", "Atropine", "Pirenzepine", "LAMAs have high affinity for M3 receptors and a long duration of action."],
+        ["'Theophylline' belongs to which chemical class?", "Methylxanthines", "Steroids", "Beta-agonists", "Macrolides", "It inhibits phosphodiesterase (PDE) and blocks adenosine receptors."],
+        ["A major clinical concern with Theophylline is:", "Narrow Therapeutic Index", "High cost", "Taste", "Color", "Requires blood level monitoring to avoid toxicity (nausea, seizures, arrhythmias)."],
+        ["Which drug is a 'Leukotriene Receptor Antagonist' (LTRA)?", "Montelukast", "Zileuton", "Cromolyn", "Omalizumab", "Blocks CysLT1 receptors; effective for aspirin-induced asthma."],
+        ["What is the mechanism of 'Zileuton'?", "5-Lipoxygenase (5-LOX) Inhibitor", "Leukotriene receptor blocker", "MAO inhibitor", "COX inhibitor", "Prevents the synthesis of all leukotrienes."],
+        ["Which drug is a 'Mast Cell Stabilizer' used as prophylaxis for asthma?", "Cromolyn Sodium", "Prednisone", "Salmeterol", "Codeine", "Prevents degranulation and release of histamine/leukotrienes."],
+        ["'Omalizumab' is a monoclonal antibody that targets:", "IgE", "IL-5", "IgG", "TNF-alpha", "Used in severe, refractory allergic asthma."],
+        ["Which drug is an anti-IL-5 antibody used for Eosinophilic Asthma?", "Mepolizumab", "Omalizumab", "Infliximab", "Adalimumab", "Reduces eosinophil recruitment and survival."],
+        ["'Zafirlukast' should be monitored for which potential toxicity?", "Hepatotoxicity", "Nephrotoxicity", "Ototoxicity", "Cardiotoxicity", "Liver function tests are often recommended."],
+        ["The 'Drug of Choice' for treating acute exacerbations of COPD is often:", "SABA + SAMA (Combivent)", "LABA only", "Theophylline", "Omalizumab", "Combination of Salbutamol and Ipratropium provides synergistic bronchodilation."],
+        ["Which corticosteroid is commonly given SYSTEMICALLY (IV or Oral) for severe asthma?", "Methylprednisolone", "Fluticasone", "Budesonide", "Beclomethasone", "Systemic steroids are reserved for acute severe episodes."],
+        ["Which drug can cause 'Reflex Tachycardia' and tremors as a side effect?", "Salbutamol", "Ipratropium", "Montelukast", "Fluticasone", "Due to minor Beta-1 stimulation and skeletal muscle effects."],
+        ["'Roflumilast' is a selective inhibitor of which enzyme in COPD treatment?", "PDE-4", "PDE-5", "COX-2", "ACE", "Reduces inflammation and exacerbations in chronic bronchitis patients."],
+        ["Which drug is a 'Centrally Acting' antitussive (cough suppressant)?", "Dextromethorphan", "Guaifenesin", "Acetylcysteine", "Salbutamol", "Suppresses the cough reflex in the medulla."],
+        ["'Guaifenesin' is classified as an:", "Expectorant", "Antitussive", "Mucolytic", "Bronchodilator", "Increases the volume and reduces the viscosity of respiratory secretions."],
+        ["Which drug acts as a 'Mucolytic' by breaking disulfide bonds in mucus?", "N-Acetylcysteine", "Codeine", "Guaifenesin", "Budesonide", "Used in COPD, CF, and as an antidote for Paracetamol overdose."],
+        ["'Codeine' is an effective antitussive but is avoided in children because of:", "Risk of respiratory depression", "Staining of teeth", "Diarrhea", "Hyperactivity", "An opioid that can cause fatal overdose in 'ultra-rapid metabolizers'."],
+        ["Which drug is used specifically to treat 'Pulmonary Arterial Hypertension' (PAH)?", "Bosentan", "Salmeterol", "Montelukast", "Codeine", "An endothelin receptor antagonist."],
+        ["'Sildenafil' is used in PAH because it inhibits:", "PDE-5", "PDE-4", "PDE-3", "Cyclooxygenase", "Increases cGMP levels leading to pulmonary vasodilation."],
+        ["Which inhaled steroid has high first-pass metabolism, reducing systemic side effects?", "Fluticasone", "Hydrocortisone", "Dexamethasone", "Prednisolone", "Most of the swallowed dose is inactivated by the liver."],
+        ["'Tergutaline' is a Beta-2 agonist that can also be used as a:", "Tocolytic (stopping premature labor)", "Antibiotic", "Diuretic", "Anticonvulsant", "Relaxes uterine smooth muscle."],
+        ["Which drug class can worsen asthma and should be avoided?", "Non-selective Beta-blockers", "ACE Inhibitors", "CCBs", "Statins", "Blocking Beta-2 receptors in the lungs can trigger bronchospasm."],
+        ["Aspirin-induced asthma is associated with an overproduction of:", "Leukotrienes", "Prostaglandins", "Thromboxane", "Histamine", "Shunting of arachidonic acid to the lipoxygenase pathway."],
+        ["'Benzonatate' is a non-opioid antitussive that works by:", "Anesthetizing stretch receptors in the lungs", "Depressing the brain", "Inhibiting HCl", "None", "Must not be chewed (can cause choking)."],
+        ["What is the primary goal of 'Step 1' treatment in GINA asthma guidelines?", "As-needed Low dose ICS-Formoterol", "SABA alone", "Daily oral steroids", "Theophylline", "Current guidelines prefer ICS-containing controllers even for mild symptoms."],
+        ["Which drug is a 'Prostacyclin Analog' used via inhalation for PAH?", "Iloprost", "Salbutamol", "Tiotropium", "Bosentan", "Directly dilates pulmonary and systemic arterial vascular beds."],
+        ["'Varenicline' is used for smoking cessation as a:", "Nicotinic receptor partial agonist", "Nicotine replacement", "Antidepressant", "Beta-blocker", "Reduces cravings and withdrawal symptoms."],
+        ["'Bupropion' is used in smoking cessation; it is primarily an:", "Antidepressant (NDRI)", "Opioid antagonist", "Anticholinergic", "Steroid", "Inhibits reuptake of Norepinephrine and Dopamine."],
+        ["Which drug is a 'Selective M3' antagonist used to dry secretions?", "Glycopyrrolate", "Salbutamol", "Montelukast", "Omalizumab", "Often used pre-operatively or in palliative care."],
+        ["'Ephedrine' is used in asthma occasionally as a:", "Mixed Alpha/Beta agonist", "Pure Alpha blocker", "Pure Beta-2 blocker", "Steroid", "Older drug with high systemic side effects (insomnia, BP rise)."],
+        ["Which drug is a 'Leukotriene synthesis inhibitor'?", "Zileuton", "Montelukast", "Zafirlukast", "Cromolyn", "Targets the 5-LOX enzyme."],
+        ["'N-Acetylcysteine' is the specific antidote for toxicity from which drug?", "Paracetamol (Acetaminophen)", "Aspirin", "Digoxin", "Heparin", "Replenishes glutathione stores in the liver."],
+        ["Which vitamin is sometimes used in high doses for asthma due to anti-inflammatory effects?", "Vitamin D", "Vitamin C", "Vitamin K", "Vitamin B12", "Studies suggest it may reduce exacerbations in deficient patients."],
+        ["'Heliox' (Helium + Oxygen) is used in severe airway obstruction because:", "It is less dense than air, reducing work of breathing", "It is cheaper", "It smells better", "It kills bacteria", "Promotes laminar flow in narrowed airways."],
+        ["Which inhaler device requires a forceful, deep inspiration?", "Dry Powder Inhaler (DPI)", "Metered Dose Inhaler (MDI)", "Nebulizer", "None", "The patient's breath triggers the release of the powder."],
+        ["'Spacers' are used with MDIs primarily to:", "Increase lung deposition and reduce thrush", "Increase the dose", "Make it look bigger", "None", "Reduces the amount of drug that hits the back of the throat."],
+        ["Which drug is a 'Quaternary Ammonium' derivative (no CNS entry)?", "Ipratropium", "Atropine", "Scopolamine", "Clonidine", "Charged molecule that stays localized in the respiratory tract."],
+        ["'Status Asthmaticus' is an emergency; first-line pharmacological treatment is:", "Oxygen, IV Steroids, and continuous SABA", "Oral Montelukast", "Aspirin", "Antibiotics only", "Requires aggressive bronchodilation and anti-inflammatory therapy."],
+        ["Which drug class is 'Contraindicated' as MONOTHERAPY in Asthma?", "LABAs (Long-acting Beta agonists)", "ICS", "SABAs", "LTRAs", "LABAs without steroids increase the risk of asthma-related death."],
+        ["'Indacaterol' is an ultra-LABA used primarily for:", "COPD (once-daily maintenance)", "Acute Asthma", "Cough", "Pneumonia", "Has a very long 24-hour duration."],
+        ["'Methacholine Challenge' is a test used to diagnose:", "Asthma (Airway Hyper-responsiveness)", "COPD", "Lung Cancer", "Pneumonia", "A muscarinic agonist that causes bronchoconstriction in asthmatics."],
+        ["Which electrolyte abnormality can Beta-2 agonists cause?", "Hypokalemia", "Hyperkalemia", "Hypercalcemia", "Hyponatremia", "They shift potassium into the cells."],
+        ["'Epinephrine' in asthma is reserved for:", "Anaphylaxis or emergency where inhalers are unavailable", "Mild cough", "Daily use", "Maintenance", "Given IM or SC."],
+        ["Which drug inhibits 'Adenosine' receptors to cause bronchodilation?", "Theophylline", "Montelukast", "Salbutamol", "Ipratropium", "Part of the methylxanthine mechanism."],
+        ["'Nicotine' replacement therapy (NRT) provides nicotine without:", "Tar and Carbon Monoxide", "Water", "Energy", "Blood", "Available as gum, patches, or lozenges."],
+        ["Which drug is a 'PDE-4 inhibitor' that may cause weight loss and psychiatric issues?", "Roflumilast", "Sildenafil", "Theophylline", "Montelukast", "Requires monitoring of mental health and weight."],
+        ["'Dornase Alfa' (DNase) is used in Cystic Fibrosis to:", "Break down DNA in thick mucus", "Kill bacteria", "Build muscle", "Stop cough", "Reduces viscosity of respiratory secretions."],
+        ["Which drug is a 'Selective Alpha-1 Agonist' used as a nasal decongestant?", "Phenylephrine", "Prazosin", "Propranolol", "Clonidine", "Causes vasoconstriction of nasal mucosa vessels."],
+        ["'Oxymetazoline' (Afrin) can cause 'Rhinitis Medicamentosa' if used for:", "More than 3 - 5 days", "1 day", "1 month", "1 year", "Rebound congestion due to down-regulation of receptors."],
+        ["Which drug is a first-generation antihistamine with high sedative and anticholinergic effects?", "Diphenhydramine (Benadryl)", "Loratadine", "Cetirizine", "Fexofenadine", "Crosses the blood-brain barrier."],
+        ["'Loratadine' is a second-generation antihistamine; its main advantage is:", "Non-sedating", "Stronger", "Cheaper", "Liquid only", "Poor CNS entry results in less drowsiness."],
+        ["'Promethazine' is used for cough and nausea but has a 'Black Box Warning' for:", "Respiratory depression in children < 2 years", "Staining skin", "Hair loss", "None", "Must be used with extreme caution in pediatrics."],
+        ["Which drug is an 'Expectorant' that stimulates gastric nerves to increase secretions?", "Guaifenesin", "Codeine", "Salbutamol", "Fluticasone", "The 'Vagal-Gastric' reflex mechanism."],
+        ["'Beractant' and 'Poractant Alf' are types of:", "Exogenous Surfactants", "Antibiotics", "Steroids", "Beta-blockers", "Used to treat NRDS in premature infants."],
+        ["'Riociguat' is a soluble Guanylate Cyclase stimulator used for:", "PAH and CTEPH", "Asthma", "COPD", "Cough", "Directly increases cGMP without needing NO."],
+        ["Which drug is an 'Endothelin-1 Antagonist' that is highly Teratogenic?", "Bosentan", "Montelukast", "Salbutamol", "Tiotropium", "Requires negative pregnancy test before starting."],
+        ["'Treprostinil' is a prostacyclin analog that can be administered:", "SC, IV, Inhaled, or Oral", "Only Inhaled", "Only Oral", "Only SC", "Versatile dosing for pulmonary hypertension."],
+        ["Which inhaled drug class is preferred in 'COPD' over asthma as a first-line?", "Anticholinergics (LAMAs/SAMAs)", "ICS", "SABAs", "LTRAs", "COPD has higher cholinergic tone in the airways."],
+        ["'Inhaled Budesonide' is often combined with which LABA?", "Formoterol", "Salmeterol", "Salbutamol", "Tiotropium", "Commonly known as 'Symbicort'."],
+        ["'Advair' is a combination of which two drugs?", "Fluticasone and Salmeterol", "Budesonide and Formoterol", "Salbutamol and Ipratropium", "None", "A widely used maintenance inhaler."],
+        ["'Levalbuterol' is the ______ of albuterol, claiming fewer side effects.", "R-isomer", "S-isomer", "Racemic mix", "None", "The active component for Beta-2 receptors."],
+        ["Which drug is a 'Selective IL-4 and IL-13' inhibitor for severe asthma?", "Dupilumab", "Omalizumab", "Mepolizumab", "Infliximab", "Used when type 2 inflammation is dominant."],
+        ["'Hydrocortisone' is given IV in acute asthma for its ______ onset.", "Delayed (4 - 6 hours)", "Instant", "1 minute", "None", "Steroids work by altering gene expression, which takes time."],
+        ["Which drug can cause 'Cardiac Arrhythmias' if taken with certain antibiotics or antifungals?", "Theophylline", "Salbutamol", "Montelukast", "Budesonide", "Due to competition for CYP1A2 or CYP3A4 metabolic pathways."],
+        ["'Montelukast' has a warning regarding potential ______ side effects.", "Neuropsychiatric (mood/suicide)", "Renal", "Skin", "Hair", "Requires counseling for patients and parents."],
+        ["Which drug inhibits 'Mast cell degranulation' but is NOT a bronchodilator?", "Cromolyn Sodium", "Salbutamol", "Theophylline", "Ipratropium", "Used purely for prevention of allergic or exercise-induced asthma."],
+        ["'Nebulizers' are often preferred for:", "Acute severe attacks or very young/old patients", "Healthy adults", "Sports", "None", "Delivers drug as a mist over several minutes."],
+        ["'Peak Flow Meter' helps patients monitor their asthma at home by measuring:", "Peak Expiratory Flow Rate (PEFR)", "Blood oxygen", "Inspiratory capacity", "Pulse", "Guides adjustment of medication based on zones."],
+        ["Which drug is a 'Selective Alpha-2 agonist' that helps reduce sympathetic drive?", "Clonidine", "Albuterol", "Epinephrine", "Propranolol", "Sometimes used to manage withdrawal or stress-related breathing."],
+        ["'Inhaled Heparin' is sometimes researched for use in:", "Smoke inhalation / Burns", "Clots", "Cancer", "None", "May reduce fibrin cast formation in the airways."],
+        ["'Macrolide' antibiotics (like Azithromycin) in COPD are used for their:", "Anti-inflammatory effects", "Killing viruses", "Pain relief", "None", "Can reduce the frequency of exacerbations."],
+        ["'Phosphodiesterase' inhibitors increase levels of ______ in the lungs.", "cAMP and cGMP", "ATP", "Calcium", "Potassium", "Promotes relaxation of bronchial smooth muscle."],
+        ["'Atropine' is avoided in routine asthma treatment because:", "It causes excessive drying of secretions and CNS effects", "It's too weak", "It's too cheap", "None", "Modern anticholinergics like Ipratropium are more selective."],
+        ["'Ciclesonide' is a 'Prodrug' steroid activated by:", "Esterases in the lung", "Liver enzymes", "Stomach acid", "Light", "Minimizes systemic side effects even further."],
+        ["'Propranolol' can cause a life-threatening crisis in an asthmatic patient by:", "Causing severe Bronchoconstriction", "Stopping the heart", "Causing high fever", "None", "Due to blocking Beta-2 receptors in the lungs."],
+        ["Which second-generation antihistamine is the 'Active Metabolite' of Hydroxyzine?", "Cetirizine (Zyrtec)", "Loratadine", "Fexofenadine", "Diphenhydramine", "Rapid onset and effective for allergic rhinitis."],
+        ["Which drug is a 'Mast cell stabilizer' available as eye drops for allergic conjunctivitis?", "Cromolyn or Nedocromil", "Aspirin", "Tiotropium", "Codeine", "Prevents itchy, red eyes during allergy season."],
+        ["'Xolair' is the brand name for:", "Omalizumab", "Mepolizumab", "Salmeterol", "Budesonide", "The first biologic for asthma."],
+        ["Which gas is 'Potent Bronchodilator' but rarely used due to toxicity?", "Nitric Oxide (NO)", "Helium", "Nitrogen", "Oxygen", "Used more in neonates for persistent pulmonary hypertension."],
+        ["'Pulmicort' is the brand name for which steroid?", "Budesonide", "Fluticasone", "Mometasone", "Prednisone", "Available as Flexhaler and Respules."],
+        ["Which drug is a 'Beta-blocker' that is BETA-1 SELECTIVE and safer in asthma?", "Metoprolol / Atenolol", "Propranolol", "Timolol", "Nadolol", "Still used with caution as selectivity is lost at high doses."],
+        ["'Nifedipine' and other CCBs are NOT standard for asthma but may:", "Mildly inhibit bronchoconstriction", "Cause severe asthma", "Cure asthma", "None", "By blocking calcium entry into muscle."],
+        ["'Magnesium Sulfate' (IV) is used in severe asthma exacerbations to:", "Cause rapid smooth muscle relaxation", "Kill bacteria", "Stop cough", "Increase sugar", "Works by competing with calcium."],
+        ["'Dextromethorphan' has no analgesic or addictive properties unlike:", "Codeine", "Guaifenesin", "Aspirin", "Theophylline", "The 'D' isomer of levorphanol."],
+        ["Which drug class can cause 'Reflux' (GERD) which then worsens asthma?", "Methylxanthines (Theophylline)", "Steroids", "LTRAs", "Omalizumab", "Relaxes the lower esophageal sphincter."],
+        ["'Beta-2 receptors' are also found on the ______ and can cause 'shaking' as a side effect.", "Skeletal Muscles", "Hair", "Eyes", "Skin", "The tremors seen with albuterol overuse."],
+        ["Which LABA has a 'Fast Onset' and can be used as a reliever in SMART therapy?", "Formoterol", "Salmeterol", "Indacaterol", "Vilanterol", "Allows for both maintenance and rescue in one inhaler."],
+        ["'Sero-vent' is the brand name for:", "Salmeterol", "Salbutamol", "Ipratropium", "Budesonide", "Diskus inhaler."],
+        ["What is the 'Step-down' therapy in asthma?", "Reducing medication when symptoms are controlled for 3 months", "Stopping all drugs", "Changing to oral", "None", "Aims for the minimum effective dose."],
+        ["'Hypokalemia' during acute asthma treatment is often a result of:", "High dose Beta-agonists and Steroids", "The disease itself", "Lack of food", "Exercise", "Requires monitoring and sometimes replacement."],
+        ["Which drug is 'First-line' for allergic rhinitis?", "Intranasal Corticosteroids (e.g., Fluticasone)", "Oral Antibiotics", "Aspirin", "Codeine", "Most effective for nasal congestion and sneezing."],
+        ["'Benadryl' (Diphenhydramine) is commonly used as a 'Sleep Aid' because of its:", "CNS Antihistamine effect", "Muscle effect", "Sugar effect", "None", "Promotes drowsiness via H1 blocking in the brain."],
+        ["'Singulair' is the brand name for:", "Montelukast", "Zileuton", "Theophylline", "Budesonide", "Taken once daily as a tablet."],
+        ["'Respiratory Pharmacology' is vital because it manages diseases that:", "Restrict or obstruct airflow and gas exchange", "Only affect bones", "Only affect skin", "None", "Focuses on maximizing ventilation and lung health."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Pharma-Insight:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Magnificent, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Respiratory Pharmacologist 💊" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

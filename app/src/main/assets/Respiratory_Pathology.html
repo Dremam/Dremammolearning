@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | RESPIRATORY PATHOLOGY 100 PRO</title>
+    <style>
+        :root { --primary: #2c3e50; --accent: #2980b9; --success: #27ae60; --bg: #f4f7f9; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #f0f4f8; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: #d63031 !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #f0f4f8; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake Pathology Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">Respiratory Pathology: 100 Expert MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["What is the most common cause of 'Acute Respiratory Distress Syndrome' (ARDS)?", "Sepsis", "Pneumonia", "Aspiration", "Trauma", "Sepsis is the most frequent trigger leading to diffuse alveolar damage."],
+        ["'Hyaline membranes' lining the alveoli are a hallmark of:", "ARDS", "Asthma", "Emphysema", "Bronchitis", "Formed by fibrin and necrotic epithelial cell debris."],
+        ["Which condition is characterized by permanent enlargement of airspaces distal to the terminal bronchioles?", "Emphysema", "Chronic Bronchitis", "Asthma", "Bronchiectasis", "Due to destruction of alveolar walls without obvious fibrosis."],
+        ["'Alpha-1 Antitrypsin Deficiency' classically causes which type of emphysema?", "Panacinar emphysema", "Centriacinar emphysema", "Distal acinar", "Irregular", "Usually affects the lower lobes more severely."],
+        ["'Centriacinar emphysema' is most strongly associated with:", "Smoking", "Alpha-1 deficiency", "Asthma", "Air pollution", "Commonly involves the upper lobes of the lungs."],
+        ["'Chronic Bronchitis' is clinically defined by a productive cough for at least:", "3 months in 2 consecutive years", "1 month", "1 year", "6 months", "A clinical rather than pathological diagnosis."],
+        ["The 'Reid Index' is used to measure the thickness of the mucous gland layer in:", "Chronic Bronchitis", "Emphysema", "Asthma", "Cystic Fibrosis", "Normal is < 0.4; increased in chronic bronchitis."],
+        ["'Curschmann spirals' and 'Charcot-Leyden crystals' are seen in the sputum of:", "Asthma", "Pneumonia", "TB", "Cancer", "Spirals are mucus plugs; crystals are derived from eosinophils."],
+        ["'Atopic Asthma' is a type ______ hypersensitivity reaction.", "Type I (IgE mediated)", "Type II", "Type III", "Type IV", "Triggered by environmental allergens in sensitized individuals."],
+        ["'Bronchiectasis' is characterized by:", "Permanent dilation of bronchi and bronchioles", "Airway narrowing", "Alveolar collapse", "Fluid in the lungs", "Usually secondary to chronic necrotizing infections."],
+        ["Which lung disease is characterized by 'honeycomb lung' in advanced stages?", "Idiopathic Pulmonary Fibrosis (IPF)", "Asthma", "Emphysema", "Pneumonia", "Result of extensive interstitial fibrosis and cystic changes."],
+        ["'Sarcoidosis' is characterized by which type of inflammation?", "Non-caseating granulomas", "Caseating granulomas", "Abscess", "Suppurative", "Systemic disease of unknown etiology, often involving hilar lymph nodes."],
+        ["'Schaumann bodies' and 'Asteroid bodies' are microscopic findings in:", "Sarcoidosis", "Tuberculosis", "Berylliosis", "Silicosis", "Found within the giant cells of the granulomas."],
+        ["'Hypersensitivity Pneumonitis' (Farmer's lung) is caused by:", "Inhaled organic dusts/antigens", "Smoking", "Bacteria", "Asbestos", "An immune response in the alveoli."],
+        ["'Silicosis' increases the risk of which infection?", "Tuberculosis", "Candida", "Influenza", "Staph", "Silica impairs macrophage function."],
+        ["'Eggshell calcification' of hilar lymph nodes is characteristic of:", "Silicosis", "Sarcoidosis", "Asbestosis", "TB", "Visible on chest X-ray."],
+        ["'Ferruginous bodies' (Asbestos bodies) are seen in:", "Asbestosis", "Silicosis", "Coal worker's lung", "Asthma", "Golden-brown beaded rods with a translucent center."],
+        ["'Mesothelioma' is a malignant tumor of the pleura strongly linked to:", "Asbestos exposure", "Smoking", "Alcohol", "Radon", "Smoking does NOT increase the risk of mesothelioma (unlike lung cancer)."],
+        ["Which is the most common cause of 'Community-Acquired Pneumonia'?", "Streptococcus pneumoniae", "Staph. aureus", "H. influenzae", "Legionella", "Also known as the pneumococcus."],
+        ["'Ghon complex' (calcified lung lesion + hilar node) is a hallmark of:", "Primary Tuberculosis", "Secondary TB", "Pneumonia", "Cancer", "Signs of the initial infection by M. tuberculosis."],
+        ["'Miliary Tuberculosis' refers to TB that has:", "Spread hematogenously to many organs", "Stayed in the apex", "Healed", "Involved only the skin", "Resembles millet seeds on gross inspection."],
+        ["Secondary (Reactivation) TB classically involves which part of the lung?", "Apex of the upper lobes", "Base", "Middle lobe", "Hilum", "Due to high oxygen tension favoring mycobacterial growth."],
+        ["Which lung cancer is most common in NON-smokers and Women?", "Adenocarcinoma", "Squamous cell carcinoma", "Small cell carcinoma", "Large cell", "Usually peripheral in location."],
+        ["'Squamous Cell Carcinoma' of the lung is classically:", "Central/Hilar and associated with Smoking", "Peripheral", "Found in children", "Benign", "May show keratin pearls and intercellular bridges."],
+        ["Which lung tumor is known for producing 'Paraneoplastic Syndromes' (e.g., ACTH or ADH)?", "Small Cell Carcinoma", "Adenocarcinoma", "Large cell", "Carcinoid", "A highly aggressive neuroendocrine tumor."],
+        ["'Lambert-Eaton Myasthenic Syndrome' is often a paraneoplastic sign of:", "Small Cell Lung Cancer", "Squamous cell", "Adenocarcinoma", "Mesothelioma", "Antibodies against voltage-gated calcium channels."],
+        ["'Pancoast Tumor' (Superior sulcus tumor) classically causes:", "Horner Syndrome", "Blindness", "Leg pain", "Diarrhea", "Due to invasion of the cervical sympathetic chain."],
+        ["What is the most common site of metastasis FOR lung cancer?", "Adrenal Glands", "Liver", "Brain", "Bone", "Metastasis occurs in over 50% of cases."],
+        ["'Pneumothorax' refers to:", "Air in the pleural cavity", "Blood in the pleural cavity", "Fluid in the alveoli", "Pus in the chest", "Leads to lung collapse."],
+        ["'Empyema' is defined as:", "Purulent exudate (pus) in the pleural space", "Clear fluid", "Air", "Lymph", "Usually follows an adjacent bacterial pneumonia."],
+        ["'Hydrothorax' (Pleural effusion) in heart failure is usually:", "Transudate", "Exudate", "Bloody", "Chylous", "Due to increased hydrostatic pressure."],
+        ["'Chylothorax' is the accumulation of ______ in the pleural space.", "Lymph (Chyle)", "Blood", "Water", "Bile", "Often due to thoracic duct obstruction or trauma."],
+        ["'Lobar Pneumonia' stages in order are: Congestion, Red Hepatization, ______ , and Resolution.", "Gray Hepatization", "Yellow Hepatization", "Fibrosis", "Necrosis", "Gray hepatization involves fibrinopurulent exudate."],
+        ["'Carnification' of the lung refers to:", "Organization of pneumonia into fibrous tissue", "Lung cancer", "TB healing", "Emphysema", "When the lung fails to resolve the alveolar exudate."],
+        ["'Abscess' formation in the lung is most commonly due to:", "Aspiration of infective material", "Viral infection", "Asthma", "Smoking", "Often involves anaerobic bacteria from the oral cavity."],
+        ["'Atypical Pneumonia' (Walking pneumonia) is often caused by:", "Mycoplasma pneumoniae", "Pneumococcus", "Staph", "Klebsiella", "Characterized by interstitial rather than alveolar inflammation."],
+        ["Which fungus causes 'Soap bubble' lesions in the brain and lung infection in immunocompromised?", "Cryptococcus neoformans", "Aspergillus", "Candida", "Histoplasma", "Diagnosed with India ink stain."],
+        ["'Aspergilloma' (Fungus ball) typically grows within:", "Pre-existing lung cavities (e.g., from old TB)", "Alveoli", "Bronchi only", "Pleura", "Visible on X-ray as a shifting mass."],
+        ["'Pneumocystis jirovecii' pneumonia is a major opportunistic infection in:", "AIDS patients", "Diabetics", "Athletes", "Smokers", "Characterized by 'cup-shaped' cysts on silver stain."],
+        ["'Ghon complex' is primary TB; what is 'Ranke complex'?", "Calcified Ghon complex", "Reactivated TB", "Miliary TB", "Cavitary TB", "Indicates old, healed primary infection."],
+        ["'Caseous necrosis' is the characteristic center of granulomas in:", "Tuberculosis", "Sarcoidosis", "Silicosis", "Lung cancer", "Cheese-like appearance due to lipid-rich cell walls of mycobacteria."],
+        ["In 'COPD', the combination of which two diseases is most common?", "Emphysema and Chronic Bronchitis", "Asthma and TB", "Cancer and Pneumonia", "Fibrosis and ARDS", "Both are caused primarily by cigarette smoking."],
+        ["'Blue Bloaters' refers to patients with severe:", "Chronic Bronchitis", "Emphysema", "Asthma", "Pneumonia", "Due to cyanosis and edema from right heart failure."],
+        ["'Pink Puffers' refers to patients with dominant:", "Emphysema", "Chronic Bronchitis", "Lung cancer", "Fibrosis", "They hyperventilate to maintain oxygen levels."],
+        ["Which enzyme's activity is INCREASED in the lungs of smokers, leading to emphysema?", "Elastase", "Antitrypsin", "Amylase", "Lipase", "Neutrophils release elastase which destroys alveolar walls."],
+        ["'Bronchial carcinoid' tumors originate from which cells?", "Kulchitsky cells (Neuroendocrine)", "Goblet cells", "Squamous cells", "Pneumocytes", "Can cause 'Carcinoid Syndrome' (flushing, diarrhea)."],
+        ["'Hamartoma' of the lung is a:", "Benign tumor of disorganized native tissue", "Malignant cancer", "Infection", "Type of pneumonia", "Often contains cartilage and fat; 'popcorn' calcification."],
+        ["Most 'Lung Metastases' appear on imaging as:", "Multiple 'cannonball' nodules", "Single large mass", "Fluid only", "Cavities", "Common from breast, colon, and kidney cancers."],
+        ["'Silicotic nodules' are found primarily in the:", "Upper zones of the lung", "Lower zones", "Pleura only", "Diaphragm", "Unlike asbestosis which prefers the lower zones."],
+        ["'Caplan Syndrome' is the combination of Rheumatoid Arthritis and:", "Coal Worker's Pneumoconiosis", "Silicosis", "Asbestosis", "Sarcoidosis", "Results in large inflammatory nodules in the lungs."],
+        ["Which condition involves 'anti-GBM antibodies' affecting lungs and kidneys?", "Goodpasture Syndrome", "Wegener", "SLE", "Sarcoidosis", "Causes pulmonary hemorrhage and glomerulonephritis."],
+        ["'Granulomatosis with Polyangiitis' (Wegener) is associated with:", "c-ANCA (PR3-ANCA)", "p-ANCA", "IgE", "ANA", "Involves necrotizing granulomas in the respiratory tract."],
+        ["'Kartagener Syndrome' triad: Situs inversus, Sinusitis, and:", "Bronchiectasis", "Asthma", "Emphysema", "Cancer", "Due to primary ciliary dyskinesia."],
+        ["'Cystic Fibrosis' causes thick mucus in the lungs due to a defect in:", "CFTR (Chloride channel) gene", "Myosin", "Hemoglobin", "Surfactant", "Leads to recurrent Pseudomonas infections and bronchiectasis."],
+        ["What is the most common cause of 'Laryngotracheobronchitis' (Croup)?", "Parainfluenza virus", "RSV", "H. influenzae", "Staph", "Characterized by a 'barking' cough and inspiratory stridor."],
+        ["'Epiglottitis' is a medical emergency most often caused by:", "Haemophilus influenzae type b", "Streptococcus", "Virus", "Smoking", "Can cause rapid airway obstruction."],
+        ["'Nasal Polyps' in children should prompt testing for:", "Cystic Fibrosis", "Asthma", "TB", "Cancer", "Common association in the pediatric age group."],
+        ["'Nasopharyngeal Carcinoma' is strongly associated with which virus?", "Epstein-Barr Virus (EBV)", "HPV", "HIV", "CMV", "Common in Southern China and Africa."],
+        ["'Vocal cord polyps' (Singer's nodules) are usually:", "Benign and bilateral", "Malignant", "Infectious", "On the epiglottis", "Due to chronic irritation or voice abuse."],
+        ["'Laryngeal Squamous Cell Carcinoma' is most strongly linked to:", "Smoking and Alcohol", "Infection", "Voice use", "Cold air", "Usually presents with persistent hoarseness."],
+        ["'Resorption Atelectasis' is caused by:", "Complete obstruction of an airway", "Compression by fluid", "Lack of surfactant", "Scarring", "Air is absorbed distal to the plug, and the lung collapses."],
+        ["'Compression Atelectasis' occurs when:", "Fluid or air fills the pleural cavity", "A tumor blocks a bronchus", "The lung is scarred", "None", "Common in pleural effusion or tension pneumothorax."],
+        ["'Neonatal Respiratory Distress Syndrome' (NRDS) is due to:", "Lack of Surfactant", "Infection", "Trauma", "Milk aspiration", "Common in premature infants."],
+        ["What is the legal limit of 'Silica' in air based on pathology risk?", "It's the most common occupational health hazard", "Zero", "100%", "None", "Silicon dioxide is the toxic component."],
+        ["'Anthracosis' refers to the accumulation of ______ in the lung.", "Coal/Carbon pigment", "Silica", "Iron", "Asbestos", "Common in city dwellers and smokers; usually harmless."],
+        ["'Berylliosis' granulomas look very similar to those of:", "Sarcoidosis", "TB", "Cancer", "Pneumonia", "Associated with aerospace and nuclear industries."],
+        ["'Honeycomb lung' represents the ______ stage of interstitial fibrosis.", "End-stage", "Early", "Reversible", "Acute", "Destruction of architecture with large cystic spaces."],
+        ["Which 'Pneumonia' is classically seen in Alcoholics and looks like 'Currant jelly' sputum?", "Klebsiella pneumoniae", "Pneumococcus", "Mycoplasma", "Legionella", "Due to the thick capsular material."],
+        ["'Legionnaire's Disease' is often spread via:", "Contaminated water systems (Air conditioning)", "Coughing", "Food", "Ticks", "Causes severe pneumonia and high fever."],
+        ["'Secondary TB' usually occurs due to:", "Reactivation of latent infection", "New infection", "Milk", "None", "Occurs when host immunity is weakened."],
+        ["The 'Caseous' center of a TB granuloma lacks:", "Blood vessels (Avascular)", "Cells", "Lipids", "Bacteria", "This is why antibiotics have difficulty reaching the bacteria inside."],
+        ["Lung cancer 'Staging' uses the TNM system; what does 'M' stand for?", "Metastasis", "Mitosis", "Muscle", "Mucus", "T = Tumor size; N = Lymph Node involvement."],
+        ["Which lung cancer is most likely to be 'Cavity' forming?", "Squamous Cell Carcinoma", "Adenocarcinoma", "Small cell", "Large cell", "Central necrosis leads to a hole in the mass."],
+        ["'Bronchioloalveolar Carcinoma' (now Adenocarcinoma in situ) spreads:", "Along the alveolar walls (Lepidic pattern)", "By invading vessels", "Only to brain", "None", "Does not destroy the lung architecture."],
+        ["'Tension Pneumothorax' is a life-threatening emergency because it:", "Shifts the mediastinum and compresses the heart", "Causes a cough", "Is painful", "Causes fever", "Air enters the pleura but cannot escape."],
+        ["'Pleural Plaques' are the most common manifestation of exposure to:", "Asbestos", "Silica", "Coal", "Smoking", "Benign calcified areas on the parietal pleura."],
+        ["'Small Cell Carcinoma' is almost always treated with:", "Chemotherapy and Radiation", "Surgery only", "Aspirin", "Nothing", "Too aggressive and disseminated for surgery at diagnosis."],
+        ["'Adenocarcinoma' of the lung often shows ______ production on staining.", "Mucin", "Keratin", "Hormones", "Calcium", "Forms glandular structures."],
+        ["Which cell type is the 'predominant' inflammatory cell in ARDS?", "Neutrophils", "Lymphocytes", "Eosinophils", "Plasma cells", "They release proteases and free radicals that damage the alveoli."],
+        ["The 'Golden-brown' color of asbestos bodies is due to:", "Iron (Ferritin)", "Copper", "Bile", "Melanin", "The fiber is coated with iron-containing protein."],
+        ["'Bronchial hyper-responsiveness' is the defining functional defect in:", "Asthma", "Emphysema", "Bronchitis", "Pneumonia", "Airways narrow in response to stimuli that are harmless to others."],
+        ["'Centrilobular emphysema' primarily affects the ______.", "Respiratory bronchioles", "Alveolar ducts", "Trachea", "Pleura", "The distal alveoli are spared until late."],
+        ["'Panacinar emphysema' affects the ______.", "Entire acinus (from bronchioles to alveoli)", "Only the center", "Only the end", "None", "Uniform destruction."],
+        ["'Lepidic' growth pattern means the tumor cells:", "Crawl along existing structures without invasion", "Form Keratin", "Are small", "Die quickly", "Feature of certain adenocarcinomas."],
+        ["'Cavitary TB' results in 'Hemoptysis' because the cavity erodes into:", "Pulmonary Arteries", "Veins", "Bronchi only", "Diaphragm", "Coughing up blood is a classic sign."],
+        ["'Atelectasis' is another word for:", "Lung collapse", "Lung infection", "Lung cancer", "Asthma", "Loss of lung volume due to inadequate expansion."],
+        ["Which lung cancer is most likely to cause 'Hypercalcemia'?", "Squamous Cell Carcinoma (via PTHrP)", "Small cell", "Adenocarcinoma", "Large cell", "Paraneoplastic production of parathyroid hormone-related protein."],
+        ["'Pulmonary Embolism' most commonly results in:", "Hemorrhagic Infarct (Red infarct)", "White infarct", "Healing", "Cancer", "Due to dual blood supply from bronchial and pulmonary arteries."],
+        ["The 'Saddle Embolus' refers to a large clot at the:", "Bifurcation of the pulmonary trunk", "Heart valve", "Leg vein", "Brain", "Causes sudden death due to acute right heart failure."],
+        ["'Fat Embolism' is classically associated with which finding on the skin?", "Petechial rash", "Bruises", "Jaundice", "Hives", "Seen over the chest and axilla."],
+        ["'Pleural Effusion' with a high protein content (>3g/dL) is called:", "Exudate", "Transudate", "Water", "Air", "Indicates inflammation or malignancy."],
+        ["'Mesothelioma' has a long latent period of ______ years after asbestos exposure.", "25 - 40", "1 - 2", "5", "10", "Takes decades to develop."],
+        ["'Bronchopneumonia' is characterized by:", "Patchy consolidation around bronchi", "Uniform lobe involvement", "Fluid in pleura", "No fever", "Usually involves multiple lobes."],
+        ["'Lobar Pneumonia' is characterized by:", "Uniform consolidation of an entire lobe", "Patchy spots", "Viral origin", "None", "Usually caused by S. pneumoniae."],
+        ["'Red Hepatization' stage of pneumonia looks like liver tissue due to:", "Congestion and fibrin in alveoli", "Bile", "Cancer", "Fat", "The lung becomes firm and airless."],
+        ["'Resolution' of pneumonia is possible because:", "The alveolar basement membrane remains intact", "New lungs grow", "Bacteria die", "None", "Allows for complete structural recovery."],
+        ["'Chronic COPD' often leads to which heart condition?", "Right heart failure (Cor Pulmonale)", "Left heart failure", "Mitral leak", "Aortic aneurysm", "Due to chronic pulmonary hypertension."],
+        ["'Aspiration Pneumonia' in a supine patient most commonly affects the:", "Superior segment of the lower lobe", "Apex", "Middle lobe", "Lingula", "Due to the gravitational path of the bronchi."],
+        ["'Lung Abscess' on X-ray shows a diagnostic:", "Air-fluid level", "Solid mass", "Clear zone", "White out", "Indicative of a cavity containing pus and air."],
+        ["'Horner Syndrome' includes Ptosis, Miosis, and:", "Anhidrosis (lack of sweating)", "Blindness", "Cough", "Fever", "Caused by Pancoast tumor affecting sympathetic nerves."],
+        ["'Robbins' defines Pathology as the study of:", "Disease (causes, mechanisms, and effects)", "Health", "Drugs", "Surgery", "The bridge between basic science and clinical medicine."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Patho-Insight:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Magnificent, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Consultant Pulmopathologist 🏆" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

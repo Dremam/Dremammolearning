@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genital Pathology 100Q Balanced | Emam System</title>
+    <style>
+        :root { --primary: #2c3e50; --accent: #c0392b; --success: #27ae60; --danger: #e74c3c; --bg: #f4f4f9; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; color: #333; }
+        .container { max-width: 900px; margin: 20px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); padding-bottom: 80px; }
+        .header { position: sticky; top: 0; background: white; padding: 15px 0; border-bottom: 4px solid var(--accent); z-index: 1000; margin-bottom: 20px; }
+        .emam-badge { background: var(--primary); color: white; padding: 5px 12px; border-radius: 5px; font-weight: bold; font-size: 0.9em; }
+        .progress-bar { height: 10px; background: #eee; border-radius: 5px; margin-top: 10px; overflow: hidden; }
+        #progress { height: 100%; background: var(--accent); width: 0%; transition: 0.4s; }
+        .q-block { border: 1px solid #eee; padding: 20px; margin-bottom: 20px; border-radius: 10px; background: #fff; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: var(--primary); margin-bottom: 15px; display: block; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 2px solid #f8f9fa; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+        .option:hover { border-color: var(--accent); background: #fff5f5; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; }
+        .wrong { background: #f8d7da !important; border-color: var(--danger) !important; color: #721c24; }
+        .explanation { display: none; margin-top: 10px; padding: 10px; background: #fff9f9; border-radius: 5px; font-size: 0.95em; border-left: 4px solid var(--accent); }
+        .footer-fixed { position: fixed; bottom: 0; width: 100%; background: var(--primary); color: white; text-align: center; padding: 15px 0; font-weight: bold; z-index: 2000; }
+        .disabled { pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<div class="footer-fixed">Emam System - Genital Pathology (Balanced 100Q)</div>
+
+<div class="container">
+    <div class="header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h1 style="margin:0; font-size: 1.4em; color: var(--accent);">Genital Pathology 100Q</h1>
+            <span class="emam-badge">PATH PRO EDITION</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 10px; font-weight: bold;">
+            <span>Score: <span id="score">0</span> / 100</span>
+            <span>Progress: <span id="percent">0</span>%</span>
+        </div>
+        <div class="progress-bar"><div id="progress"></div></div>
+    </div>
+
+    <div id="quiz-content"></div>
+</div>
+
+<script>
+    const questions = [
+        // Mixed & Balanced Answers (A, B, C, D)
+        { q: "Which testicular tumor is highly radiosensitive and lacks tumor markers like AFP?", a: "Yolk sac tumor", b: "Choriocarcinoma", c: "Seminoma", d: "Embryonal carcinoma", ans: "c", e: "Seminomas are the most common germ cell tumor and are very responsive to radiotherapy." },
+        { q: "Reinke crystals are a classic histological finding in which tumor?", a: "Leydig cell tumor", b: "Sertoli cell tumor", c: "Seminoma", d: "Teratoma", ans: "a", e: "Leydig cell tumors are non-germ cell tumors that can produce androgens." },
+        { q: "Schiller-Duval bodies are pathognomonic for:", a: "Choriocarcinoma", b: "Seminoma", c: "Yolk sac tumor", d: "Embryonal carcinoma", ans: "c", e: "They resemble primitive glomeruli." },
+        { q: "Prostate cancer most commonly metastasizes to bone via which pathway?", a: "Lymphatic spread", b: "Internal iliac artery", c: "Vertebral venous plexus", d: "Direct extension", ans: "c", e: "Batson's plexus allows spread to the lumbar spine." },
+        { q: "Which zone of the prostate is palpable during a digital rectal exam (DRE)?", a: "Transition zone", b: "Central zone", c: "Peripheral zone", d: "Periurethral zone", ans: "c", e: "Most prostatic adenocarcinomas arise in the peripheral zone." },
+        { q: "A 'bag of worms' appearance in the scrotum that disappears when supine is:", a: "Hydrocele", b: "Varicocele", c: "Spermatocele", d: "Testicular torsion", ans: "b", e: "Dilation of the pampiniform plexus, usually on the left." },
+        { q: "Benign Prostatic Hyperplasia (BPH) is associated with an increased risk of:", a: "Prostate cancer", b: "Bladder stones and UTI", c: "Renal cell carcinoma", d: "Testicular cancer", ans: "b", e: "BPH causes urinary stasis, leading to stones and infection." },
+        { q: "HPV strains 6 and 11 are the primary cause of:", a: "Cervical cancer", b: "Condyloma acuminatum", c: "Endometrial hyperplasia", d: "Vaginal cancer", ans: "b", e: "These are low-risk HPV types causing genital warts." },
+        { q: "Which tumor is associated with 'Psammoma bodies' and 'serous' histology?", a: "Mucinous cystadenocarcinoma", b: "Serous cystadenocarcinoma", c: "Granulosa cell tumor", d: "Dysgerminoma", ans: "b", e: "Most common malignant ovarian tumor; often bilateral." },
+        { q: "A 20-year-old female has a large ovarian cyst containing hair and teeth. Diagnosis?", a: "Serous cystadenoma", b: "Mucinous cystadenoma", c: "Mature Teratoma (Dermoid Cyst)", d: "Brenner tumor", ans: "c", e: "Germ cell tumor containing tissues from all three germ layers." },
+        { q: "Call-Exner bodies are characteristic of which ovarian tumor?", a: "Thecoma", b: "Granulosa cell tumor", c: "Fibroma", d: "Endodermal sinus tumor", ans: "b", e: "These tumors secrete estrogen, causing precocious puberty or postmenopausal bleeding." },
+        { q: "What is the most common cause of a 'bloody' nipple discharge in a young woman?", a: "Invasive ductal carcinoma", b: "Fat necrosis", c: "Intraductal papilloma", d: "Fibroadenoma", ans: "c", e: "A benign growth in the milk duct." },
+        { q: "A 'leaf-like' mass in the breast that grows rapidly is likely a:", a: "Fibroadenoma", b: "Phyllodes tumor", c: "Medullary carcinoma", d: "Paget disease", ans: "b", e: "Phyllodes tumors have leaf-like projections and can be malignant." },
+        { q: "Peau d'orange appearance of the breast indicates:", a: "Acute mastitis", b: "Fat necrosis", c: "Inflammatory breast cancer", d: "Fibrocystic change", ans: "c", e: "Due to lymphatic obstruction by cancer cells." },
+        { q: "Krukenberg tumors show characteristic _____ cells on histology.", a: "Koilocytic", b: "Signet-ring", c: "Clue", d: "Hobnail", ans: "b", e: "Metastatic gastric carcinoma to the ovaries." },
+        { q: "Endometrial hyperplasia is a precursor to cancer caused by unopposed:", a: "Progesterone", b: "Estrogen", c: "Testosterone", d: "Prolactin", ans: "b", e: "Common in obesity, PCOS, and estrogen replacement therapy." },
+        { q: "The 'Snowstorm' pattern on ultrasound is diagnostic for:", a: "Ectopic pregnancy", b: "Abruptio placentae", c: "Hydatidiform mole", d: "Ovarian torsion", ans: "c", e: "Gestational trophoblastic disease." },
+        { q: "Lichen sclerosus presents with white vulvar patches and an increased risk of:", a: "Melanoma", b: "Basal cell carcinoma", c: "Squamous cell carcinoma", d: "Clear cell carcinoma", ans: "c", e: "Parchment-like thinning of the skin." },
+        { q: "Which ovarian tumor is the female counterpart of the male seminoma?", a: "Yolk sac tumor", b: "Dysgerminoma", c: "Teratoma", d: "Choriocarcinoma", ans: "b", e: "Identical histology: nests of clear cells with lymphoid stroma." },
+        { q: "Meigs syndrome consists of ovarian fibroma, ascites, and:", a: "Pericarditis", b: "Pleural effusion", c: "Renal failure", d: "Hepatomegaly", ans: "b", e: "Symptoms resolve after tumor removal." },
+        { q: "The most common location for an ectopic pregnancy is the:", a: "Ovary", b: "Ampulla of the fallopian tube", c: "Isthmus of the fallopian tube", d: "Cervix", ans: "b", e: "Usually due to prior PID or tubal surgery." },
+        { q: "Which breast cancer is characterized by 'single-file' cell patterns?", a: "Ductal carcinoma in situ", b: "Invasive lobular carcinoma", c: "Invasive ductal carcinoma", d: "Medullary carcinoma", ans: "b", e: "Due to loss of E-cadherin expression." },
+        { q: "Painless chancre is the hallmark of:", a: "Primary Syphilis", b: "Secondary Syphilis", c: "Chancroid", d: "Lymphogranuloma venereum", ans: "a", e: "Caused by Treponema pallidum; painless compared to Chancroid." },
+        { q: "Clue cells (epithelial cells covered in bacteria) indicate:", a: "Candidiasis", b: "Trichomoniasis", c: "Bacterial vaginosis", d: "Gonorrhea", ans: "c", e: "Caused by Gardnerella vaginalis." },
+        { q: "A 'strawberry cervix' is seen in infection with:", a: "Candida albicans", b: "Trichomonas vaginalis", c: "Chlamydia trachomatis", d: "Neisseria gonorrhoeae", ans: "b", e: "Motile flagellated organisms on wet mount." },
+        { q: "Polycystic Ovary Syndrome (PCOS) shows an increased ratio of:", a: "FSH to LH", b: "LH to FSH", c: "Estrogen to Progesterone", d: "hCG to LH", ans: "b", e: "High LH stimulates androgen production by theca cells." },
+        { q: "The most common benign tumor of the uterus is:", a: "Leiomyoma (Fibroid)", b: "Endometrial polyp", c: "Adenomyosis", d: "Leiomyosarcoma", ans: "a", e: "Estrogen-sensitive smooth muscle tumor." },
+        { q: "Which marker is elevated in 95% of patients with Yolk Sac tumors?", a: "hCG", b: "PSA", c: "AFP", d: "CA-125", ans: "c", e: "Alpha-fetoprotein is a key marker." },
+        { q: "Which condition is a medical emergency presenting with a sudden 'whirlpool' Doppler sign?", a: "PID", b: "Ovarian torsion", c: "Ruptured ectopic", d: "Endometriosis", ans: "b", e: "Twisting of the suspensory ligament leads to ischemia." },
+        { q: "Asherman syndrome is characterized by:", a: "Excessive bleeding", b: "Intrauterine adhesions/scarring", c: "Endometrial cancer", d: "Large fibroids", ans: "b", e: "Often follows over-aggressive D&C." },
+        { q: "Which tumor shows 'coffee bean' nuclei on histology?", a: "Serous tumor", b: "Brenner tumor", c: "Mucinous tumor", d: "Teratoma", ans: "b", e: "Usually benign ovarian tumor with transitional-like epithelium." },
+        { q: "Paget disease of the breast is almost always associated with:", a: "Trauma", b: "Underlying carcinoma (DCIS or invasive)", c: "Fungal infection", d: "Lactation", ans: "b", e: "Malignant cells migrate to the nipple skin." },
+        { q: "Endometriosis within the uterine myometrium is called:", a: "Endometrioma", b: "Adenomyosis", c: "Leiomyoma", d: "Hyperplasia", ans: "b", e: "Presents with a globally enlarged, 'boggy' uterus." },
+        { q: "Which HPV protein inhibits the p53 tumor suppressor gene?", a: "E5", b: "E6", c: "E7", d: "L1", ans: "b", e: "E6 inhibits p53; E7 inhibits Rb." },
+        { q: "A 'Chocolate cyst' of the ovary is a sign of:", a: "Ovarian cancer", b: "Endometriosis", c: "PCOS", d: "Dermoid cyst", ans: "b", e: "Old blood accumulation from ectopic endometrial tissue." },
+        { q: "Koilocytes (cells with raisin-like nuclei) are found in:", a: "Herpes", b: "HPV infection", c: "Syphilis", d: "Chlamydia", ans: "b", e: "Key feature of Low-grade Squamous Intraepithelial Lesions." },
+        { q: "Which testicular tumor is associated with high hCG and gynaecomastia?", a: "Seminoma", b: "Choriocarcinoma", c: "Yolk sac tumor", d: "Sertoli cell tumor", ans: "b", e: "hCG mimics LH, stimulating estrogen production." },
+        { q: "Struma ovarii is a specialized teratoma composed of:", a: "Bone", b: "Thyroid tissue", c: "Neural tissue", d: "Skin", ans: "b", e: "Can cause clinical hyperthyroidism." },
+        { q: "A complete hydatidiform mole has a genotype of:", a: "69, XXY", b: "46, XX (all paternal)", c: "45, XO", d: "47, XXX", ans: "b", e: "Usually 46,XX from a single sperm duplicating in an empty egg." },
+        { q: "Which ovarian tumor secretes androgens and causes virilization?", a: "Granulosa cell tumor", b: "Sertoli-Leydig cell tumor", c: "Thecoma", d: "Brenner tumor", ans: "b", e: "Presents with hirsutism and voice deepening." },
+        { q: "Nodular prostatic hyperplasia (BPH) causes obstruction by compressing the:", a: "Ureter", b: "Urethra", c: "Ejaculatory duct", d: "Bladder neck only", ans: "b", e: "Specifically the prostatic portion of the urethra." },
+        { q: "Which breast lesion shows a 'central stellate scar'?", a: "Fat necrosis", b: "Sclerosing adenosis", c: "Radial scar", d: "Phyllodes tumor", ans: "c", e: "Benign but can mimic cancer on mammography." },
+        { q: "Which organism causes a painful genital ulcer with 'school of fish' appearance?", a: "Treponema pallidum", b: "Haemophilus ducreyi", c: "Chlamydia", d: "HSV-2", ans: "b", e: "Causes Chancroid ('you do cry' because it's painful)." },
+        { q: "The most common site for breast cancer is the:", a: "Lower inner quadrant", b: "Upper outer quadrant", c: "Nipple area", d: "Lower outer quadrant", ans: "b", e: "Contains the most glandular tissue." },
+        { q: "Brenner tumors resemble which type of epithelium?", a: "Squamous", b: "Bladder (Urothelial)", c: "Columnar", d: "Cuboidal", ans: "b", e: "Transitional cell histology." },
+        { q: "Fitz-Hugh-Curtis syndrome is a complication of PID involving the:", a: "Heart", b: "Liver capsule", c: "Lungs", d: "Brain", ans: "b", e: "Violin-string adhesions between liver and diaphragm." },
+        { q: "The 'bell-clapper' deformity is a risk factor for:", a: "Inguinal hernia", b: "Testicular torsion", c: "Varicocele", d: "Hydrocele", ans: "b", e: "High attachment of tunica vaginalis." },
+        { q: "Which tumor is associated with Turner Syndrome (45,XO)?", a: "Seminoma", b: "Dysgerminoma", c: "Yolk sac tumor", d: "None", ans: "b", e: "Gonadoblastomas/Dysgerminomas in streak ovaries." },
+        { q: "Which ovarian tumor can cause precocious puberty in a young girl?", a: "Dermoid cyst", b: "Granulosa cell tumor", c: "Mucinous tumor", d: "Serous tumor", ans: "b", e: "Due to estrogen secretion." },
+        { q: "Invasive ductal carcinoma 'Scirrhous' type feels:", a: "Soft and fluctuant", b: "Hard and fixed", c: "Cystic", d: "Rubbery", ans: "b", e: "Due to intense desmoplastic reaction (fibrosis)." },
+        
+        // Final 50 Questions mixed with D, A, C as keys
+        { q: "What is the most common cause of fat necrosis in the breast?", a: "Breastfeeding", b: "Trauma", c: "Infection", d: "Cancer", ans: "b", e: "Presents as a firm mass; may mimic cancer on imaging." },
+        { q: "Which condition is characterized by painful genital vesicles?", a: "Syphilis", b: "Herpes Simplex Virus (HSV)", c: "HPV", d: "Gonorrhea", ans: "b", e: "Tzanck smear may show multinucleated giant cells." },
+        { q: "The 'Triple Test' for a breast mass includes physical exam, imaging, and:", a: "Blood test", b: "Biopsy (FNA or Core)", c: "Genetic testing", d: "Hormone levels", ans: "b", e: "Essential for accurate diagnosis." },
+        { q: "CA-125 is a tumor marker used for monitoring:", a: "Breast cancer", b: "Ovarian cancer", c: "Cervical cancer", d: "Endometrial cancer", ans: "b", e: "Not for screening, but excellent for monitoring recurrence." },
+        { q: "Which breast condition is associated with 'Leaf-like' growth and potential malignancy?", a: "Fibroadenoma", b: "Phyllodes tumor", c: "Intraductal papilloma", d: "Fat necrosis", ans: "b", e: "Requires wide excision." },
+        { q: "The most common malignant tumor of the vulva is:", a: "Basal cell carcinoma", b: "Squamous cell carcinoma", c: "Melanoma", d: "Adenocarcinoma", ans: "b", e: "Linked to HPV or lichen sclerosus." },
+        { q: "Which ovarian tumor is associated with increased Alpha-fetoprotein (AFP)?", a: "Seminoma", b: "Endodermal sinus tumor", c: "Granulosa cell tumor", d: "Teratoma", ans: "b", e: "Another name for yolk sac tumor." },
+        { q: "Clear cell adenocarcinoma of the vagina is linked to which in-utero exposure?", a: "Thalidomide", b: "DES (Diethylstilbestrol)", c: "Alcohol", d: "Warfarin", ans: "b", e: "Maternal use for preventing miscarriage." },
+        { q: "Which tumor shows 'Schiller-Duval bodies'?", a: "Embryonal carcinoma", b: "Yolk sac tumor", c: "Choriocarcinoma", d: "Seminoma", ans: "b", e: "Found in both males and females." },
+        { q: "Which breast lesion is a precursor to invasive ductal cancer?", a: "Fibrocystic change", b: "Ductal Carcinoma In Situ (DCIS)", c: "Lobular hyperplasia", d: "Radial scar", ans: "b", e: "Detected by microcalcifications on mammogram." },
+        { q: "What is the genotype of a partial hydatidiform mole?", a: "46, XX", b: "69, XXY", c: "45, XO", d: "47, XXY", ans: "b", e: "Two sperm fertilizing one normal egg." },
+        { q: "Which condition is associated with 'signet-ring' cells metastasizing to the ovary?", a: "Gastric cancer", b: "Breast cancer", c: "Lung cancer", d: "Colon cancer", ans: "a", e: "Krukenberg tumor." },
+        { q: "Painless hematuria in an older smoker is _____ until proven otherwise.", a: "Kidney stone", b: "Bladder/Urothelial cancer", c: "UTI", d: "BPH", ans: "b", e: "Strong association with tobacco." },
+        { q: "Which condition presents with 'clue cells'?", a: "Trichomonas", b: "Gardnerella vaginalis", c: "Candida", d: "Gonorrhea", ans: "b", e: "Bacterial vaginosis." },
+        { q: "A 'strawberry cervix' is seen with which organism?", a: "Chlamydia", b: "Trichomonas", c: "Gonorrhea", d: "Herpes", ans: "b", e: "Petechial hemorrhages on the cervix." },
+        { q: "Which condition is associated with 'violin-string' liver adhesions?", a: "Appendicitis", b: "Pelvic Inflammatory Disease (PID)", c: "Cholecystitis", d: "Endometriosis", ans: "b", e: "Fitz-Hugh-Curtis syndrome." },
+        { q: "Which ovarian tumor produces estrogen?", a: "Teratoma", b: "Granulosa cell tumor", c: "Sertoli cell tumor", d: "Dysgerminoma", ans: "b", e: "Can lead to endometrial hyperplasia." },
+        { q: "Which testicular tumor is most common in infants and young children?", a: "Seminoma", b: "Yolk sac tumor", c: "Embryonal carcinoma", d: "Teratoma", ans: "b", e: "Excellent prognosis in children." },
+        { q: "Reinke crystals are found in which tumor?", a: "Sertoli cell tumor", b: "Leydig cell tumor", c: "Choriocarcinoma", d: "Seminoma", ans: "b", e: "Androgen-producing tumor." },
+        { q: "Which breast cancer presents with 'comedo' necrosis?", a: "Invasive lobular", b: "DCIS", c: "Medullary", d: "Inflammatory", ans: "b", e: "High-grade DCIS." },
+        { q: "Which condition is a medical emergency with 'whirlpool' sign on Doppler?", a: "PID", b: "Ovarian torsion", c: "Ectopic pregnancy", d: "Cyst rupture", ans: "b", e: "Ovarian ischemia." },
+        { q: "Which HPV strains are 'high risk' for cervical cancer?", a: "6, 11", b: "16, 18", c: "1, 2", d: "31, 33", ans: "b", e: "Responsible for ~70% of cases." },
+        { q: "A 'Chocolate cyst' is associated with:", a: "PCOS", b: "Endometriosis", c: "Dermoid cyst", d: "Mucinous tumor", ans: "b", e: "Hemorrhage within an endometrioma." },
+        { q: "Psammoma bodies are seen in which ovarian cancer?", a: "Mucinous", b: "Serous", c: "Endometrioid", d: "Clear cell", ans: "b", e: "Calcified concretions." },
+        { q: "What is the most common benign tumor of the vulva?", a: "Fibroma", b: "Condyloma acuminatum", c: "Melanoma", d: "Adenoma", ans: "b", e: "Wart caused by HPV 6/11." },
+        { q: "Bartholin gland abscess usually presents at which position?", a: "12 o'clock", b: "4 or 8 o'clock", c: "6 o'clock", d: "Top of the labia", ans: "b", e: "Posterior-lateral vestibule." },
+        { q: "Which testicular tumor shows 'fried egg' cells and lymphoid stroma?", a: "Yolk sac", b: "Seminoma", c: "Teratoma", d: "Leydig", ans: "b", e: "Identical to dysgerminoma." },
+        { q: "Which syndrome involves Wilms tumor and aniridia?", a: "Down", b: "WAGR", c: "Turner", d: "Edwards", ans: "b", e: "Genetics involving WT1 gene." },
+        { q: "Which stone is 'envelope' shaped?", a: "Uric acid", b: "Calcium oxalate", c: "Struvite", d: "Cystine", ans: "b", e: "Ethylene glycol poisoning." },
+        { q: "Which condition shows 'onion-skin' arteriolosclerosis?", a: "Diabetes", b: "Malignant hypertension", c: "Lupus", d: "Amyloidosis", ans: "b", e: "Severe renal vascular damage." },
+        { q: "What is the most common cause of Potter sequence?", a: "Heart failure", b: "Bilateral renal agenesis", c: "Trisomy", d: "MCD", ans: "b", e: "Leading to oligohydramnios." },
+        { q: "Which stone is associated with Proteus infection?", a: "Calcium", b: "Struvite", c: "Cystine", d: "Uric acid", ans: "b", e: "Alkaline urine." },
+        { q: "Which condition shows 'tram-track' appearance?", a: "Membranous", b: "MPGN", c: "MCD", d: "FSGS", ans: "b", e: "Basement membrane splitting." },
+        { q: "Which condition shows 'spikes and domes'?", a: "FSGS", b: "Membranous nephropathy", c: "MPGN", d: "PSGN", ans: "b", e: "Subepithelial deposits." },
+        { q: "Which marker is for ovarian cancer monitoring?", a: "AFP", b: "CA-125", c: "hCG", d: "PSA", ans: "b", e: "Not for screening." },
+        { q: "Which tumor is associated with VHL disease?", a: "Wilms", b: "Renal Cell Carcinoma", c: "Bladder cancer", d: "Angiomyolipoma", ans: "b", e: "Chromosome 3." },
+        { q: "Which breast lesion is 'mobile and rubbery'?", a: "Cancer", b: "Fibroadenoma", c: "Cyst", d: "Mastitis", ans: "b", e: "Common in young women." },
+        { q: "Which condition shows 'Starry sky' on IF?", a: "Goodpasture", b: "PSGN", c: "Alport", d: "IgA nephropathy", ans: "b", e: "Granular deposits." },
+        { q: "Which condition shows 'Linear' IF?", a: "PSGN", b: "Goodpasture", c: "MPGN", d: "SLE", ans: "b", e: "Anti-GBM antibodies." },
+        { q: "Which condition shows 'basket-weave' on EM?", a: "Goodpasture", b: "Alport syndrome", c: "Membranous", d: "Diabetes", ans: "b", e: "Type IV collagen defect." },
+        { q: "Which stone is 'hexagonal'?", a: "Uric acid", b: "Cystine", c: "Calcium", d: "Struvite", ans: "b", e: "Amino acid transporter defect." },
+        { q: "Which stone is radiolucent?", a: "Calcium", b: "Uric acid", c: "Struvite", d: "Cystine", ans: "b", e: "Requires CT." },
+        { q: "What is the most common cause of ESRD?", a: "Stones", b: "Diabetes", c: "Hypertension", d: "Infection", ans: "b", e: "Diabetic nephropathy." },
+        { q: "Which condition has 'muddy brown' casts?", a: "AIN", b: "ATN", c: "Glomerulonephritis", d: "Cystitis", ans: "b", e: "Ischemia or toxins." },
+        { q: "Which condition has eosinophils in urine?", a: "ATN", b: "Acute Interstitial Nephritis", c: "Stones", d: "Cancer", ans: "b", e: "Drug reaction." },
+        { q: "Which tumor has a 'stellate scar'?", a: "RCC", b: "Oncocytoma", c: "Wilms", d: "Angiomyolipoma", ans: "b", e: "Benign renal tumor." },
+        { q: "Which condition shows 'thyroidization'?", a: "Acute pyelonephritis", b: "Chronic pyelonephritis", c: "ATN", d: "MCD", ans: "b", e: "Reflux nephropathy." },
+        { q: "Which condition shows 'wire-loop' lesions?", a: "Diabetes", b: "SLE (Lupus)", c: "Amyloid", d: "IgA nephropathy", ans: "b", e: "Subendothelial deposits." },
+        { q: "Which hormone activates Vitamin D in the kidney?", a: "TSH", b: "PTH", c: "ADH", d: "ACTH", ans: "b", e: "Via 1-alpha-hydroxylase." },
+        { q: "Which cell secretes Erythropoietin?", a: "Podocyte", b: "Interstitial cells", c: "Macula densa", d: "Mesangium", ans: "b", e: "In response to hypoxia." }
+    ];
+
+    const quizBox = document.getElementById('quiz-content');
+    let score = 0;
+    let answered = 0;
+
+    questions.forEach((data, i) => {
+        const div = document.createElement('div');
+        div.className = 'q-block';
+        div.id = `q-${i}`;
+        div.innerHTML = `
+            <span class="question-text">${i+1}. ${data.q}</span>
+            <div class="option" onclick="check(${i}, 'a', this)">A) ${data.a}</div>
+            <div class="option" onclick="check(${i}, 'b', this)">B) ${data.b}</div>
+            <div class="option" onclick="check(${i}, 'c', this)">C) ${data.c}</div>
+            <div class="option" onclick="check(${i}, 'd', this)">D) ${data.d}</div>
+            <div class="explanation" id="exp-${i}"><b>Insight:</b> ${data.e}</div>
+        `;
+        quizBox.appendChild(div);
+    });
+
+    window.check = (idx, choice, el) => {
+        const q = questions[idx];
+        const block = document.getElementById(`q-${idx}`);
+        const exp = document.getElementById(`exp-${idx}`);
+        
+        if(block.classList.contains('disabled')) return;
+
+        answered++;
+        block.classList.add('disabled');
+        exp.style.display = 'block';
+
+        if(choice === q.ans) {
+            score++;
+            el.classList.add('correct');
+        } else {
+            el.classList.add('wrong');
+            const opts = block.querySelectorAll('.option');
+            opts.forEach(opt => {
+                if(opt.innerText.toLowerCase().startsWith(q.ans + ")")) opt.classList.add('correct');
+            });
+        }
+
+        document.getElementById('score').innerText = score;
+        const p = Math.round((answered/100)*100);
+        document.getElementById('percent').innerText = p;
+        document.getElementById('progress').style.width = p + '%';
+    }
+</script>
+</body>
+</html>

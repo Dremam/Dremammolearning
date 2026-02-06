@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | CVS 100 SMART PRO</title>
+    <style>
+        :root { --primary: #d63031; --accent: #2d3436; --success: #27ae60; --bg: #f4f7f6; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #fff5f5; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: var(--primary) !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #fff5f5; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake CVS Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">Cardiovascular System: 100 Anatomy MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the CVS Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["Where is the apex of the heart normally located?", "Left 5th intercostal space", "Right 5th intercostal space", "Left 4th intercostal space", "Left 2nd intercostal space", "Located 9cm from the midline in the left 5th ICS."],
+        ["Which chamber forms the most of the anterior (sternocostal) surface of the heart?", "Right Ventricle", "Left Ventricle", "Right Atrium", "Left Atrium", "The right ventricle is the most anterior chamber."],
+        ["The 'SA Node' is located in the wall of which chamber?", "Right Atrium", "Left Atrium", "Right Ventricle", "Left Ventricle", "Near the opening of the superior vena cava."],
+        ["Which heart valve is also known as the Bicuspid valve?", "Mitral Valve", "Tricuspid Valve", "Aortic Valve", "Pulmonary Valve", "Mitral valve has two cusps and is on the left side."],
+        ["The coronary sinus drains directly into the:", "Right Atrium", "Left Atrium", "Superior Vena Cava", "Inferior Vena Cava", "Receives most of the venous blood from the heart wall."],
+        ["The 'SA Node' is supplied primarily by which artery in 60% of people?", "Right Coronary Artery", "Left Coronary Artery", "Circumflex Artery", "Left Anterior Descending", "RCA dominance is common for the SA node supply."],
+        ["Which structure prevents the heart valves from eversion during ventricular contraction?", "Chordae tendineae", "Pectinate muscles", "Crista terminalis", "Trabeculae carneae", "Connected to papillary muscles to anchor valve cusps."],
+        ["The 'Fossa Ovalis' is a remnant of a fetal structure in the:", "Interatrial septum", "Interventricular septum", "Aortic arch", "Pulmonary trunk", "Remnant of the foramen ovale."],
+        ["Which artery is known as the 'Widow Maker' due to its clinical significance in MI?", "Left Anterior Descending (LAD)", "Right Coronary Artery", "Circumflex Artery", "Marginal Artery", "Supply to the apex and anterior wall of both ventricles."],
+        ["The 'S2' heart sound (Dub) is produced by the closure of:", "Semilunar valves", "Atrioventricular valves", "Mitral only", "Tricuspid only", "Produced by the closure of Aortic and Pulmonary valves."],
+        ["Which chamber forms the 'Base' of the heart?", "Left Atrium", "Right Atrium", "Right Ventricle", "Left Ventricle", "The base is posterior and formed mainly by the left atrium."],
+        ["The 'Ligamentum Arteriosum' connects the pulmonary trunk to the:", "Arch of Aorta", "Superior Vena Cava", "Left Atrium", "Right Ventricle", "Remnant of the fetal ductus arteriosus."],
+        ["The heart is enclosed in a double-layered sac called the:", "Pericardium", "Pleura", "Peritoneum", "Endocardium", "Consists of fibrous and serous layers."],
+        ["Which nerve provides parasympathetic innervation to the heart?", "Vagus Nerve (CN X)", "Phrenic Nerve", "Sympathetic Trunk", "Intercostal Nerves", "Slows the heart rate via the cardiac plexus."],
+        ["The 'Great Cardiac Vein' travels with which artery?", "Left Anterior Descending (LAD)", "Right Coronary Artery", "Circumflex Artery", "Posterior Descending", "Drains into the coronary sinus."],
+        ["Which chamber has the thickest muscular wall?", "Left Ventricle", "Right Ventricle", "Right Atrium", "Left Atrium", "Required to pump blood into the high-pressure systemic circulation."],
+        ["The 'Tricuspid Valve' is located between the:", "Right Atrium and Right Ventricle", "Left Atrium and Left Ventricle", "Right and Left Atria", "Left Ventricle and Aorta", "Right-sided AV valve."],
+        ["The 'Aortic Valve' is best auscultated at the:", "Right 2nd intercostal space", "Left 2nd intercostal space", "Left 5th intercostal space", "Right 5th intercostal space", "Along the right sternal border."],
+        ["The 'Coronary Sulcus' separates the:", "Atria from Ventricles", "Left from Right Ventricle", "Aorta from Pulmonary trunk", "Left from Right Atrium", "Also known as the Atrioventricular groove."],
+        ["Which artery supplies the 'AV Node' in 90% of individuals?", "Right Coronary Artery", "Left Coronary Artery", "Circumflex Artery", "LAD", "Determines 'Coronary Dominance'."],
+        ["The 'Crista Terminalis' is a landmark in which chamber?", "Right Atrium", "Left Atrium", "Right Ventricle", "Left Ventricle", "Separates the smooth and rough parts of the right atrium."],
+        ["The 'Moderator Band' (Septomarginal trabecula) is found in the:", "Right Ventricle", "Left Ventricle", "Right Atrium", "Left Atrium", "Carries part of the right bundle branch."],
+        ["Which structure is 'Retroperitoneal' in the abdomen but related to CVS?", "Abdominal Aorta", "Heart", "Spleen", "Ascending Colon", "The aorta lies behind the peritoneum."],
+        ["The 'Descending Aorta' becomes the abdominal aorta after passing through the diaphragm at:", "T12", "T10", "T8", "L1", "Mnemonic: I8 10Egs At12."],
+        ["The 'Brachiocephalic Trunk' divides into the right subclavian and:", "Right Common Carotid", "Left Common Carotid", "Left Subclavian", "Vertebral Artery", "First branch of the aortic arch."],
+        ["Which vein is commonly used for coronary artery bypass grafting (CABG)?", "Great Saphenous Vein", "Internal Jugular", "Cephalic Vein", "Femoral Vein", "Long vein in the leg."],
+        ["The 'Internal Thoracic Artery' arises from the:", "Subclavian Artery", "Aortic Arch", "Axillary Artery", "Brachiocephalic", "Used as a 'LIMA' graft in heart surgery."],
+        ["Which heart valve has no chordae tendineae?", "Aortic Valve", "Mitral Valve", "Tricuspid Valve", "None", "Semilunar valves do not have chordae."],
+        ["The 'Infundibulum' (Conus Arteriosus) is the outflow tract of the:", "Right Ventricle", "Left Ventricle", "Right Atrium", "Left Atrium", "Leads to the pulmonary trunk."],
+        ["The 'Pericardial Cavity' is a potential space between:", "Parietal and Visceral Serous Pericardium", "Fibrous and Serous Pericardium", "Endocardium and Myocardium", "Heart and Lungs", "Contains a small amount of serous fluid."],
+        ["The 'Cardiac Plexus' is located at the level of the:", "Arch of Aorta", "Diaphragm", "Larynx", "Apex of heart", "Behind the aortic arch and in front of the trachea."],
+        ["The 'Sinus Venarum' is the smooth posterior part of the:", "Right Atrium", "Left Atrium", "Right Ventricle", "Left Ventricle", "Derived from the fetal sinus venosus."],
+        ["The 'Pectinate Muscles' are found in the:", "Atria", "Ventricles", "Aorta", "Pulmonary Trunk", "Mainly in the auricles and right atrium."],
+        ["Which artery supplies the diaphragmatic surface of both ventricles?", "Posterior Interventricular (PDA)", "Anterior Interventricular (LAD)", "Marginal Artery", "Circumflex", "Usually a branch of the RCA."],
+        ["The 'Middle Cardiac Vein' travels with which artery?", "Posterior Interventricular Artery", "LAD", "Marginal Artery", "Circumflex", "Drains the posterior part of the heart."],
+        ["The 'Small Cardiac Vein' travels with which artery?", "Right Marginal Artery", "LAD", "Circumflex", "Posterior Interventricular", "Drains the right side of the heart."],
+        ["The 'Purkinje Fibers' are located in which layer of the heart?", "Subendocardium", "Epicardium", "Fibrous Pericardium", "Pericardial Cavity", "Last part of the conduction system."],
+        ["The 'Oblique Pericardial Sinus' is located behind the:", "Left Atrium", "Right Ventricle", "Aorta", "Superior Vena Cava", "A blind-ending recess."],
+        ["The 'Transverse Pericardial Sinus' is located behind the:", "Aorta and Pulmonary Trunk", "SVC and IVC", "Left Atrium", "Right Ventricle", "Used by surgeons to clamp great vessels."],
+        ["Which nerve is at risk during surgery on the fibrous pericardium?", "Phrenic Nerve", "Vagus Nerve", "Recurrent Laryngeal", "Sympathetic Trunk", "Phrenic nerves are embedded in the fibrous pericardium."],
+        ["The 'Base of the heart' is located opposite to which vertebrae?", "T5-T8", "T1-T4", "T9-T12", "C5-C8", "In the supine position."],
+        ["The 'Right Border' of the heart is formed by the:", "Right Atrium", "Right Ventricle", "Superior Vena Cava", "Aorta", "Extends from SVC to IVC."],
+        ["The 'Inferior Border' of the heart is formed mainly by the:", "Right Ventricle", "Left Ventricle", "Right Atrium", "Aorta", "Lies on the diaphragm."],
+        ["The 'Left Border' of the heart is formed mainly by the:", "Left Ventricle", "Left Atrium", "Right Ventricle", "Pulmonary Trunk", "Forms the clinical apex."],
+        ["The 'Ascending Aorta' begins at the level of the:", "Left 3rd costal cartilage", "Sternal Angle", "Xiphoid", "T12", "At the aortic orifice."],
+        ["Which structure is NOT found in the superior mediastinum?", "Heart", "Arch of Aorta", "Esophagus", "Trachea", "The heart is in the middle mediastinum."],
+        ["The 'Ductus Arteriosus' shunts blood from the pulmonary trunk to the:", "Aorta", "Left Atrium", "SVC", "IVC", "To bypass fetal lungs."],
+        ["The 'Foramen Ovale' shunts blood from the right atrium to the:", "Left Atrium", "Right Ventricle", "Left Ventricle", "Aorta", "Directed by the valve of the IVC."],
+        ["The 'Umbilical Vein' carries ______ blood to the fetus.", "Oxygenated", "Deoxygenated", "Mixed", "None", "From the placenta."],
+        ["The 'Ligamentum Teres Hepatis' is a remnant of the:", "Left Umbilical Vein", "Ductus Venosus", "Urachus", "Umbilical Artery", "Found in the falciform ligament."],
+        ["The 'Coronary Arteries' arise from the:", "Aortic Sinuses (Valsalva)", "Arch of Aorta", "Pulmonary Trunk", "Left Ventricle directly", "Right and left sinuses specifically."],
+        ["The 'Crux' of the heart is the junction of the coronary and ______ sulci.", "Posterior Interventricular", "Anterior Interventricular", "Horizontal", "Transverse", "Clinical landmark on the posterior surface."],
+        ["The 'Pulmonary Trunk' divides into right and left pulmonary arteries at the level of:", "Sternal Angle", "T2", "T6", "Xiphoid", "Below the aortic arch."],
+        ["Which chamber receives blood from four pulmonary veins?", "Left Atrium", "Right Atrium", "Left Ventricle", "Right Ventricle", "It has a smooth wall except for the auricle."],
+        ["The 'Atrial Septal Defect' (ASD) usually occurs at the site of the:", "Fossa Ovalis", "Crista Terminalis", "Coronary Sinus", "AV Node", "Due to incomplete closure of the foramen ovale."],
+        ["The 'Ventricular Septal Defect' (VSD) most commonly involves which part?", "Membranous part", "Muscular part", "Apex", "Base", "The thin upper part of the septum."],
+        ["The 'Triangle of Koch' contains which conduction structure?", "AV Node", "SA Node", "Bundle of His", "Purkinje fibers", "Landmark in the right atrium."],
+        ["Which vessel is the 'Venous pacemaker' in some animals but not humans?", "Sinus Venosus", "SVC", "IVC", "Coronary Sinus", "In humans, it becomes part of the RA."],
+        ["The 'Thebesian Veins' drain directly into:", "Heart Chambers", "Coronary Sinus", "SVC", "Pulmonary Veins", "Smallest cardiac veins."],
+        ["The 'Pulmonary Valve' has how many cusps?", "3", "2", "4", "1", "Semilunar cusps (Anterior, Right, Left)."],
+        ["The 'Aortic Valve' has how many cusps?", "3", "2", "4", "1", "Semilunar cusps (Posterior, Right, Left)."],
+        ["The 'Right Coronary Artery' passes between the pulmonary trunk and the:", "Right Auricle", "Left Auricle", "SVC", "Aorta", "In the right AV groove."],
+        ["The 'Left Coronary Artery' is usually ______ than the right.", "Shorter", "Longer", "Thicker", "Thinner", "It quickly divides into LAD and Circumflex."],
+        ["Which coronary artery supplies the bundle of His?", "Right Coronary Artery", "Left Coronary Artery", "LAD", "Circumflex", "Via the AV nodal branch."],
+        ["The 'Circumflex Artery' travels in which groove?", "Left AV groove", "Anterior IV groove", "Posterior IV groove", "Right AV groove", "Supplies the left atrium and ventricle."],
+        ["The 'Cardiac Tamponade' is a clinical emergency due to:", "Fluid in pericardial cavity", "Myocardial infarction", "Valve failure", "Aortic dissection", "Compresses the heart and prevents filling."],
+        ["The 'Thoracic duct' empties into the junction of the left internal jugular and:", "Left Subclavian Vein", "Right Subclavian", "SVC", "IVC", "At the 'Venous Angle'."],
+        ["The 'Superior Vena Cava' is formed by the union of the right and left:", "Brachiocephalic Veins", "Internal Jugulars", "Subclavians", "External Jugulars", "Behind the 1st right costal cartilage."],
+        ["The 'Azygos Vein' drains into the:", "Superior Vena Cava", "Inferior Vena Cava", "Right Atrium", "Left Brachiocephalic", "Arches over the right lung root."],
+        ["The 'Internal Jugular Vein' is a continuation of the:", "Sigmoid Sinus", "Cavernous Sinus", "Facial Vein", "External Jugular", "Exits via the jugular foramen."],
+        ["The 'Carotid Sinus' is a ______ receptor.", "Baroreceptor (Pressure)", "Chemoreceptor", "Proprioceptor", "Nociceptor", "At the bifurcation of the common carotid."],
+        ["The 'Carotid Body' is a ______ receptor.", "Chemoreceptor (O2/CO2)", "Baroreceptor", "Mechanoreceptor", "Thermometer", "Detects chemical changes in the blood."],
+        ["Which artery supplies the 'Scalp' and has branches like the superficial temporal?", "External Carotid Artery", "Internal Carotid", "Vertebral", "Subclavian", "Has 8 major branches in the neck."],
+        ["The 'Internal Carotid Artery' has ______ branches in the neck.", "No", "Three", "Five", "Eight", "It enters the skull via the carotid canal."],
+        ["The 'Circle of Willis' provides collateral circulation to the:", "Brain", "Heart", "Lungs", "Liver", "Located at the base of the brain."],
+        ["The 'Vertebral Artery' passes through the ______ of cervical vertebrae.", "Foramina Transversaria", "Vertebral Canal", "Intervertebral Foramen", "None", "From C6 to C1."],
+        ["The 'Common Iliac Arteries' begin at the level of:", "L4", "L1", "T12", "L5", "Bifurcation of the abdominal aorta."],
+        ["The 'External Iliac Artery' becomes the ______ artery after the inguinal ligament.", "Femoral Artery", "Popliteal", "Internal Iliac", "Obturator", "Main supply to the lower limb."],
+        ["The 'Great Saphenous Vein' drains into the:", "Femoral Vein", "Popliteal Vein", "External Iliac", "IVC", "Via the saphenous opening."],
+        ["The 'Hepatic Portal Vein' carries blood from the GIT to the:", "Liver", "Heart", "Kidney", "Spleen", "Rich in nutrients and toxins."],
+        ["The 'Ductus Venosus' shunts blood in the fetus from the umbilical vein to the:", "IVC", "Portal Vein", "SVC", "Hepatic Vein", "To bypass the fetal liver."],
+        ["The 'Ascending Aorta' is contained within the:", "Fibrous Pericardium", "Superior Mediastinum", "Pleural Cavity", "None", "Middle mediastinum structure."],
+        ["Which structure is 'Posterior' to the heart?", "Esophagus", "Sternum", "Thymus", "Lungs only", "Also the descending aorta."],
+        ["The 'Apex Beat' is the result of the contraction of the:", "Left Ventricle", "Right Ventricle", "Atria", "Aorta", "Thrust against the chest wall."],
+        ["The 'Endocardium' is continuous with the ______ of blood vessels.", "Endothelium (Tunica intima)", "Tunica media", "Adventitia", "None", "Smooth lining of the heart."],
+        ["Which valve is most likely to be affected by 'Rheumatic Fever'?", "Mitral Valve", "Tricuspid", "Pulmonary", "Aortic only", "Mitral is the most common."],
+        ["The 'S1' heart sound (Lubb) is produced by the closure of:", "AV valves (Mitral/Tricuspid)", "Semilunar valves", "Aortic only", "Pulmonary only", "Occurs at the start of systole."],
+        ["The 'Aortic Arch' reaches its highest point at the level of:", "Midpoint of Manubrium", "Sternal Angle", "Xiphoid", "T12", "Behind the manubrium sterni."],
+        ["The 'Left Recurrent Laryngeal Nerve' hooks under the:", "Arch of Aorta", "Left Subclavian", "Ligamentum Arteriosum", "Both A & C", "A landmark in thoracic surgery."],
+        ["Which artery supplies the 'Spleen'?", "Splenic Artery (branch of Celiac)", "SMA", "IMA", "Renal Artery", "Tortuous artery."],
+        ["The 'Renal Arteries' arise from the aorta at the level of:", "L2", "L1", "T12", "L4", "Just below the SMA."],
+        ["The 'Gonadal Arteries' (Testicular/Ovarian) arise at:", "L2", "L1", "L5", "T12", "Long, thin arteries."],
+        ["The 'Celiac Trunk' supplies the:", "Foregut", "Midgut", "Hindgut", "Pelvis", "Stomach, liver, spleen, etc."],
+        ["The 'Superior Mesenteric Artery' supplies the:", "Midgut", "Foregut", "Hindgut", "Lungs", "Small intestine and half of colon."],
+        ["The 'Inferior Mesenteric Artery' supplies the:", "Hindgut", "Foregut", "Midgut", "Pelvis", "Distal colon and rectum."],
+        ["The 'Portal Vein' is ______ to the neck of the pancreas.", "Posterior", "Anterior", "Superior", "Inferior", "Formed by SMV and Splenic vein."],
+        ["The 'Inferior Vena Cava' is formed by the union of the two:", "Common Iliac Veins", "External Iliacs", "Internal Iliacs", "Renal Veins", "At the level of L5."],
+        ["Which vein has no valves?", "Portal Vein", "Femoral Vein", "Great Saphenous", "Internal Jugular", "One of the few veins without valves."],
+        ["The 'Radial Artery' is commonly used for:", "Pulse palpation", "CABG graft", "ABG sampling", "All of above", "At the wrist."],
+        ["The 'Ulnar Artery' forms the ______ palmar arch.", "Superficial", "Deep", "Both", "None", "Mainly the superficial arch."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Clinical Pearl:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Excellent, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Cardiologist 🫀" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

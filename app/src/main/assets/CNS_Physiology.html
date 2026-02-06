@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | CNS PHYSIOLOGY 100 PRO</title>
+    <style>
+        :root { --primary: #6c5ce7; --accent: #2d3436; --success: #27ae60; --bg: #f8f7ff; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #f0edff; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: #d63031 !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #f0edff; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake CNS Physiology Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">CNS Physiology: 100 Clinical MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the Physiology Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["What is the 'Resting Membrane Potential' of a typical large neuron?", "-70 mV", "+35 mV", "0 mV", "-90 mV", "Maintained primarily by the sodium-potassium pump and K+ leak channels."],
+        ["Which ion is primarily responsible for the 'Depolarization' phase of an action potential?", "Sodium (Na+)", "Potassium (K+)", "Calcium (Ca2+)", "Chloride (Cl-)", "Rapid influx of Na+ through voltage-gated channels."],
+        ["The 'Repolarization' phase of an action potential is due to:", "Potassium Efflux", "Sodium Influx", "Calcium Influx", "Sodium Efflux", "Opening of voltage-gated K+ channels allows K+ to leave the cell."],
+        ["What is the primary excitatory neurotransmitter in the CNS?", "Glutamate", "GABA", "Glycine", "Acetylcholine", "Glutamate mediates most fast excitatory transmission in the brain."],
+        ["What is the primary inhibitory neurotransmitter in the Brain?", "GABA", "Glutamate", "Dopamine", "Norepinephrine", "GABA increases Cl- conductance, hyperpolarizing the neuron."],
+        ["The 'Saltatory Conduction' occurs in:", "Myelinated axons", "Unmyelinated axons", "Dendrites", "Cell bodies", "The impulse 'jumps' between the Nodes of Ranvier."],
+        ["Which part of the brain is the main center for 'Homeostasis'?", "Hypothalamus", "Thalamus", "Cerebellum", "Pons", "Regulates temperature, thirst, hunger, and endocrine functions."],
+        ["The 'Blood-Brain Barrier' (BBB) is most permeable to:", "Lipid-soluble substances", "Large proteins", "Antibiotics", "Ions", "CO2, O2, and alcohol cross easily due to lipid solubility."],
+        ["Which receptors are responsible for 'Proprioception' (position sense)?", "Muscle Spindles and Golgi Tendon Organs", "Nociceptors", "Pacinian corpuscles", "Merkel discs", "They provide feedback on muscle stretch and tension."],
+        ["The 'Absolute Refractory Period' ensures that:", "Action potentials travel in one direction", "The neuron can fire again immediately", "The signal gets weaker", "Sodium stays inside", "It prevents backward travel of the impulse."],
+        ["Which area of the cortex is responsible for 'Motor Speech' (Production)?", "Broca's Area", "Wernicke's Area", "Primary Visual Cortex", "Prefrontal Cortex", "Located in the dominant frontal lobe."],
+        ["Damage to 'Wernicke's Area' results in:", "Receptive Aphasia (Sensory)", "Expressive Aphasia (Motor)", "Blindness", "Paralysis", "Patients can speak fluently but the words lack meaning."],
+        ["The 'Cerebellum' primarily functions to:", "Coordinate voluntary movement and balance", "Generate raw motor power", "Process pain", "Regulate sleep", "It compares intended movement with actual performance."],
+        ["Which part of the brain is associated with 'Long-term Memory'?", "Hippocampus", "Amygdala", "Thalamus", "Medulla", "Part of the limbic system, crucial for memory consolidation."],
+        ["The 'Amygdala' is primarily involved in:", "Fear and emotional processing", "Motor coordination", "Temperature control", "Hearing", "Central to the brain's 'threat detection' system."],
+        ["Which cranial nerve carries 90% of parasympathetic outflow?", "Vagus (CN X)", "Oculomotor (CN III)", "Facial (CN VII)", "Glossopharyngeal (CN IX)", "Supplies the heart, lungs, and most of the digestive tract."],
+        ["The 'Withdrawal Reflex' is an example of a:", "Polysynaptic reflex", "Monosynaptic reflex", "Autonomic reflex", "Acquired reflex", "Involves interneurons and multiple muscle groups."],
+        ["The 'Knee-jerk' (Patellar) reflex is:", "Monosynaptic", "Polysynaptic", "Conditioned", "Slow", "Direct synapse between sensory and motor neurons."],
+        ["Which neurotransmitter deficiency is linked to 'Parkinson's Disease'?", "Dopamine", "Acetylcholine", "Serotonin", "GABA", "Due to degeneration of neurons in the Substantia Nigra."],
+        ["The 'Autonomic Nervous System' is divided into:", "Sympathetic and Parasympathetic", "Central and Peripheral", "Sensory and Motor", "Somatic and Visceral", "Regulates involuntary body functions."],
+        ["'Fight or Flight' response is mediated by the:", "Sympathetic Nervous System", "Parasympathetic Nervous System", "Enteric Nervous System", "Somatic System", "Increases heart rate, dilates pupils, and diverts blood to muscles."],
+        ["'Rest and Digest' functions are mediated by the:", "Parasympathetic Nervous System", "Sympathetic Nervous System", "Limbic System", "Pyramidal System", "Conserves energy and promotes digestion."],
+        ["Which neurotransmitter is used at the 'Neuromuscular Junction'?", "Acetylcholine", "Norepinephrine", "Dopamine", "Serotonin", "Released by motor neurons to stimulate skeletal muscle."],
+        ["The 'Alpha waves' on an EEG are characteristic of:", "Relaxed wakefulness (eyes closed)", "Deep sleep", "Alert attention", "Dreaming (REM)", "Rhythm of 8-13 Hz."],
+        ["'REM Sleep' is characterized by:", "Rapid Eye Movements and Dreaming", "Lowest metabolic rate", "Absence of brain activity", "Sleepwalking", "Brain activity resembles wakefulness but muscles are paralyzed."],
+        ["The 'Vestibular System' in the inner ear detects:", "Linear and Angular acceleration", "Sound frequency", "Light intensity", "Taste", "Crucial for maintaining balance."],
+        ["Which lobe contains the 'Primary Auditory Cortex'?", "Temporal Lobe", "Frontal Lobe", "Parietal Lobe", "Occipital Lobe", "Processes sound information."],
+        ["The 'Visual Pathway' decussates (crosses) at the:", "Optic Chiasm", "Optic Nerve", "Lateral Geniculate Nucleus", "Thalamus", "Allows for binocular vision."],
+        ["'Nociceptors' are specialized receptors for:", "Pain", "Touch", "Temperature", "Pressure", "Triggered by tissue damage."],
+        ["The 'Gate Control Theory' of pain suggests that:", "Non-painful input can close the 'gates' to pain", "Pain is always constant", "Nerves only carry one signal", "The brain cannot feel pain", "Basis for using TENS or rubbing a sore spot."],
+        ["Which part of the brain controls the 'Circadian Rhythm'?", "Suprachiasmatic Nucleus (Hypothalamus)", "Pineal Gland", "Hippocampus", "Pons", "Synchronized by light-dark cycles."],
+        ["'Myopia' (Nearsightedness) occurs when the image is focused:", "In front of the retina", "Behind the retina", "On the optic nerve", "Nowhere", "Corrected by concave lenses."],
+        ["'Hyperopia' (Farsightedness) occurs when the image is focused:", "Behind the retina", "In front of the retina", "On the cornea", "Randomly", "Corrected by convex lenses."],
+        ["The 'Photoreceptors' in the retina are:", "Rods and Cones", "Bipolar cells", "Ganglion cells", "Astrocytes", "Rods are for night vision; Cones are for color and detail."],
+        ["'Color Blindness' is usually due to a defect in:", "Cones", "Rods", "Optic nerve", "Lens", "Often X-linked genetic condition."],
+        ["The 'Organ of Corti' is the sensory organ for:", "Hearing", "Balance", "Taste", "Smell", "Located inside the Cochlea."],
+        ["Which neurotransmitter is primarily involved in 'Mood Regulation'?", "Serotonin", "Acetylcholine", "Glutamate", "GABA", "Deficiency is often linked to depression."],
+        ["The 'Basal Ganglia' function to:", "Plan and execute smooth motor patterns", "Process raw sensory data", "Generate reflexes", "Control breathing", "Inhibit unwanted movements."],
+        ["'CSF' flows from the Lateral Ventricles to the 3rd Ventricle via:", "Foramen of Monro", "Aqueduct of Sylvius", "Foramen of Magendie", "Central canal", "Obstruction leads to Hydrocephalus."],
+        ["The 'Arousal' and 'Alertness' of the brain are maintained by:", "Reticular Activating System (RAS)", "Cerebellum", "Occipital lobe", "Spinal cord", "Filters incoming sensory noise."],
+        ["'Summation' in neurons can be:", "Spatial or Temporal", "Positive or Negative only", "Mechanical", "Automatic", "Multiple inputs combine to reach threshold."],
+        ["'Synaptic Delay' is caused by:", "Time needed for neurotransmitter release/binding", "Axon length", "Myelin thickness", "Ion pump speed", "Usually 0.5 to 1.0 milliseconds."],
+        ["Which ion influx triggers the 'Release' of neurotransmitters?", "Calcium (Ca2+)", "Sodium", "Potassium", "Magnesium", "Opening of voltage-gated Ca2+ channels at the terminal."],
+        ["'Astrocytes' in the CNS provide:", "Structural and Metabolic support", "Myelin", "Immune defense", "CSF production", "Form part of the Blood-Brain Barrier."],
+        ["'Microglia' are the ______ of the CNS.", "Macrophages (Immune cells)", "Support cells", "Myelin producers", "Nerve cells", "They clear debris and pathogens."],
+        ["'Oligodendrocytes' produce myelin for:", "Multiple axons in the CNS", "One axon in the PNS", "Dendrites", "Muscle cells", "Destruction occurs in Multiple Sclerosis."],
+        ["Which system is responsible for 'Voluntary' muscle movement?", "Corticospinal (Pyramidal) Tract", "Extrapyramidal System", "Autonomic System", "Limbic System", "Originates in the motor cortex."],
+        ["'Upper Motor Neuron' (UMN) lesions cause:", "Spasticity and Hyperreflexia", "Flaccidity", "Atrophy", "Fasciculations", "Loss of inhibition from higher centers."],
+        ["'Lower Motor Neuron' (LMN) lesions cause:", "Flaccid paralysis and Atrophy", "Spasticity", "Babinski sign", "Hypertonia", "Damage to the spinal motor neurons."],
+        ["The 'Babinski Sign' is normal in infants but indicates ______ in adults.", "UMN Lesion", "LMN Lesion", "Normal health", "Sleep", "Extension of the big toe."],
+        ["'Decerebrate Rigidity' (extension of all limbs) indicates damage to:", "Upper Brainstem (Midbrain)", "Cortex", "Spinal cord", "Cerebellum", "Worst prognosis than decorticate."],
+        ["'Thalamic Pain Syndrome' occurs after damage to the:", "Thalamus", "Hypothalamus", "Frontal lobe", "Pons", "Causes excruciating chronic pain."],
+        ["The 'Somatic' sense of touch is processed in the:", "Postcentral Gyrus", "Precentral Gyrus", "Temporal lobe", "Cerebellum", "Also called the Primary Somatosensory Cortex."],
+        ["'Homunculus' represents the:", "Map of the body in the cortex", "A small person in the brain", "A type of nerve cell", "Visual field", "Larger areas for hands and face."],
+        ["The 'Endorphins' are endogenous:", "Opioids (Pain killers)", "Excitants", "Hormones for growth", "Digestive enzymes", "Natural 'feel-good' chemicals."],
+        ["Which brain rhythm is present during 'Deep Sleep'?", "Delta waves", "Beta waves", "Alpha waves", "Theta waves", "Slowest waves (0.5-4 Hz)."],
+        ["'Theta waves' are commonly seen in:", "Children and during light sleep", "Alert adults", "Deep coma", "Seizures only", "Frequency of 4-7 Hz."],
+        ["'Epilepsy' is characterized by:", "Abnormal, excessive electrical activity", "Lack of blood", "Memory loss", "Muscle weakness", "Can result in various types of seizures."],
+        ["The 'Prefrontal Cortex' is involved in:", "Executive function and Personality", "Vision", "Balance", "Reflexes", "The 'CEO' of the brain."],
+        ["'Prosopagnosia' is the inability to:", "Recognize faces", "Speak", "Walk", "Hear", "Due to damage in the fusiform gyrus."],
+        ["The 'Parasympathetic' system uses which neurotransmitter at the target organ?", "Acetylcholine", "Norepinephrine", "Epinephrine", "Dopamine", "Acts on muscarinic receptors."],
+        ["The 'Sympathetic' system uses which neurotransmitter at most target organs?", "Norepinephrine", "Acetylcholine", "GABA", "Serotonin", "Acts on alpha and beta receptors."],
+        ["'Atropine' blocks which receptors?", "Muscarinic Acetylcholine", "Nicotinic", "Adrenergic", "Dopaminergic", "Used to increase heart rate or dilate pupils."],
+        ["The 'Adrenal Medulla' is part of which system?", "Sympathetic", "Parasympathetic", "Somatic", "CNS", "Releases adrenaline into the blood."],
+        ["'Spinal Shock' is characterized by:", "Initial loss of all reflexes below injury", "Immediate spasticity", "High BP", "Constant pain", "Followed by gradual development of hyperreflexia."],
+        ["The 'Stretch Reflex' is essential for:", "Maintaining posture", "Speed of running", "Learning", "Vision", "Automatic adjustment of muscle length."],
+        ["'Inverse Stretch Reflex' (via Golgi Tendon Organ) prevents:", "Tearing of muscle/tendon", "Contraction", "Pain", "Sleep", "Causes relaxation if tension is too high."],
+        ["'Brown-Séquard Syndrome' (half spinal cord injury) results in:", "Ipsilateral motor loss and Contralateral pain loss", "Total paralysis", "No effect", "Loss of vision", "Due to crossing patterns of different tracts."],
+        ["The 'Dorsal Columns' carry:", "Fine touch and Proprioception", "Pain and Temperature", "Motor signals", "Autonomic data", "They decussate in the medulla."],
+        ["The 'Lateral Spinothalamic Tract' carries:", "Pain and Temperature", "Proprioception", "Light touch", "Vibration", "It decussates immediately in the spinal cord."],
+        ["'Tabes Dorsalis' (Syphilis) destroys which part of the cord?", "Dorsal Columns", "Ventral Horn", "Lateral Tracts", "Central canal", "Loss of position sense and 'ataxic gait'."],
+        ["The 'Substantia Gelatinosa' in the spinal cord is involved in:", "Pain modulation", "Motor control", "CSF production", "Balance", "Where the 'Gate' is located."],
+        ["'Phantom Limb' pain is due to:", "Cortical reorganization after amputation", "Wound infection", "Lack of vitamins", "Muscle cramps", "The brain still 'feels' the missing part."],
+        ["Which part of the brain coordinates 'Eye Movements'?", "Superior Colliculi and PPRF", "Occipital lobe only", "Cerebellum only", "Medulla", "Crucial for tracking objects."],
+        ["'Nystagmus' is an involuntary:", "Rhythmic eye movement", "Muscle twitch", "Blinking", "Scream", "Often indicates vestibular or cerebellar issues."],
+        ["The 'Middle Ear' ossicles (Malleus, Incus, Stapes) function to:", "Amplify sound waves", "Protect from water", "Balance", "Produce wax", "Transmit vibrations to the oval window."],
+        ["'Conductive Hearing Loss' is caused by problems in the:", "External or Middle ear", "Inner ear", "Auditory nerve", "Brain", "e.g., earwax or fluid."],
+        ["'Sensorineural Hearing Loss' is caused by problems in the:", "Cochlea or Auditory Nerve", "Eardrum", "Ossicles", "Throat", "e.g., loud noise damage or aging."],
+        ["'Otolith organs' (Utricle and Saccule) detect:", "Linear acceleration and Gravity", "Rotation", "Loudness", "Music", "Using 'ear stones' to sense tilt."],
+        ["'Semicircular Canals' detect:", "Angular (Rotational) acceleration", "Linear movement", "Gravity", "Pressure", "There are three on each side."],
+        ["'Anosmia' is the loss of:", "Smell", "Taste", "Vision", "Hearing", "Common in head trauma or early Parkinson's."],
+        ["The 'Umami' taste refers to:", "Savory (Glutamate)", "Sweet", "Sour", "Bitter", "One of the 5 basic tastes."],
+        ["'Synesthesia' is a condition where:", "Senses are mixed (e.g., seeing sounds)", "Senses are lost", "Pain is not felt", "Memory is lost", "A fascinating cross-wiring of the brain."],
+        ["The 'Blood-CSF Barrier' is located at the:", "Choroid Plexus", "Arachnoid villi", "Dura mater", "Aorta", "Regulates the composition of CSF."],
+        ["'Hydrocephalus' in adults causes 'Normal Pressure' symptoms like:", "Gait issues, Incontinence, Dementia", "Blindness", "Fever", "Muscle growth", "Mnemonic: Wet, Wobbly, and Wacky."],
+        ["Which brain area is first affected in 'Alzheimer's Disease'?", "Hippocampus", "Occipital lobe", "Cerebellum", "Medulla", "Leading to short-term memory loss."],
+        ["'Multiple Sclerosis' (MS) is an autoimmune attack on:", "Myelin in the CNS", "Axons in the PNS", "Muscle receptors", "Bone", "Slows or blocks nerve impulses."],
+        ["'Myasthenia Gravis' is an attack on:", "Acetylcholine receptors at the NMJ", "Nerve cells", "Myelin", "Brain", "Causes muscle weakness that worsens with use."],
+        ["The 'Plasticity' of the brain refers to its ability to:", "Change and reorganize", "Stay the same", "Resist injury", "Produce plastic", "Essential for learning and recovery."],
+        ["'Long-term Potentiation' (LTP) is the cellular basis for:", "Learning and Memory", "Movement", "Digestion", "Sleep", "Strengthening of synapses after frequent use."],
+        ["Which hormone released during stress can damage the hippocampus?", "Cortisol", "Adrenaline", "Thyroxine", "Insulin", "Chronic high levels impair memory."],
+        ["The 'Ventral Horn' of the spinal cord contains:", "Motor neurons", "Sensory neurons", "Interneurons only", "CSF", "Origin of the LMNs."],
+        ["The 'Dorsal Root Ganglion' contains:", "Cell bodies of sensory neurons", "Motor neurons", "Synapses", "Myelin only", "Located outside the spinal cord."],
+        ["'Interneurons' are found entirely within the:", "CNS (Brain and Cord)", "PNS", "Muscles", "Skin", "They process information locally."],
+        ["Which part of the brain is responsible for 'Vomiting' (Area Postrema)?", "Medulla", "Pons", "Midbrain", "Cortex", "Lacks a blood-brain barrier to detect toxins."],
+        ["The 'Cushing Reflex' (High BP, Low HR) indicates:", "Increased Intracranial Pressure", "Heart attack", "Normal health", "Exercise", "A late sign of brain herniation."],
+        ["'Transient Ischemic Attack' (TIA) is a:", "Mini-stroke (resolves within 24h)", "Permanent stroke", "Fainting spell", "Seizure", "A warning sign of an impending major stroke."],
+        ["'Aneurysm' in the brain is most dangerous in the:", "Subarachnoid space", "Ventricles", "Pons", "Cortex", "Rupture causes Subarachnoid Hemorrhage."],
+        ["The 'Pons' is primarily a bridge between the:", "Cerebrum and Cerebellum", "Brain and Heart", "Thalamus and Medulla", "None", "Contains nuclei for CN V, VI, VII, VIII."],
+        ["'Neurotransmitters' are cleared from the synapse by:", "Reuptake or Enzymes", "Diffusion only", "Blood flow", "Nothing", "e.g., Acetylcholinesterase breaks down ACh."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Physio-Insight:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Outstanding, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Clinical Neurophysiologist 🧠" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

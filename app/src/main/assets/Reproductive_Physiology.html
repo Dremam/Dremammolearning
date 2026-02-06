@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genital Physiology 100Q | BRS & First Aid Edition</title>
+    <style>
+        :root { --primary: #2c3e50; --accent: #d81b60; --success: #2ecc71; --danger: #e74c3c; --bg: #fdfefe; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; color: #34495e; }
+        .container { max-width: 900px; margin: 20px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); padding-bottom: 80px; }
+        .header { position: sticky; top: 0; background: white; padding: 15px 0; border-bottom: 4px solid var(--accent); z-index: 1000; margin-bottom: 20px; }
+        .emam-badge { background: var(--primary); color: white; padding: 5px 12px; border-radius: 5px; font-weight: bold; font-size: 0.9em; }
+        .progress-bar { height: 10px; background: #eee; border-radius: 5px; margin-top: 10px; overflow: hidden; }
+        #progress { height: 100%; background: var(--accent); width: 0%; transition: 0.4s; }
+        .q-block { border: 1px solid #eee; padding: 20px; margin-bottom: 20px; border-radius: 10px; background: #fff; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: var(--primary); margin-bottom: 15px; display: block; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 2px solid #f8f9fa; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+        .option:hover { border-color: var(--accent); background: #fff5f8; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; }
+        .wrong { background: #f8d7da !important; border-color: var(--danger) !important; color: #721c24; }
+        .explanation { display: none; margin-top: 10px; padding: 10px; background: #fdf2f6; border-radius: 5px; font-size: 0.9em; border-left: 4px solid var(--accent); }
+        .footer-fixed { position: fixed; bottom: 0; width: 100%; background: var(--primary); color: white; text-align: center; padding: 15px 0; font-weight: bold; z-index: 2000; }
+        .disabled { pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<div class="footer-fixed">Emam System - 100 Unique Reproductive Physiology Questions</div>
+
+<div class="container">
+    <div class="header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h1 style="margin:0; font-size: 1.4em; color: var(--accent);">Reproductive Physiology 100Q</h1>
+            <span class="emam-badge">BRS & FIRST AID</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.9em; font-weight: bold;">
+            <span>Score: <span id="score">0</span> / 100</span>
+            <span>Progress: <span id="percent">0</span>%</span>
+        </div>
+        <div class="progress-bar"><div id="progress"></div></div>
+    </div>
+
+    <div id="quiz-content"></div>
+</div>
+
+<script>
+    const questions = [
+        // 1-20: Male Reproductive Physiology
+        { q: "Which cell type in the testes produces testosterone in response to LH?", a: "Sertoli cells", b: "Leydig cells", c: "Spermatogonia", d: "Myoid cells", ans: "b", e: "Leydig cells are located in the interstitium and respond to LH." },
+        { q: "Sertoli cells produce which hormone to provide negative feedback on FSH?", a: "Testosterone", b: "Inhibin", c: "Activin", d: "GnRH", ans: "b", e: "Inhibin specifically inhibits FSH secretion from the anterior pituitary." },
+        { q: "Which enzyme is responsible for converting Testosterone to the more potent Dihydrotestosterone (DHT)?", a: "Aromatase", b: "5-alpha-reductase", c: "17-beta-HSD", d: "21-hydroxylase", ans: "b", e: "DHT is responsible for male external genitalia development and prostate growth." },
+        { q: "The 'Blood-Testis Barrier' is primarily formed by tight junctions between:", a: "Leydig cells", b: "Sertoli cells", c: "Endothelial cells", d: "Spermatozoa", ans: "b", e: "This barrier protects developing sperm from the immune system." },
+        { q: "Which hormone stimulates the initiation of spermatogenesis in Sertoli cells?", a: "LH", b: "FSH", c: "Prolactin", d: "Oxytocin", ans: "b", e: "FSH acts on Sertoli cells to support sperm development." },
+        { q: "Aromatase in adipose tissue and Sertoli cells converts testosterone into:", a: "DHT", b: "Estradiol", c: "Progesterone", d: "Aldosterone", ans: "b", e: "This is a key source of estrogen in males." },
+        { q: "Which phase of ejaculation is mediated by the Sympathetic nervous system?", a: "Erection", b: "Emission", c: "Expulsion", d: "Resolution", ans: "b", e: "Emission involves the movement of semen into the urethra via T11-L2 fibers." },
+        { q: "The alkaline nature of semen is primarily due to secretions from:", a: "Testes", b: "Seminal vesicles", c: "Prostate", d: "Bulbourethral glands", ans: "b", e: "Seminal vesicles produce the majority of semen volume, which is alkaline." },
+        { q: "Which hormone is responsible for the descent of the testes and growth of the penis?", a: "Testosterone", b: "DHT", c: "Estrogen", d: "MIF", ans: "b", e: "DHT is essential for external male characteristics." },
+        { q: "In the absence of Mullerian Inhibiting Factor (MIF), what will develop?", a: "Testes", b: "Uterus and Fallopian tubes", c: "Vas deferens", d: "Prostate", ans: "b", e: "Sertoli cells produce MIF to cause regression of Mullerian ducts in males." },
+
+        // 21-40: Female Reproductive Physiology (Menstrual Cycle)
+        { q: "The 'LH surge' is triggered by a switch from negative to positive feedback by which hormone?", a: "Progesterone", b: "Estrogen (Estradiol)", c: "Inhibin", d: "FSH", ans: "b", e: "High levels of estrogen for >48 hours trigger the LH surge." },
+        { q: "During the Follicular phase, which hormone is dominant and causes endometrial proliferation?", a: "Progesterone", b: "Estrogen", c: "LH", d: "hCG", ans: "b", e: "Estrogen levels rise as follicles develop." },
+        { q: "The Secretory phase of the menstrual cycle is dominated by which hormone?", a: "Estrogen", b: "Progesterone", c: "FSH", d: "GnRH", ans: "b", e: "Progesterone is secreted by the corpus luteum." },
+        { q: "Ovulation typically occurs how many hours after the LH surge?", a: "1-2 hours", b: "24-36 hours", c: "72 hours", d: "1 week", ans: "b", e: "The surge is the trigger for the release of the secondary oocyte." },
+        { q: "Which cell type in the ovary produces Androstenedione in response to LH?", a: "Granulosa cells", b: "Theca interna cells", c: "Oocytes", d: "Luteal cells", ans: "b", e: "The 'Two-Cell theory': Theca cells make androgens, Granulosa cells convert them to estrogen." },
+        { q: "Granulosa cells contain which enzyme to convert androgens into estrogens?", a: "5-alpha-reductase", b: "Aromatase", c: "Desmolase", d: "Protease", ans: "b", e: "This step is stimulated by FSH." },
+        { q: "What is the primary function of Progesterone during the luteal phase?", a: "Triggering ovulation", b: "Preparation and maintenance of the endometrium for implantation", c: "Stimulating follicular growth", d: "Thinning cervical mucus", ans: "b", e: "It makes the endometrium secretory and stable." },
+        { q: "Menstruation is triggered by:", a: "A surge in LH", b: "A drop in Estrogen and Progesterone", c: "A rise in FSH", d: "Implantation", ans: "b", e: "The withdrawal of hormonal support causes the functional layer to slough." },
+        { q: "The 'Mittelschmerz' refers to pain associated with:", a: "Menstruation", b: "Ovulation", c: "Implantation", d: "Menopause", ans: "b", e: "Mid-cycle pain due to follicular rupture." },
+        { q: "Body temperature increases during which phase of the cycle?", a: "Follicular", b: "Luteal", c: "Menstrual", d: "Proliferative", ans: "b", e: "Progesterone has a thermogenic effect on the hypothalamus." },
+
+        // 41-60: Pregnancy & Lactation
+        { q: "Which hormone is used to detect pregnancy in its earliest stages?", a: "Estrogen", b: "hCG (human Chorionic Gonadotropin)", c: "hPL", d: "Progesterone", ans: "b", e: "hCG is produced by the syncytiotrophoblast and maintains the corpus luteum." },
+        { q: "The 'hCG' hormone is structurally similar to which other hormones?", a: "Insulin", b: "LH, FSH, and TSH", c: "Oxytocin", d: "Prolactin", ans: "b", e: "They all share the same alpha-subunit." },
+        { q: "During the first trimester, progesterone is primarily produced by the:", a: "Placenta", b: "Corpus luteum", c: "Adrenal gland", d: "Fetal liver", ans: "b", e: "The placenta takes over progesterone production by the second trimester." },
+        { q: "Which hormone is responsible for milk production (synthesis)?", a: "Oxytocin", b: "Prolactin", c: "Estrogen", d: "Progesterone", ans: "b", e: "Prolactin is from the anterior pituitary." },
+        { q: "Which hormone is responsible for the 'Milk let-down' reflex (contraction)?", a: "Prolactin", b: "Oxytocin", c: "Dopamine", d: "Cortisol", ans: "b", e: "Oxytocin causes contraction of myoepithelial cells in the breast." },
+        { q: "Why doesn't lactation occur during pregnancy despite high prolactin?", a: "Prolactin is blocked by FSH", b: "Estrogen and Progesterone inhibit prolactin action on the breast", c: "Oxytocin is too low", d: "Dopamine is too high", ans: "b", e: "The drop in these hormones after delivery allows lactation to begin." },
+        { q: "Human Placental Lactogen (hPL) causes which metabolic change in the mother?", a: "Increased insulin sensitivity", b: "Insulin resistance and lipolysis", c: "Hypoglycemia", d: "Weight loss", ans: "b", e: "It ensures a steady glucose supply to the fetus (diabetogenic effect)." },
+        { q: "Parturition (labor) is initiated by an increase in the ratio of:", a: "Progesterone to Estrogen", b: "Estrogen to Progesterone", c: "FSH to LH", d: "hCG to hPL", ans: "b", e: "Estrogen increases oxytocin receptors and prostaglandins." },
+        { q: "Menopause is characterized by a dramatic increase in which hormone due to loss of negative feedback?", a: "Estrogen", b: "FSH", c: "Progesterone", d: "hCG", ans: "b", e: "Loss of ovarian follicles leads to very high FSH levels." },
+        { q: "The primary estrogen found in postmenopausal women is:", a: "Estradiol (E2)", b: "Estrone (E1)", c: "Estriol (E3)", d: "Progesterone", ans: "b", e: "E1 is produced by peripheral conversion in fat." },
+
+        // 61-80: Puberty & Development
+        { q: "The first sign of puberty in females (Thelarche) is driven by:", a: "Androgens", b: "Estrogen", c: "Growth Hormone", d: "Insulin", ans: "b", e: "Breast bud development is estrogen-dependent." },
+        { q: "Adrenarche (pubic/axillary hair growth) is driven by:", a: "Estrogen", b: "Adrenal androgens (DHEA)", c: "LH", d: "FSH", ans: "b", e: "Occurs independently of gonadal development." },
+        { q: "Which hormone inhibits Prolacton secretion?", a: "TRH", b: "Dopamine", c: "Serotonin", d: "GnRH", ans: "b", e: "Dopamine from the hypothalamus provides tonic inhibition." },
+        { q: "Spermiogenesis is the process of:", a: "Meiosis in sperm cells", b: "Transformation of spermatids into mature spermatozoa", c: "Production of semen", d: "Movement of sperm into the vas", ans: "b", e: "Involves formation of the acrosome and flagellum." },
+        { q: "What is the ploidy of a secondary spermatocyte?", a: "2n (Diploid)", b: "n (Haploid)", c: "4n", d: "3n", ans: "b", e: "It has completed Meiosis I." },
+        { q: "The acrosome reaction is necessary for:", a: "Sperm motility", b: "Penetration of the zona pellucida", c: "Erection", d: "Storage in the epididymis", ans: "b", e: "Release of enzymes to digest the egg's outer layer." },
+        { q: "In males, high levels of exogenous testosterone (steroids) cause:", a: "Increased sperm count", b: "Testicular atrophy and low sperm count", c: "High LH/FSH", d: "Gynaecomastia only", ans: "b", e: "Suppression of the HPG axis leads to loss of intratesticular testosterone." },
+        { q: "The 'Blood-Follicle Barrier' is similar to the blood-testis barrier. It is found in:", a: "Uterus", b: "Graafian follicle", c: "Vagina", d: "Fallopian tube", ans: "b", e: "Protects the oocyte environment." },
+        { q: "Which hormone stimulates 'Spinnbarkeit' (thin, stretchy cervical mucus)?", a: "Progesterone", b: "Estrogen", c: "LH", d: "Testosterone", ans: "b", e: "Occurs just before ovulation to aid sperm passage." },
+        { q: "Progesterone effect on cervical mucus is:", a: "Thin and watery", b: "Thick and acidic (plug)", c: "Absent", d: "Bloody", ans: "b", e: "Prevents sperm and bacteria entry during the luteal phase." },
+
+        // 81-100: Miscellaneous & Clinical
+        { q: "Polycystic Ovary Syndrome (PCOS) is characterized by an increase in the ratio of:", a: "FSH to LH", b: "LH to FSH", c: "Estrogen to Androgen", d: "hCG to Progesterone", ans: "b", e: "High LH leads to excess androgen production." },
+        { q: "Kallmann Syndrome presents with hypogonadism and:", a: "Blindness", b: "Anosmia (loss of smell)", c: "Deafness", d: "Tall stature", ans: "b", e: "Failure of GnRH neurons to migrate from the olfactory bulb." },
+        { q: "Klinefelter Syndrome genotype is:", a: "45, X", b: "47, XXY", c: "47, XYY", d: "46, XX", ans: "b", e: "Presents with small testes, gynaecomastia, and infertility." },
+        { q: "Turner Syndrome genotype is:", a: "47, XXY", b: "45, XO", c: "46, XY", d: "47, XXX", ans: "b", e: "Presents with short stature, webbed neck, and streak ovaries." },
+        { q: "Complete Androgen Insensitivity Syndrome (CAIS) presents as:", a: "Virilized female", b: "Phenotypic female with 'blind' vagina and undescended testes", c: "Infertile male", d: "True hermaphrodite", ans: "b", e: "46,XY but tissues do not respond to testosterone." },
+        { q: "Visceral pain from the uterus during the first stage of labor is carried by:", a: "Pudendal nerve", b: "T10-L1 sympathetic fibers", c: "S2-S4 parasympathetic", d: "Phrenic nerve", ans: "b", e: "Pain from cervical dilation." },
+        { q: "Somatic pain during the second stage of labor (stretching of perineum) is carried by:", a: "Sympathetics", b: "Pudendal nerve (S2-S4)", c: "Vagus", d: "Obturator", ans: "b", e: "Nerve block at the ischial spine targets this." },
+        { q: "Which hormone is the primary inhibitor of GnRH during the luteal phase?", a: "LH", b: "Progesterone", c: "Inhibin", d: "Prolactin", ans: "b", e: "Prevents further follicular development during pregnancy/luteal phase." },
+        { q: "The maternal 'Triple Screen' for Down Syndrome includes low AFP, low Estriol, and high:", a: "Inhibin", b: "hCG", c: "FSH", d: "hPL", ans: "b", e: "Specific hormonal pattern in pregnancy." },
+        { q: "Prolactinoma (tumor) causes infertility in men and women by inhibiting:", a: "Thyroid", b: "GnRH", c: "Insulin", d: "Growth Hormone", ans: "b", e: "High prolactin suppresses the pulsatile release of GnRH." },
+        { q: "Which hormone is necessary for the development of the Mullerian ducts into internal female organs?", a: "Estrogen", b: "None (default pathway)", c: "Progesterone", d: "FSH", ans: "b", e: "Female organs develop as long as MIF and Testosterone are absent." },
+        { q: "The 'Theca' cells of the follicle are homologous to which male cells?", a: "Sertoli", b: "Leydig", c: "Spermatogonia", d: "Germ cells", ans: "b", e: "Both produce androgens in response to LH." },
+        { q: "The 'Granulosa' cells of the follicle are homologous to which male cells?", a: "Leydig", b: "Sertoli", c: "Sperm", d: "Myoid", ans: "b", e: "Both support germ cells and respond to FSH." },
+        { q: "The first meiotic division in oogenesis is completed:", a: "At birth", b: "Just before ovulation", c: "At fertilization", d: "At menopause", ans: "b", e: "Triggered by the LH surge." },
+        { q: "The second meiotic division in oogenesis is completed:", a: "Just before ovulation", b: "At fertilization", c: "At puberty", d: "Never", ans: "b", e: "The oocyte stays in Metaphase II until a sperm enters." },
+        { q: "Which structure produces Progesterone to support pregnancy after week 10?", a: "Corpus Luteum", b: "Placenta", c: "Fetal Adrenal", d: "Maternal Adrenal", ans: "b", e: "The Luteal-Placental shift." },
+        { q: "High Estrogen levels during pregnancy increase the production of which liver protein?", a: "Albumin", b: "Thyroid Binding Globulin (TBG)", c: "Fibrinogen", d: "CRP", ans: "b", e: "Results in high total T4 but normal free T4." },
+        { q: "Which hormone causes the relaxation of pelvic ligaments during pregnancy?", a: "Estrogen", b: "Relaxin", c: "Progesterone", d: "Oxytocin", ans: "b", e: "Helps prepare the birth canal." },
+        { q: "Spermatogonia stay in which state until puberty?", a: "Meiosis I", b: "Mitotic dormancy", c: "Meiosis II", d: "Apoptosis", ans: "b", e: "Spermatogenesis only begins at puberty." },
+        { q: "Which part of the sperm contains mitochondria?", a: "Head", b: "Midpiece", c: "Tail", d: "Acrosome", ans: "b", e: "Provides ATP for motility." },
+        { q: "The Capacitation of sperm occurs in the:", a: "Epididymis", b: "Female reproductive tract", c: "Vas deferens", d: "Seminal vesicles", ans: "b", e: "Essential for the sperm to become fertile." },
+        { q: "Estrogen effect on the vagina includes:", a: "Thinning of epithelium", b: "Thickening and glycogen accumulation", c: "Alkaline pH", d: "Decreased blood flow", ans: "b", e: "Promotes a healthy, protective environment." },
+        { q: "Visceral afferents for the ovaries follow which nerves?", a: "Pudendal", b: "Sympathetics (T10)", c: "Vagus", d: "Obturator", ans: "b", e: "Explains referred pain to the T10 dermatome (umbilicus)." },
+        { q: "Progesterone is 'diuretic' because it competes with which hormone?", a: "ADH", b: "Aldosterone", c: "Insulin", d: "Epinephrine", ans: "b", e: "Has mild anti-mineralocorticoid activity." },
+        { q: "A primary oocyte is arrested in which stage until ovulation?", a: "Metaphase II", b: "Prophase I", c: "Anaphase", d: "Telophase", ans: "b", e: "Arrested in the Dictyotene stage." },
+        { q: "The fetal part of the placenta is the:", a: "Decidua basalis", b: "Chorion frondosum", c: "Amnion", d: "Yolk sac", ans: "b", e: "Forms the villi for exchange." },
+        { q: "In males, LH levels are high in which condition?", a: "Pituitary failure", b: "Primary hypogonadism (e.g., Klinefelter)", c: "Steroid abuse", d: "Kallmann syndrome", ans: "b", e: "Loss of negative feedback from the testes." },
+        { q: "Oxytocin is produced in the:", a: "Posterior pituitary", b: "Hypothalamus (PVN)", c: "Uterus", d: "Adrenal", ans: "b", e: "Produced in the hypothalamus, stored in the posterior pituitary." },
+        { q: "Which hormone level drops most significantly during the 'Menstrual' phase?", a: "FSH", b: "Progesterone", c: "GnRH", d: "Prolactin", ans: "b", e: "This drop triggers the bleeding." },
+        { q: "The placental production of Estriol (E3) requires precursors from:", a: "Maternal liver", b: "Fetal adrenal gland and liver", c: "Placenta only", d: "Ovaries", ans: "b", e: "Used as a marker of fetal well-being." }
+    ];
+
+    const quizBox = document.getElementById('quiz-content');
+    let score = 0;
+    let answered = 0;
+
+    questions.forEach((data, i) => {
+        const div = document.createElement('div');
+        div.className = 'q-block';
+        div.id = `q-${i}`;
+        div.innerHTML = `
+            <span class="question-text">${i+1}. ${data.q}</span>
+            <div class="option" onclick="check(${i}, 'a', this)">A) ${data.a}</div>
+            <div class="option" onclick="check(${i}, 'b', this)">B) ${data.b}</div>
+            <div class="option" onclick="check(${i}, 'c', this)">C) ${data.c}</div>
+            <div class="option" onclick="check(${i}, 'd', this)">D) ${data.d}</div>
+            <div class="explanation" id="exp-${i}"><b>BRS/FA Insight:</b> ${data.e}</div>
+        `;
+        quizBox.appendChild(div);
+    });
+
+    window.check = (idx, choice, el) => {
+        const q = questions[idx];
+        const block = document.getElementById(`q-${idx}`);
+        const exp = document.getElementById(`exp-${idx}`);
+        
+        if(block.classList.contains('disabled')) return;
+
+        answered++;
+        block.classList.add('disabled');
+        exp.style.display = 'block';
+
+        if(choice === q.ans) {
+            score++;
+            el.classList.add('correct');
+        } else {
+            el.classList.add('wrong');
+            const opts = block.querySelectorAll('.option');
+            opts.forEach(opt => {
+                if(opt.innerText.toLowerCase().startsWith(q.ans + ")")) opt.classList.add('correct');
+            });
+        }
+
+        document.getElementById('score').innerText = score;
+        const p = Math.round((answered/100)*100);
+        document.getElementById('percent').innerText = p;
+        document.getElementById('progress').style.width = p + '%';
+    }
+</script>
+</body>
+</html>

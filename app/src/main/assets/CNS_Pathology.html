@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | CNS PATHOLOGY 100 PRO</title>
+    <style>
+        :root { --primary: #4b0082; --accent: #6c5ce7; --success: #27ae60; --bg: #f5f3ff; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #f5f3ff; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: #d63031 !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #f5f3ff; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake CNS Pathology Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">CNS Pathology: 100 Expert MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["Which cell type is responsible for 'Gliosis' (the CNS equivalent of scarring)?", "Astrocytes", "Microglia", "Oligodendrocytes", "Ependymal cells", "Astrocytes proliferate and hypertrophy in response to injury."],
+        ["'Red Neurons' are a histological hallmark of:", "Acute Ischemic Injury", "Alzheimer disease", "Viral infection", "Normal aging", "Appear 12-24 hours after an irreversible hypoxic/ischemic insult."],
+        ["Which is the most common cause of 'Epidural Hematoma'?", "Rupture of Middle Meningeal Artery", "Rupture of Bridging Veins", "Aneurysm", "Hypertension", "Usually associated with a skull fracture at the pterion."],
+        ["The 'Lucid Interval' is a classic clinical feature of which hemorrhage?", "Epidural Hematoma", "Subdural Hematoma", "Subarachnoid", "Intraparenchymal", "A brief period of consciousness before rapid deterioration."],
+        ["Which hemorrhage is classically described as 'Crescent-shaped' on CT scan?", "Subdural Hematoma", "Epidural Hematoma", "Subarachnoid", "Intracerebral", "Due to rupture of bridging veins, common in elderly."],
+        ["The 'Worst headache of my life' (Thunderclap headache) indicates:", "Subarachnoid Hemorrhage", "Migraine", "Stroke", "Tumor", "Most commonly due to rupture of a Berry Aneurysm."],
+        ["Where are 'Berry Aneurysms' most commonly located?", "Circle of Willis (Anterior Communicating Artery)", "Middle Cerebral Artery", "Basilar Artery", "Internal Carotid", "Found at branch points in the Circle of Willis."],
+        ["What is the most common cause of 'Spontaneous Intracerebral Hemorrhage'?", "Hypertension", "Trauma", "Tumor", "Aneurysm", "Hypertension causes Charcot-Bouchard microaneurysms."],
+        ["'Transtentorial (Uncal) Herniation' can compress which cranial nerve?", "Oculomotor Nerve (CN III)", "Optic Nerve", "Facial Nerve", "Abducens", "Leads to a fixed and dilated 'blown' pupil."],
+        ["What is the most common primary malignant brain tumor in adults?", "Glioblastoma Multiforme", "Meningioma", "Ependymoma", "Medulloblastoma", "A highly aggressive Grade IV astrocytoma."],
+        ["'Pseudopalisading necrosis' and 'Glomeruloid bodies' are hallmarks of:", "Glioblastoma", "Meningioma", "Schwannoma", "Oligodendroglioma", "Characteristic microscopic findings in this aggressive tumor."],
+        ["Which brain tumor is classically 'D-shaped' and attached to the dura?", "Meningioma", "Glioblastoma", "Schwannoma", "Astrocytoma", "Usually benign and contains psammoma bodies."],
+        ["'Psammoma bodies' are a diagnostic feature of which brain tumor?", "Meningioma", "Glioblastoma", "Oligodendroglioma", "Medulloblastoma", "Concentric laminated calcifications."],
+        ["'Fried egg' appearance of cells and 'Chicken-wire' capillaries are seen in:", "Oligodendroglioma", "Ependymoma", "Schwannoma", "Meningioma", "Tumor often found in the frontal or temporal lobes."],
+        ["Which brain tumor is most common in the cerebellum of CHILDREN?", "Medulloblastoma", "Glioblastoma", "Meningioma", "Craniopharyngioma", "A highly malignant Grade IV primitive neuroectodermal tumor (PNET)."],
+        ["'Homer-Wright Rosettes' are seen in medulloblastoma and which other tumor?", "Neuroblastoma", "Glioblastoma", "Schwannoma", "Ependymoma", "Indicates neuroectodermal origin."],
+        ["'Perivascular Pseudorosettes' are a hallmark of which tumor?", "Ependymoma", "Glioblastoma", "Medulloblastoma", "Meningioma", "Tumor cells arrange themselves around a central blood vessel."],
+        ["Which tumor arises from the vestibular branch of CN VIII at the cerebellopontine angle?", "Schwannoma (Acoustic Neuroma)", "Meningioma", "Glioblastoma", "Ependymoma", "Associated with Neurofibromatosis Type 2 (NF2)."],
+        ["'Antoni A' and 'Antoni B' patterns are found in:", "Schwannoma", "Neurofibroma", "Meningioma", "Glioblastoma", "Verocay bodies are also found in Antoni A areas."],
+        ["The 'Pancoast Tumor' can cause Horner Syndrome; what are the triad symptoms?", "Ptosis, Miosis, Anhidrosis", "Blindness, Pain, Fever", "Cough, Dyspnea, Pain", "None", "Due to compression of the sympathetic chain."],
+        ["Which bacterial species is the leading cause of 'Meningitis' in NEWBORNS?", "Group B Streptococcus and E. coli", "Neisseria meningitidis", "Strep. pneumoniae", "Listeria", "Transmission occurs during birth."],
+        ["'Waterhouse-Friderichsen Syndrome' is a fatal complication of meningitis caused by:", "Neisseria meningitidis", "Strep. pneumoniae", "H. influenzae", "Listeria", "Causes bilateral adrenal hemorrhage and shock."],
+        ["'Negri bodies' in neurons are pathognomonic for:", "Rabies", "Herpes simplex", "CMV", "HIV", "Found in the hippocampus and cerebellum."],
+        ["Herpes Simplex Virus (HSV-1) encephalitis classically affects which lobe?", "Temporal Lobe", "Occipital", "Frontal", "Parietal", "Causes hemorrhagic necrosis of the temporal lobes."],
+        ["'Progressive Multifocal Leukoencephalopathy' (PML) is caused by which virus?", "JC Virus", "Herpes", "CMV", "HIV", "Affects oligodendrocytes in immunocompromised patients."],
+        ["Which infection causes a 'Swiss cheese' appearance of the brain (Neurocysticercosis)?", "Taenia solium (Pork Tapeworm)", "Toxoplasma", "Cryptococcus", "Malaria", "Leading cause of seizures in many developing countries."],
+        ["'Multiple Sclerosis' (MS) is characterized by:", "Demyelinating plaques in white matter", "Loss of neurons in cortex", "Bleeding", "Infection", "Autoimmune attack separated in time and space."],
+        ["Which biomarker is found in the CSF of patients with Multiple Sclerosis?", "Oligoclonal Bands (IgG)", "Beta-amyloid", "Tau protein", "Bilirubin", "Indicates intrathecal antibody production."],
+        ["What is the hallmark protein found in 'Alzheimer Disease' plaques?", "Beta-amyloid (Aβ)", "Alpha-synuclein", "Huntingtin", "Prion", "Extracellular deposits derived from APP."],
+        ["'Neurofibrillary Tangles' in Alzheimer's consist of hyperphosphorylated:", "Tau Protein", "Amyloid", "Dopamine", "Myelin", "Intracellular bundles of filaments."],
+        ["'Pick Bodies' (round silver-staining inclusions) are seen in:", "Frontotemporal Dementia", "Alzheimer's", "Parkinson's", "Huntington's", "Characterized by early personality and language changes."],
+        ["Degeneration of 'Substantia Nigra' dopaminergic neurons is the hallmark of:", "Parkinson Disease", "Huntington", "Alzheimer", "ALS", "Clinical triad: Tremor, Rigidity, Bradykinesia."],
+        ["'Lewy Bodies' (alpha-synuclein inclusions) are seen in:", "Parkinson Disease", "Alzheimer", "Huntington", "ALS", "Eosinophilic cytoplasmic inclusions."],
+        ["'Huntington Disease' is an autosomal dominant disorder caused by repeats of:", "CAG", "GAA", "CGG", "CTG", "Results in atrophy of the caudate nucleus and putamen."],
+        ["'Amyotrophic Lateral Sclerosis' (ALS) involves the loss of:", "Upper and Lower Motor Neurons", "Sensory neurons only", "Basal ganglia", "Cerebellum", "Presents with muscle wasting and spasticity."],
+        ["'Prion diseases' (like Creutzfeldt-Jakob) are characterized by:", "Spongiform encephalopathy", "Inflammation", "Abscess", "Hemorrhage", "Caused by abnormally folded proteins (PrPsc)."],
+        ["'Wernicke-Korsakoff Syndrome' is due to deficiency of:", "Thiamine (Vitamin B1)", "Vitamin B12", "Vitamin C", "Folate", "Common in chronic alcoholics; affects mammillary bodies."],
+        ["Atrophy of the 'Mammillary Bodies' is characteristic of:", "Wernicke-Korsakoff Syndrome", "Alzheimer", "Parkinson", "Huntington", "Leads to confusion, ataxia, and memory loss."],
+        ["'Hydrocephalus ex vacuo' is an increase in CSF volume due to:", "Brain atrophy (shrinkage)", "Obstruction", "Excess production", "Tumor", "The ventricles expand to fill the empty space."],
+        ["'Normal Pressure Hydrocephalus' presents with which triad?", "Wet, Wobbly, and Wacky", "Fast, Hot, and Thin", "Pain, Fever, Rash", "None", "Incontinence, gait disturbance, and dementia."],
+        ["'Rosenthal fibers' are found in which brain tumor?", "Pilocytic Astrocytoma", "Glioblastoma", "Medulloblastoma", "Meningioma", "A benign Grade I tumor of children."],
+        ["Which brain tumor is associated with 'Polycythemia' (due to EPO production)?", "Hemangioblastoma", "Glioblastoma", "Meningioma", "Schwannoma", "Associated with Von Hippel-Lindau (VHL) disease."],
+        ["'Toxoplasmosis' in AIDS patients classically shows ______ on MRI.", "Ring-enhancing lesions", "Single large mass", "No findings", "Bleeding", "Often multifocal in the basal ganglia."],
+        ["'Guillain-Barré Syndrome' is an acute demyelinating disease of the:", "Peripheral Nervous System (PNS)", "CNS", "Brain only", "Spinal cord only", "Often follows a Campylobacter jejuni infection."],
+        ["'Charcot-Marie-Tooth' disease is a common hereditary:", "Peripheral Neuropathy", "Dementia", "Seizure disorder", "Brain tumor", "Affects the peroneal nerve leading to 'stork leg' appearance."],
+        ["'Von Recklinghausen disease' is another name for:", "Neurofibromatosis Type 1", "NF Type 2", "Tuberous Sclerosis", "VHL", "Characterized by Cafe-au-lait spots and Lisch nodules."],
+        ["'Lisch nodules' in the iris are diagnostic for:", "NF Type 1", "NF Type 2", "Wilson Disease", "Diabetes", "Pigmented iris hamartomas."],
+        ["'Bilateral Acoustic Neuromas' are the hallmark of:", "Neurofibromatosis Type 2", "NF Type 1", "Sturge-Weber", "None", "Mutation in the Merlin gene on chromosome 22."],
+        ["'Ash-leaf spots' and 'Shagreen patches' on skin are seen in:", "Tuberous Sclerosis", "NF1", "NF2", "VHL", "Also associated with 'Giant cell astrocytomas' in the brain."],
+        ["Which tumor is the most common source of 'Brain Metastases'?", "Lung Cancer", "Breast Cancer", "Melanoma", "Colon Cancer", "Lung, breast, and kidney are the top three."],
+        ["The 'Gitter cells' in the brain are:", "Macrophages filled with lipids (after necrosis)", "Nerve cells", "Glioma cells", "None", "Clean up the area after an ischemic stroke."],
+        ["'Liquefactive Necrosis' is the classic type of cell death in:", "Brain (CNS) Infarction", "Heart MI", "Lung TB", "Leg Gangrene", "The brain turns into a fluid-filled cavity after a stroke."],
+        ["'Charcot-Bouchard Aneurysms' are found in:", "Small vessels of Basal Ganglia", "Circle of Willis", "Aorta", "Renal arteries", "Rupture causes hypertensive intraparenchymal hemorrhage."],
+        ["'Lacunar Infarcts' are small, deep brain strokes caused by:", "Hyaline Arteriolosclerosis", "Atherosclerosis of Aorta", "Embolism", "Vasculitis", "Common in hypertension and diabetes."],
+        ["The 'Watershed Infarct' occurs at the boundary between:", "ACA and MCA territories", "Heart and Lungs", "Brain and Cord", "None", "Occurs during global hypotension."],
+        ["'Encephalomalacia' refers to:", "Softening and loss of brain tissue", "Brain swelling", "Brain tumor", "Nerve growth", "End result of a large infarct."],
+        ["'Binswanger Disease' is a form of vascular dementia affecting:", "Subcortical white matter", "Cortex", "Cerebellum", "Brainstem", "Associated with long-standing hypertension."],
+        ["'Central Pontine Myelinolysis' is caused by rapid correction of:", "Hyponatremia (Low Sodium)", "Hyperkalemia", "Hypocalcemia", "Diabetes", "Causes 'Locked-in syndrome'."],
+        ["'Tabes Dorsalis' in Neurosyphilis involves the destruction of:", "Dorsal Columns of spinal cord", "Frontal lobe", "Motor cortex", "Cerebellum", "Leads to loss of proprioception and 'lightning pains'."],
+        ["'Argyll Robertson Pupil' (accommodates but doesn't react to light) is seen in:", "Neurosyphilis", "Diabetes", "Horner's", "Alzheimer's", "The 'Prostitute's Pupil'."],
+        ["Which virus causes 'Poliomyelitis' by destroying motor neurons in the ventral horn?", "Poliovirus", "HIV", "Herpes", "Rabies", "Leads to flaccid paralysis."],
+        ["'Spina Bifida Occulta' is a neural tube defect characterized by:", "A tuft of hair over the sacrum", "Protrusion of spinal cord", "Absence of brain", "None", "Most common and least severe form."],
+        ["'Anencephaly' is the congenital absence of:", "Brain and Skull vault", "Spinal cord", "Limbs", "Eyes", "Incompatible with life."],
+        ["Which vitamin deficiency during pregnancy is a major risk factor for Neural Tube Defects?", "Folic Acid (Folate)", "Vitamin C", "Vitamin D", "Vitamin B12", "Supplementation significantly reduces incidence."],
+        ["'Arnold-Chiari Malformation' Type II involves herniation of the:", "Cerebellar tonsils and Medulla through foramen magnum", "Uncus", "Brainstem only", "Hypothalamus", "Often associated with meningomyelocele and hydrocephalus."],
+        ["'Dandy-Walker Malformation' is characterized by:", "Agenesis of the Cerebellar Vermis", "Absence of brain", "Small ventricles", "Normal brain", "Causes cystic dilation of the 4th ventricle."],
+        ["'Syringomyelia' is a fluid-filled cavity within the:", "Spinal Cord", "Ventricles", "Brain cortex", "Pleura", "Classically causes 'cape-like' loss of pain and temperature."],
+        ["The most common location for 'Syringomyelia' is:", "Cervical Spinal Cord (C8-T1)", "Lumbar", "Sacral", "Thoracic", "Due to disruption of crossing spinothalamic fibers."],
+        ["'Status Spongiosus' is the microscopic appearance of:", "Prion Diseases", "Alzheimer", "Parkinson", "Abscess", "Fine vacuoles in the neuropil."],
+        ["'Hirano bodies' are eosinophilic inclusions seen in:", "Alzheimer Disease", "Parkinson", "ALS", "Pick disease", "Found in hippocampal neurons."],
+        ["'Bunina bodies' are characteristic of:", "ALS (Amyotrophic Lateral Sclerosis)", "Alzheimer", "Parkinson", "Huntington", "Small eosinophilic inclusions in LMNs."],
+        ["Which disease is characterized by 'Anticipation' (worsening in successive generations)?", "Huntington Disease", "MS", "ALS", "Alzheimer", "Due to expansion of trinucleotide repeats."],
+        ["'Glioblastoma' can cross the midline via the corpus callosum, looking like a:", "Butterfly Glioma", "Ring lesion", "Star", "Cloud", "A classic radiological presentation."],
+        ["'Medulloblastoma' can spread via the CSF, a phenomenon called:", "Drop Metastasis", "Lepidic growth", "Seeding", "None", "Tumor nodules found along the spinal cord."],
+        ["'Statutory' requirement for Brain Death includes:", "Irreversible loss of brainstem reflexes", "Heart stopping", "Coma only", "Fever", "Essential for organ donation."],
+        ["'Subfalcine Herniation' involves the cingulate gyrus being pushed under the:", "Falx Cerebri", "Tentorium", "Skull", "Pons", "Can compress the Anterior Cerebral Artery."],
+        ["'Charcot Triad' in Multiple Sclerosis includes Nystagmus, Intention Tremor, and:", "Scanning Speech", "Fever", "Diarrhea", "Blindness", "Classical clinical presentation."],
+        ["Which cell in the brain is most sensitive to 'Hypoxia'?", "Pyramidal cells of Hippocampus and Purkinje cells of Cerebellum", "Astrocytes", "Microglia", "Endothelium", "These areas are the first to show damage."],
+        ["'Pumice stone' appearance on gross brain inspection is seen in:", "Old cortical infarcts", "Tumors", "Abscess", "Hemorrhage", "Also called 'état marbré'."],
+        ["Which condition involves 'Perivenular demyelination' after a vaccine or infection?", "Acute Disseminated Encephalomyelitis (ADEM)", "MS", "ALS", "PML", "A monophasic autoimmune attack."],
+        ["'Alexander Disease' is a leukodystrophy characterized by:", "Rosenthal fibers in astrocytes", "Loss of neurons", "Bleeding", "Infection", "GFAP mutation."],
+        ["Which endocrine disorder can cause 'Pseudotumor Cerebri' (idiopathic intracranial hypertension)?", "Obesity and PCOS", "Diabetes", "Addison", "Hashimoto", "Common in young overweight females."],
+        ["'Kernicterus' is brain damage in neonates due to high levels of:", "Unconjugated Bilirubin", "Glucose", "Calcium", "Iron", "Bilirubin deposits in the basal ganglia."],
+        ["'Vascular Dementia' is caused by:", "Multiple small strokes (Multi-infarct dementia)", "Plaques", "Tangles", "Prions", "Second most common cause of dementia after Alzheimer's."],
+        ["'Pick's Disease' is also known as:", "Frontotemporal Lobar Degeneration", "Alzheimer", "Parkinson", "Vascular dementia", "Affects behavior and language earlier than memory."],
+        ["'Dementia with Lewy Bodies' (DLB) presents with dementia and:", "Visual Hallucinations", "Blindness", "Fever", "Diarrhea", "Differentiated from Parkinson's by the timing of symptoms."],
+        ["'Cerebral Amyloid Angiopathy' (CAA) causes hemorrhage in which part of the brain?", "Lobes (Cortical/Leptomeningeal)", "Basal Ganglia", "Brainstem", "Thalamus", "Important cause of stroke in the non-hypertensive elderly."],
+        ["'Saccular' aneurysms are associated with which genetic condition?", "Autosomal Dominant Polycystic Kidney Disease (ADPKD)", "Down Syndrome", "Diabetes", "None", "Also associated with Marfan and Ehlers-Danlos."],
+        ["'Sturge-Weber' syndrome features a facial 'Port-wine stain' in which nerve distribution?", "Trigeminal (V1/V2)", "Facial", "Vagus", "Accessory", "Associated with venous malformations on the same side of the brain."],
+        ["'Hemorrhagic Infarct' in the brain is usually due to:", "Embolism followed by reperfusion", "Thrombosis", "Global ischemia", "Hypotension", "Blood leaks into the dead tissue when the clot breaks."],
+        ["The 'Core' of an infarct is dead tissue; the surrounding area at risk is the:", "Penumbra", "Umbra", "Nidus", "Plaque", "The target for emergency stroke treatment."],
+        ["Which cells form 'Neural Tubes' during development?", "Neuroectoderm", "Mesoderm", "Endoderm", "None", "Defects occur if the tube fails to close by the 4th week."],
+        ["'Meningocele' involves the protrusion of ______ only through a bony defect.", "Meninges and CSF", "Spinal cord", "Brain", "Skin", "The spinal cord remains in place."],
+        ["'Myelomeningocele' involves the protrusion of ______.", "Meninges and Spinal Cord", "Meninges only", "CSF only", "None", "Usually results in severe neurological deficits."],
+        ["The 'Glucocorticoid' treatment for brain edema works by:", "Stabilizing the Blood-Brain Barrier", "Shrinking the tumor", "Increasing CSF flow", "None", "Very effective for vasogenic edema."],
+        ["'Vasogenic Edema' is due to ______; 'Cytotoxic Edema' is due to ______.", "BBB breakdown / Cell membrane damage", "Fluid production / Nerves", "Fever / Trauma", "None", "Vasogenic is extracellular; Cytotoxic is intracellular."],
+        ["'Brain Abscess' classically shows ______ on imaging.", "Ring-enhancing lesion with central necrosis", "Solid mass", "Diffuse swelling", "None", "Most common sources are heart valves or sinus infections."],
+        ["'Syphilis' of the CNS (Neurosyphilis) is a stage ______ infection.", "Tertiary", "Primary", "Secondary", "Latent", "Occurs years after the initial infection."],
+        ["'Laminar Necrosis' of the cortex is a sign of:", "Global Hypoxic-Ischemic Encephalopathy", "Small stroke", "Tumor", "Infection", "Layers 3, 5, and 6 are most vulnerable."],
+        ["'Robbins' Basic Pathology is the study of:", "The molecular and cellular basis of disease", "Only cancer", "Only bacteria", "Surgery", "The cornerstone of medical education."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Patho-Insight:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Excellent, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Consultant Neuropathologist 🏆" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

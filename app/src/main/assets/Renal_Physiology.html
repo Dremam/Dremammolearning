@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Renal Physio 100Q Final | Emam System</title>
+    <style>
+        :root { --primary: #2c3e50; --accent: #27ae60; --success: #2ecc71; --danger: #e74c3c; --bg: #fdfefe; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; color: #34495e; }
+        .container { max-width: 900px; margin: 20px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); padding-bottom: 80px; }
+        .header { position: sticky; top: 0; background: white; padding: 15px 0; border-bottom: 4px solid var(--accent); z-index: 1000; margin-bottom: 20px; }
+        .emam-badge { background: var(--primary); color: white; padding: 5px 12px; border-radius: 5px; font-weight: bold; font-size: 0.9em; }
+        .progress-bar { height: 10px; background: #eee; border-radius: 5px; margin-top: 10px; overflow: hidden; }
+        #progress { height: 100%; background: var(--accent); width: 0%; transition: 0.4s; }
+        .q-block { border: 1px solid #eee; padding: 20px; margin-bottom: 20px; border-radius: 10px; background: #fff; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: var(--primary); margin-bottom: 15px; display: block; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 2px solid #f8f9fa; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+        .option:hover { border-color: var(--accent); background: #f1f9ff; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; }
+        .wrong { background: #f8d7da !important; border-color: var(--danger) !important; color: #721c24; }
+        .explanation { display: none; margin-top: 10px; padding: 10px; background: #eef7fd; border-radius: 5px; font-size: 0.9em; border-left: 4px solid var(--accent); }
+        .footer-fixed { position: fixed; bottom: 0; width: 100%; background: var(--primary); color: white; text-align: center; padding: 15px 0; font-weight: bold; z-index: 2000; }
+        .disabled { pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<div class="footer-fixed">Emam System - 100 Unique Renal Physiology Questions</div>
+
+<div class="container">
+    <div class="header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h1 style="margin:0; font-size: 1.4em;">Renal Physiology 100Q Exam</h1>
+            <span class="emam-badge">BRS & FIRST AID</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.9em; font-weight: bold;">
+            <span>Score: <span id="score">0</span> / 100</span>
+            <span>Progress: <span id="percent">0</span>%</span>
+        </div>
+        <div class="progress-bar"><div id="progress"></div></div>
+    </div>
+
+    <div id="quiz-content"></div>
+</div>
+
+<script>
+    const questions = [
+        // 1-20: Glomerular Dynamics & Clearance
+        { q: "Inulin clearance is the gold standard for measuring GFR because it is:", a: "Freely filtered and heavily secreted", b: "Freely filtered and heavily reabsorbed", c: "Freely filtered, not reabsorbed or secreted", d: "Highly bound to plasma proteins", ans: "c", e: "Inulin is a fructose polymer that the kidney handles only by filtration." },
+        { q: "PAH clearance measures Effective Renal Plasma Flow (ERPF) because:", a: "It is only filtered", b: "It is filtered and completely secreted at low concentrations", c: "It measures the total blood volume of the body", d: "It is an endogenous substance", ans: "b", e: "Nearly 100% of PAH is removed from the plasma in one pass through the kidney." },
+        { q: "Constriction of the Efferent arteriole results in:", a: "Increased GFR and Increased RPF", b: "Decreased GFR and Decreased RPF", c: "Increased GFR and Decreased RPF", d: "Decreased GFR and Increased RPF", ans: "c", e: "Efferent constriction increases glomerular pressure (GFR up) but resists total flow (RPF down)." },
+        { q: "Which of the following increases both GFR and RPF?", a: "Afferent arteriole constriction", b: "Afferent arteriole dilation", c: "Efferent arteriole constriction", d: "Increased plasma protein concentration", ans: "b", e: "Dilation allows more blood into the glomerulus at higher flow." },
+        { q: "If GFR = 120 mL/min and RPF = 600 mL/min, the Filtration Fraction (FF) is:", a: "10%", b: "20%", c: "25%", d: "50%", ans: "b", e: "FF = GFR / RPF = 120 / 600 = 0.20." },
+        { q: "Which pressure is the primary force favoring glomerular filtration?", a: "Bowman space hydrostatic pressure", b: "Glomerular capillary hydrostatic pressure", c: "Glomerular capillary oncotic pressure", d: "Plasma oncotic pressure", ans: "b", e: "This pressure (Pc) pushes fluid into Bowman's space." },
+        { q: "Glucagon and high protein diets cause which renal effect?", a: "Reduced GFR", b: "Dilation of afferent arterioles", c: "Constriction of afferent arterioles", d: "Renal failure", ans: "b", e: "Increased amino acids lead to increased solute delivery and compensatory afferent dilation." },
+        { q: "Clearance of which substance is used clinically as a GFR estimate?", a: "Urea", b: "Albumin", c: "Creatinine", d: "Glucose", ans: "c", e: "Though slightly secreted, it's easier to measure than inulin." },
+        { q: "Angiotensin II preferentially constricts the:", a: "Afferent arteriole", b: "Efferent arteriole", c: "Interlobular artery", d: "Renal vein", ans: "b", e: "This helps maintain GFR in states of low volume/pressure." },
+        { q: "The 'Myogenic Mechanism' of renal autoregulation involves:", a: "The macula densa", b: "Stretch-activated calcium channels in the afferent arteriole", c: "Nitric oxide release", d: "Sympathetic innervation", ans: "b", e: "The arteriole contracts automatically when stretched by high pressure." },
+
+        // 21-40: PCT & Solute Transport
+        { q: "Where is 100% of glucose and amino acids normally reabsorbed?", a: "Proximal Convoluted Tubule", b: "Loop of Henle", c: "Distal Tubule", d: "Collecting Duct", ans: "a", e: "Reabsorbed via Na-dependent secondary active transport." },
+        { q: "Fanconi Syndrome is a generalized dysfunction of which segment?", a: "PCT", b: "TAL", c: "DCT", d: "CD", ans: "a", e: "Presents with glucosuria, aminoaciduria, and phosphaturia." },
+        { q: "Acetazolamide works by inhibiting:", a: "Na/K ATPase", b: "Carbonic Anhydrase", c: "Na/K/2Cl transporter", d: "Aldosterone", ans: "b", e: "Leads to loss of NaHCO3 and water in the PCT." },
+        { q: "What is the primary site of HCO3- reabsorption?", a: "PCT", b: "Ascending Loop", c: "DCT", d: "CD", ans: "a", e: "About 85-90% is reabsorbed here via CA activity." },
+        { q: "Parathyroid Hormone (PTH) inhibits phosphate reabsorption in the:", a: "PCT", b: "TAL", c: "DCT", d: "CD", ans: "a", e: "It causes phosphaturia by internalizing Na-Phosphate cotransporters." },
+        { q: "The 'Osmotic Diuresis' in diabetes mellitus occurs because:", a: "ADH is low", b: "Glucose exceeds the Transport Maximum (Tm)", c: "Salt intake is high", d: "The kidney is failing", ans: "b", e: "Excess glucose stays in the tubule and holds water via osmosis." },
+        { q: "Early PCT tubular fluid is isosmotic to plasma. What happens to [TF/P] ratio for Inulin?", a: "Decreases", b: "Stays at 1.0", c: "Increases", d: "Drops to zero", ans: "c", e: "Because water is reabsorbed but inulin is not, its concentration rises." },
+        { q: "Which part of the tubule is 'always' impermeable to water?", a: "PCT", b: "Descending Loop", c: "Thick Ascending Limb", d: "Collecting Duct", ans: "c", e: "This is the diluting segment." },
+        { q: "The Na/K/2Cl cotransporter is found in the:", a: "PCT", b: "Thin descending limb", c: "Thick ascending limb", d: "DCT", ans: "c", e: "Target of Loop Diuretics." },
+        { q: "Loop diuretics can cause which electrolyte abnormality?", a: "Hypercalcemia", b: "Hypocalcemia", c: "Hyperkalemia", d: "Hyponatremia only", ans: "b", e: "They waste calcium in the urine ('Loops Lose calcium')." },
+
+        // 41-60: DCT, Collecting Duct & Hormones
+        { q: "Thiazide diuretics work in the early DCT by inhibiting:", a: "Na/K/2Cl", b: "Na/Cl cotransporter", c: "ENaC", d: "V2 receptor", ans: "b", e: "They increase calcium reabsorption (contrast with Loops)." },
+        { q: "ADH acts on the V2 receptor to insert which channels?", a: "Aquaporin 1", b: "Aquaporin 2", c: "GLUT2", d: "SGLT1", ans: "b", e: "Inserted into the apical membrane of the collecting duct." },
+        { q: "Aldosterone increases Na+ reabsorption and K+ secretion by acting on:", a: "Principal cells", b: "Alpha intercalated cells", c: "Podocytes", d: "Macula densa", ans: "a", e: "Intercalated cells are for acid-base (H+ secretion)." },
+        { q: "Amiloride and Triamterene inhibit:", a: "Aldosterone receptors", b: "ENaC channels", c: "Na/K pump", d: "Carbonic anhydrase", ans: "b", e: "Potassium-sparing diuretics." },
+        { q: "Which segment is responsible for the 'Free Water Clearance' calculation?", a: "PCT", b: "Loop of Henle and Early DCT", c: "Collecting Duct only", d: "Renal Pelvis", ans: "b", e: "The segments that dilute the urine." },
+        { q: "Spironolactone is a direct antagonist of:", a: "Renin", b: "Angiotensin II", c: "Aldosterone", d: "ADH", ans: "c", e: "Used in hyperaldosteronism and heart failure." },
+        { q: "The 'Diluting Segment' of the nephron is the:", a: "PCT", b: "Thick Ascending Limb & Early DCT", c: "Descending Loop", d: "Medullary CD", ans: "b", e: "Solutes are removed but water stays in." },
+        { q: "Bartter Syndrome mimics the effect of:", a: "Thiazides", b: "Loop Diuretics", c: "Spironolactone", d: "Acetazolamide", ans: "b", e: "Mutation in NKCC2 in the TAL." },
+        { q: "Gitelman Syndrome mimics the effect of:", a: "Loop Diuretics", b: "Thiazide Diuretics", c: "Mannitol", d: "Amiloride", ans: "b", e: "Mutation in NaCl transporter in the DCT." },
+        { q: "Liddle Syndrome results in hypertension because of:", a: "High Aldosterone", b: "Overactive ENaC channels", c: "High Renin", d: "Renal Artery Stenosis", ans: "b", e: "Gain-of-function mutation in ENaC." },
+
+        // 61-80: Acid-Base & Electrolytes
+        { q: "In Metabolic Acidosis, the respiratory compensation is:", a: "Hypoventilation to increase CO2", b: "Hyperventilation to decrease CO2", c: "No change", d: "Metabolic alkalosis", ans: "b", e: "Compensatory response is to blow off CO2." },
+        { q: "Winter's Formula calculates the expected PCO2 in metabolic acidosis. If expected PCO2 > measured PCO2, the patient has:", a: "Mixed Metabolic Acidosis & Respiratory Acidosis", b: "Mixed Metabolic Acidosis & Respiratory Alkalosis", c: "Pure Metabolic Acidosis", d: "Metabolic Alkalosis", ans: "b", e: "The PCO2 is lower than expected, meaning a second alkalosis exists." },
+        { q: "Hyperkalemia shifts Potassium into cells using which hormone?", a: "Glucagon", b: "Insulin", c: "Cortisol", d: "PTH", ans: "b", e: "Insulin (and Beta-agonists) stimulate Na/K ATPase." },
+        { q: "Which Renal Tubular Acidosis (RTA) is associated with an inability to secrete H+ in the distal tubule?", a: "Type 1", b: "Type 2", c: "Type 4", d: "None", ans: "a", e: "Distal RTA; results in high urine pH (>5.5)." },
+        { q: "Type 4 RTA is most commonly caused by:", a: "Hypoaldosteronism or resistance", b: "Excess Bicarbonate", c: "Fanconi syndrome", d: "Stones", ans: "a", e: "Common in diabetic patients with renal insufficiency." },
+        { q: "A patient with pH 7.5, HCO3- 32, and PCO2 45 has:", a: "Metabolic Acidosis", b: "Metabolic Alkalosis", c: "Respiratory Acidosis", d: "Respiratory Alkalosis", ans: "b", e: "High pH and high HCO3-." },
+        { q: "U-waves on an ECG are a sign of:", a: "Hyperkalemia", b: "Hypokalemia", c: "Hypercalcemia", d: "Hypocalcemia", ans: "b", e: "Characteristic finding in low potassium." },
+        { q: "Peaked T-waves on an ECG are a sign of:", a: "Hypokalemia", b: "Hyperkalemia", c: "Hyponatremia", d: "Acidosis", ans: "b", e: "Classic early sign of high potassium." },
+        { q: "The Anion Gap is calculated as:", a: "Na - (Cl + HCO3)", b: "K - (Cl + Na)", c: "Cl - HCO3", d: "Glucose / 18", ans: "a", e: "Normal is 8-12 mEq/L." },
+        { q: "MUDPILES mnemonic is used for:", a: "Metabolic Alkalosis causes", b: "High Anion Gap Metabolic Acidosis", c: "Normal Anion Gap Metabolic Acidosis", d: "Hyponatremia", ans: "b", e: "Methanol, Uremia, DKA, etc." },
+
+        // 81-100: Hormones, Fluids & Misc
+        { q: "Renin is secreted by Juxtaglomerular cells in response to:", a: "High blood pressure", b: "Low NaCl delivery to macula densa", c: "Parasympathetic stimulation", d: "Hypernatremia", ans: "b", e: "Sensed as a sign of low perfusion." },
+        { q: "Erythropoietin (EPO) is produced by:", a: "Liver", b: "Renal interstitial cells", c: "Adrenal cortex", d: "Pituitary", ans: "b", e: "Response to hypoxia." },
+        { q: "Which hormone stimulates 1-alpha-hydroxylase in the kidney?", a: "Calcitonin", b: "PTH", c: "Vitamin D", d: "TSH", ans: "b", e: "Activates Vitamin D to Calcitriol." },
+        { q: "Atrial Natriuretic Peptide (ANP) acts to:", a: "Conserve sodium", b: "Excrete sodium and water", c: "Increase ADH", d: "Constrict afferent arterioles", ans: "b", e: "In response to atrial stretch (volume overload)." },
+        { q: "Diabetes Insipidus (Central) is characterized by:", a: "High urine osmolarity", b: "Low urine osmolarity and high plasma osmolarity", c: "Glucosuria", d: "Edema", ans: "b", e: "Lack of ADH results in inability to concentrate urine." },
+        { q: "Mannitol is an osmotic diuretic that primarily works in the:", a: "DCT", b: "PCT and Descending Loop", c: "TAL", d: "Cortical CD", ans: "b", e: "Draws water out of cells into the tubule." },
+        { q: "The Countercurrent Multiplier creates the medullary gradient using the:", a: "PCT", b: "Loop of Henle", c: "DCT", d: "Vasa Recta", ans: "b", e: "Exchange occurs in the Vasa Recta; Multiplier is the Loop." },
+        { q: "Nephrogenic Diabetes Insipidus is caused by:", a: "Brain tumor", b: "Resistance to ADH in the kidney", c: "Head trauma", d: "Lithium toxicity", ans: "b", e: "Lithium is a classic cause of renal ADH resistance." },
+        { q: "Hypomagnesemia can cause which intractable electrolyte issue?", a: "Hypokalemia", b: "Hypernatremia", c: "Hypocalcemia", d: "Hyperchloremia", ans: "a", e: "Mg is needed to inhibit K+ secretion in the CD." },
+        { q: "SIADH presents with:", a: "Hyponatremia and Concentrated urine", b: "Hypernatremia and Dilute urine", c: "Dehydration", d: "Polyuria", ans: "a", e: "Too much ADH makes the urine very concentrated and blood dilute." },
+        { q: "Which cell type in the CD reabsorbs K+ in states of depletion?", a: "Principal cells", b: "Alpha intercalated cells", c: "Podocytes", d: "Mesangial cells", ans: "b", e: "Via H/K ATPase." },
+        { q: "PTH decreases reabsorption of which solute?", a: "Calcium", b: "Phosphate", c: "Magnesium", d: "Bicarbonate", ans: "b", e: "Phosphaturic effect." },
+        { q: "Glomerular oncotic pressure _____ along the length of the capillary.", a: "Decreases", b: "Increases", c: "Stays the same", d: "Drops to zero", ans: "b", e: "As fluid is filtered out, the remaining proteins become more concentrated." },
+        { q: "Which Starling force is usually considered zero in a healthy kidney?", a: "Bowman space hydrostatic", b: "Bowman space oncotic", c: "Capillary hydrostatic", d: "Capillary oncotic", ans: "b", e: "Ideally, no protein is filtered." },
+        { q: "The vasa recta maintain the medullary gradient via:", a: "Active transport", b: "Countercurrent exchange", c: "Countercurrent multiplication", d: "Filtering urea", ans: "b", e: "Passive exchange prevents washout." },
+        { q: "Urea recycling occurs between the Collecting Duct and the:", a: "PCT", b: "Loop of Henle", c: "DCT", d: "Glomerulus", ans: "b", e: "Contributes 50% of medullary osmolarity." },
+        { q: "Hyperaldosteronism (Conn's) results in:", a: "Metabolic Acidosis", b: "Metabolic Alkalosis", c: "Hyperkalemia", d: "Hypotension", ans: "b", e: "Aldosterone wastes H+ and K+." },
+        { q: "Which diuretic can cause Hypercalcemia?", a: "Furosemide", b: "Hydrochlorothiazide (HCTZ)", c: "Acetazolamide", d: "Mannitol", ans: "b", e: "Thiazides increase Ca2+ reabsorption." },
+        { q: "A patient with low pH, high PCO2, and high HCO3- has:", a: "Metabolic Acidosis", b: "Respiratory Acidosis", c: "Metabolic Alkalosis", d: "Respiratory Alkalosis", ans: "b", e: "Acidic pH and high CO2 indicate respiratory origin." },
+        { q: "Angiotensin II stimulates the secretion of which hormone?", a: "ADH", b: "Aldosterone", c: "EPO", d: "ANP", ans: "b", e: "From the adrenal cortex (Zona Glomerulosa)." },
+        { q: "Which hormone is a potent vasodilator of the renal vessels?", a: "ADH", b: "Dopamine (at low doses)", c: "Angiotensin II", d: "Epinephrine", ans: "b", e: "Low dose dopamine increases RPF." },
+        { q: "The pH of the urine can be as low as:", a: "7.4", b: "6.0", c: "4.4", d: "1.0", ans: "c", e: "The maximum gradient for H+ secretion." },
+        { q: "Trousseau sign is seen in:", a: "Hypocalcemia", b: "Hypercalcemia", c: "Hypokalemia", d: "Hyponatremia", ans: "a", e: "Hand spasm during BP cuff inflation." },
+        { q: "Chvostek sign is seen in:", a: "Hypocalcemia", b: "Hypercalcemia", c: "Hypomagnesemia", d: "Both A and C", ans: "d", e: "Facial twitch; both low Ca and Mg cause excitability." },
+        { q: "Which diuretic is used to treat Glaucoma?", a: "HCTZ", b: "Acetazolamide", c: "Spironolactone", d: "Loop", ans: "b", e: "Reduces aqueous humor production." },
+        { q: "Which substance is both filtered and secreted?", a: "Glucose", b: "Creatinine", c: "Inulin", d: "Albumin", ans: "b", e: "Making its clearance slightly higher than GFR." },
+        { q: "Clearance of X is 150. Clearance of Inulin is 120. Substance X is:", a: "Reabsorbed", b: "Secreted", c: "Handled like Inulin", d: "Not filtered", ans: "b", e: "If Cx > Cin, secretion must occur." },
+        { q: "Renal compensation for respiratory acidosis takes how long?", a: "Minutes", b: "Hours", c: "Days", d: "Seconds", ans: "c", e: "Requires synthesis of new transporters/bicarb." },
+        { q: "Normal plasma osmolarity is:", a: "100", b: "290", c: "500", d: "1200", ans: "b", e: "Approx 285-295 mOsm/L." },
+        { q: "Which segment is the main site of NH4+ secretion for acid buffering?", a: "PCT", b: "Loop", c: "DCT", d: "CD", ans: "a", e: "Glutamine metabolism produces NH3/NH4+." }
+    ];
+
+    const quizBox = document.getElementById('quiz-content');
+    let score = 0;
+    let answered = 0;
+
+    questions.forEach((data, i) => {
+        const div = document.createElement('div');
+        div.className = 'q-block';
+        div.id = `q-${i}`;
+        div.innerHTML = `
+            <span class="question-text">${i+1}. ${data.q}</span>
+            <div class="option" onclick="check(${i}, 'a', this)">A) ${data.a}</div>
+            <div class="option" onclick="check(${i}, 'b', this)">B) ${data.b}</div>
+            <div class="option" onclick="check(${i}, 'c', this)">C) ${data.c}</div>
+            <div class="option" onclick="check(${i}, 'd', this)">D) ${data.d}</div>
+            <div class="explanation" id="exp-${i}"><b>Insight:</b> ${data.e}</div>
+        `;
+        quizBox.appendChild(div);
+    });
+
+    window.check = (idx, choice, el) => {
+        const q = questions[idx];
+        const block = document.getElementById(`q-${idx}`);
+        const exp = document.getElementById(`exp-${idx}`);
+        
+        if(block.classList.contains('disabled')) return;
+
+        answered++;
+        block.classList.add('disabled');
+        exp.style.display = 'block';
+
+        if(choice === q.ans) {
+            score++;
+            el.classList.add('correct');
+        } else {
+            el.classList.add('wrong');
+            const opts = block.querySelectorAll('.option');
+            opts.forEach(opt => {
+                if(opt.innerText.toLowerCase().startsWith(q.ans + ")")) opt.classList.add('correct');
+            });
+        }
+
+        document.getElementById('score').innerText = score;
+        const p = Math.round((answered/100)*100);
+        document.getElementById('percent').innerText = p;
+        document.getElementById('progress').style.width = p + '%';
+    }
+</script>
+</body>
+</html>

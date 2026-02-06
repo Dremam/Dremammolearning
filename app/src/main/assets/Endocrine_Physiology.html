@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | ENDOCRINE PHYSIOLOGY 100 PRO</title>
+    <style>
+        :root { --primary: #b8860b; --accent: #2c3e50; --success: #27ae60; --bg: #fffdf5; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #fffdf5; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: #d63031 !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #fffdf5; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake Endocrine Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">Endocrine Physiology: 100 Expert MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["Most hormones are regulated by which type of feedback mechanism?", "Negative Feedback", "Positive Feedback", "Feed-forward", "Neural control only", "Negative feedback ensures that the hormone level stays within a narrow physiological range."],
+        ["Which type of hormones typically bind to INTRACELLULAR receptors?", "Steroid Hormones", "Peptide Hormones", "Catecholamines", "Insulin", "Lipid-soluble hormones like steroids cross the cell membrane easily."],
+        ["The 'Second Messenger' cAMP is primarily associated with which type of hormones?", "Water-soluble (Peptide) Hormones", "Steroid Hormones", "Thyroid Hormones", "Vitamin D", "They bind to surface receptors and activate G-proteins."],
+        ["Which organ acts as the main interface between the Nervous and Endocrine systems?", "Hypothalamus", "Pituitary", "Thalamus", "Adrenal Medulla", "It translates neural signals into hormonal releasing factors."],
+        ["The posterior pituitary hormones (ADH and Oxytocin) are actually synthesized in the:", "Hypothalamus", "Anterior Pituitary", "Pineal gland", "Target organs", "They are transported down axons to be stored in the posterior pituitary."],
+        ["Antidiuretic Hormone (ADH) primarily acts on which part of the kidney?", "Collecting Ducts", "Proximal Tubule", "Loop of Henle", "Glomerulus", "It increases water reabsorption by inserting aquaporins."],
+        ["What is the primary stimulus for ADH secretion?", "Increased plasma osmolarity", "Low blood glucose", "High blood pressure", "Cold temperature", "Detected by osmoreceptors in the hypothalamus."],
+        ["Growth Hormone (GH) exerts most of its growth-promoting effects via:", "IGF-1 (Somatomedin C)", "Direct action on bone only", "Thyroxine", "Cortisol", "Produced mainly in the liver in response to GH."],
+        ["Hypersecretion of GH in CHILDREN leads to:", "Gigantism", "Acromegaly", "Dwarfism", "Cushing's Syndrome", "Occurs before the epiphyseal plates close."],
+        ["Thyroid hormones (T3 and T4) are synthesized from which amino acid?", "Tyrosine", "Tryptophan", "Phenylalanine", "Alanine", "Iodine is attached to tyrosine residues on thyroglobulin."],
+        ["Which is the more physiologically active form of thyroid hormone?", "T3 (Triiodothyronine)", "T4 (Thyroxine)", "RT3", "Thyroglobulin", "Most T4 is converted to the more potent T3 in the peripheral tissues."],
+        ["The primary effect of thyroid hormones on the body is to:", "Increase Basal Metabolic Rate (BMR)", "Lower blood glucose", "Decrease heart rate", "Store fat", "They increase oxygen consumption and heat production in most tissues."],
+        ["Parathyroid Hormone (PTH) increases blood Calcium by:", "Stimulating bone resorption and kidney reabsorption", "Stimulating osteoblasts", "Increasing calcium excretion", "Inhibiting Vitamin D", "It pulls calcium from the 'bone bank' to the blood."],
+        ["Calcitonin is the 'antagonist' to which hormone?", "PTH", "Thyroxine", "Insulin", "Aldosterone", "It helps lower blood calcium levels."],
+        ["The 'Zona Glomerulosa' of the adrenal cortex secretes:", "Aldosterone", "Cortisol", "Androgens", "Adrenaline", "Regulates sodium and potassium balance."],
+        ["Aldosterone primarily acts to:", "Retain Sodium and excrete Potassium", "Retain Potassium", "Excrete Sodium", "Lower Blood Pressure", "Acts on the distal tubules and collecting ducts of the kidney."],
+        ["Cortisol secretion is primarily regulated by which pituitary hormone?", "ACTH", "TSH", "GH", "FSH", "ACTH is released from the anterior pituitary in response to stress."],
+        ["What is the main physiological role of Cortisol?", "Glucose sparing and stress adaptation", "Lowering blood sugar", "Salt retention only", "Promoting sleep", "It stimulates gluconeogenesis and inhibits glucose uptake in non-essential tissues."],
+        ["Insulin is secreted by which pancreatic cells?", "Beta cells", "Alpha cells", "Delta cells", "F-cells", "Secreted in response to high blood glucose."],
+        ["What is the primary effect of Insulin on blood glucose?", "Promotes glucose uptake into cells (Lowering blood sugar)", "Increases gluconeogenesis", "Stimulates glucagon", "None", "It facilitates glucose entry into muscle and adipose tissue."],
+        ["Glucagon is secreted in response to:", "Hypoglycemia (Low blood sugar)", "Hyperglycemia", "High Insulin", "Eating a sugary meal", "It acts mainly on the liver to release glucose."],
+        ["Which hormone is known as the 'Hormone of Darkness'?", "Melatonin", "Serotonin", "Dopamine", "Cortisol", "Secreted by the pineal gland to regulate the sleep-wake cycle."],
+        ["The 'Renin-Angiotensin-Aldosterone System' (RAAS) is triggered by:", "Low Blood Pressure / Low Sodium", "High BP", "High Sugar", "Sleep", "Renin is the rate-limiting enzyme released by the kidney."],
+        ["Which hormone is responsible for the 'Milk Ejection' reflex?", "Oxytocin", "Prolactin", "Estrogen", "Progesterone", "Also causes uterine contractions during labor."],
+        ["'Prolactin' secretion is primarily inhibited by which hypothalamic factor?", "Dopamine", "TRH", "GHRH", "Somatostatin", "Also known as Prolactin-Inhibiting Hormone (PIH)."],
+        ["What is the effect of 'Epinephrine' on blood glucose?", "Increases it (Hyperglycemic)", "Decreases it", "No effect", "Converts it to protein", "Promotes glycogenolysis during stress."],
+        ["'Diabetes Insipidus' is caused by a lack of:", "ADH", "Insulin", "Oxytocin", "Glucagon", "Leads to the production of large volumes of dilute urine."],
+        ["'Type 1 Diabetes Mellitus' is characterized by:", "Absolute deficiency of Insulin", "Insulin resistance", "High ADH", "Low Glucagon", "Due to autoimmune destruction of Beta cells."],
+        ["'Type 2 Diabetes Mellitus' is primarily a disease of:", "Insulin Resistance", "No insulin production", "Low sugar intake", "Excessive exercise", "Target cells fail to respond effectively to insulin."],
+        ["'Addison's Disease' is due to the failure of:", "Adrenal Cortex (Low Cortisol/Aldosterone)", "Adrenal Medulla", "Thyroid", "Pituitary", "Characterized by hypotension and skin hyperpigmentation."],
+        ["'Cushing's Syndrome' is caused by an excess of:", "Glucocorticoids (Cortisol)", "Thyroxine", "Insulin", "Growth Hormone", "Results in 'Moon face' and 'Buffalo hump'."],
+        ["Which hormone stimulates the 'Basal Metabolic Rate'?", "T3 and T4", "Insulin", "PTH", "Melatonin", "Thyroid hormones act as the body's 'thermostat'."],
+        ["The 'Fight or Flight' response involves the release of Catecholamines from the:", "Adrenal Medulla", "Adrenal Cortex", "Hypothalamus", "Pancreas", "Epinephrine and Norepinephrine."],
+        ["Which hormone is essential for the maturation of T-lymphocytes?", "Thymosin", "Thyroxine", "Insulin", "Melatonin", "Produced by the Thymus gland."],
+        ["'Erythropoietin' (EPO) is produced by the kidneys to stimulate:", "Red Blood Cell production", "White blood cells", "Bone growth", "Thyroid function", "Released in response to hypoxia."],
+        ["'Atrial Natriuretic Peptide' (ANP) helps to:", "Lower Blood Pressure", "Raise BP", "Retain Water", "Store Salt", "Antagonist to the RAAS system."],
+        ["Which hormone increases 'Appetite'?", "Ghrelin", "Leptin", "Insulin", "CCK", "Secreted by an empty stomach."],
+        ["'Leptin' is produced by adipose tissue to:", "Inhibit appetite (Satiety)", "Increase hunger", "Burn fat only", "Regulate sleep", "Signals the brain about body fat stores."],
+        ["'Conn's Syndrome' is an excess of which hormone?", "Aldosterone", "Cortisol", "Adrenaline", "Thyroxine", "Leads to hypertension and hypokalemia."],
+        ["'Pheochromocytoma' is a tumor that secretes excess:", "Catecholamines (Adrenaline)", "Cortisol", "Thyroxine", "Insulin", "Causes episodic severe hypertension."],
+        ["Which hormone is responsible for 'secondary male sex characteristics'?", "Testosterone", "Estrogen", "Progesterone", "Prolactin", "Produced by Leydig cells in the testes."],
+        ["Which hormone triggers 'Ovulation' in females?", "LH (Luteinizing Hormone)", "FSH", "Estrogen", "Progesterone", "The 'LH Surge' is the critical signal."],
+        ["'FSH' (Follicle Stimulating Hormone) primarily acts to:", "Stimulate gamete production (Sperm/Ova)", "Stimulate milk", "Raise BP", "Lower sugar", "Secreted by the anterior pituitary."],
+        ["Which hormone maintains the 'Endometrium' for pregnancy?", "Progesterone", "LH", "FSH", "Oxytocin", "The 'Hormone of Pregnancy'."],
+        ["The 'Corpus Luteum' secretes primarily:", "Progesterone", "Estrogen", "Testosterone", "LH", "Maintains the early stages of pregnancy."],
+        ["'HCG' (Human Chorionic Gonadotropin) is produced by the:", "Placenta", "Ovary", "Pituitary", "Uterus", "It maintains the corpus luteum in early pregnancy."],
+        ["'Vitamin D' must be activated in the liver and then the ______ to work.", "Kidneys", "Skin", "Lungs", "Intestine", "The active form is Calcitriol."],
+        ["What is the effect of 'Acidosis' on Calcium binding to plasma proteins?", "Decreases binding (Increases free Ca2+)", "Increases binding", "No effect", "Removes all calcium", "This is why alkalosis can cause tetany."],
+        ["'Trousseau's Sign' and 'Chvostek's Sign' indicate:", "Hypocalcemia (Low Calcium)", "High Glucose", "Low Potassium", "High Thyroxine", "Signs of neuromuscular irritability."],
+        ["Which hormone is a potent 'Anti-inflammatory' agent?", "Cortisol", "Insulin", "Thyroxine", "Glucagon", "It stabilizes lysosomal membranes and inhibits prostaglandins."],
+        ["What is the 'Somogyi Effect' in diabetes?", "Rebound hyperglycemia after hypoglycemia", "Constant high sugar", "Insulin allergy", "None", "Often occurs during sleep."],
+        ["Which hormone is inhibited by 'Alcohol' consumption?", "ADH", "Oxytocin", "Insulin", "Thyroxine", "This explains increased urination (diuresis) after drinking."],
+        ["'Oxytocin' works via which feedback loop during labor?", "Positive Feedback", "Negative Feedback", "Direct inhibition", "None", "The response (contraction) leads to more hormone release."],
+        ["Which mineral is required for 'Thyroid Hormone' synthesis?", "Iodine", "Zinc", "Copper", "Selenium", "Lack of it leads to goiter."],
+        ["'Permissive effect' of a hormone means:", "One hormone is needed for another to work fully", "Hormones cancel each other", "They do the same thing", "None", "E.g., Thyroid hormone is needed for Epinephrine's effect on fat."],
+        ["'Synergistic effect' means:", "Two hormones work together for a larger effect", "They work against each other", "They don't interact", "None", "E.g., FSH and Testosterone in sperm production."],
+        ["Which hormone is a 'Trophic' hormone?", "TSH (stimulates another gland)", "ADH", "Oxytocin", "Melatonin", "It nourishes and stimulates the thyroid gland."],
+        ["'Up-regulation' of receptors occurs when:", "Hormone levels are low", "Hormone levels are high", "Receptors are destroyed", "None", "Cells become more sensitive to the hormone."],
+        ["'Down-regulation' (Desensitization) occurs when:", "Hormone levels are chronically high", "Hormone levels are zero", "Cells are dying", "None", "E.g., Insulin resistance in Type 2 Diabetes."],
+        ["Which hormone is purely 'Catabolic' in its effect on protein?", "Cortisol", "Insulin", "Growth Hormone", "Testosterone", "It breaks down muscle protein into amino acids."],
+        ["'Angiotensin-Converting Enzyme' (ACE) is primarily found in the:", "Lungs", "Kidneys", "Heart", "Liver", "Converts Angiotensin I to the active Angiotensin II."],
+        ["What is the effect of 'Hypokalemia' on Insulin secretion?", "Inhibits it", "Stimulates it", "No effect", "Doubles it", "Potassium is needed for the Beta cell to depolarize."],
+        ["'Glucagon' primarily targets which organ?", "Liver", "Brain", "Muscle", "Kidney", "The liver has the highest density of glucagon receptors."],
+        ["Which hormone is elevated during the 'Dawn Phenomenon' in diabetics?", "Growth Hormone and Cortisol", "Insulin", "Melatonin", "ADH", "Causes high blood sugar in the early morning."],
+        ["'SREs' (Steroid Response Elements) are found in the:", "DNA (Nucleus)", "Cell membrane", "Cytoplasm only", "Mitochondria", "Where steroid-receptor complexes bind to trigger transcription."],
+        ["Which hormone regulates the 'Phosphate' levels alongside Calcium?", "PTH", "Thyroxine", "Insulin", "Melatonin", "PTH increases calcium but decreases phosphate reabsorption."],
+        ["What is the 'Incretin Effect'?", "Oral glucose causes more insulin release than IV glucose", "Sugar causes fat", "Insulin causes hunger", "None", "Due to GLP-1 and GIP released from the gut."],
+        ["'Somatostatin' from the pancreas inhibits:", "Both Insulin and Glucagon", "Only Insulin", "Only Glucagon", "Only Gastrin", "Acts as a local 'paracrine' brake."],
+        ["Which hormone increases 'Cardiac Output' and 'Blood Pressure'?", "Epinephrine", "Melatonin", "PTH", "Calcitonin", "Via Beta-1 and Alpha-1 receptors."],
+        ["'Primary Hyperparathyroidism' is often described as:", "Stones, Bones, Groans, and Moans", "Fat, fair, and forty", "Fast, hot, and thin", "None", "Refers to kidney stones, bone pain, and abdominal pain."],
+        ["Which hormone is most responsible for 'Bone Maturation' and closing of growth plates?", "Estrogen (in both sexes)", "Testosterone", "Growth Hormone", "Thyroxine", "Why growth stops after puberty."],
+        ["'Relaxin' hormone primarily functions to:", "Harden the cervix", "Soften ligaments and ripen the cervix", "Stop labor", "Increase sugar", "Produced during pregnancy to aid delivery."],
+        ["'Inhibin' is a hormone that specifically inhibits:", "FSH", "LH", "GnRH", "ACTH", "Provides negative feedback in the reproductive system."],
+        ["Which hormone is vital for the 'Maintenance' of the corpus luteum in a non-pregnant cycle?", "LH", "HCG", "FSH", "Estrogen", "If LH drops, the corpus luteum dies (menstruation)."],
+        ["What is the half-life of 'Thyroxine' (T4) approximately?", "7 days", "1 minute", "1 hour", "1 month", "T3 is much shorter (approx. 1 day)."],
+        ["Which hormone is involved in 'sodium' excretion during volume overload?", "ANP", "Aldosterone", "ADH", "Cortisol", "Relaxes vascular smooth muscle and promotes diuresis."],
+        ["Which enzyme is responsible for 'iodinating' tyrosine in the thyroid?", "Thyroid Peroxidase (TPO)", "Amylase", "Lipase", "Carbonic anhydrase", "Target of anti-thyroid drugs."],
+        ["'Graves' Disease' involves antibodies that:", "Stimulate the TSH receptor", "Block the TSH receptor", "Destroy the gland", "None", "Causes goiter and hyperthyroidism."],
+        ["'Hashimoto's Thyroiditis' involves antibodies that:", "Destroy the thyroid follicles", "Stimulate growth", "Increase iodine", "None", "Leads to hypothyroidism."],
+        ["Which hormone is 'Lipolytic' (breaks down fat)?", "Growth Hormone, Glucagon, and Cortisol", "Insulin", "Estrogen", "None", "Insulin is the only major 'Lipogenic' (fat storing) hormone."],
+        ["What is 'Post-prandial' hypoglycemia?", "Low sugar after a high-carb meal", "Low sugar when fasting", "High sugar", "None", "Due to excessive insulin response."],
+        ["The 'Adrenal Medulla' is considered a modified:", "Sympathetic Ganglion", "Parasympathetic nerve", "Exocrine gland", "Muscle", "Chromaffin cells are post-ganglionic neurons without axons."],
+        ["Which hormone increases the 'Sensitivity' of target cells to Catecholamines?", "Thyroid Hormones", "Insulin", "Melatonin", "PTH", "By increasing the number of beta-receptors."],
+        ["'Pheochromocytoma' diagnosis involves measuring ______ in urine.", "Metanephrines and VMA", "Glucose", "Protein", "Calcium", "Breakdown products of adrenaline."],
+        ["Which zone of the adrenal cortex is largest?", "Zona Fasciculata", "Zona Glomerulosa", "Zona Reticularis", "Medulla", "Makes up about 75% of the cortex."],
+        ["The 'Hypothalamic-Hypophyseal Portal System' is a:", "Vascular connection", "Neural connection", "Lymphatic path", "None", "Connects the hypothalamus to the ANTERIOR pituitary."],
+        ["The 'Hypothalamic-Hypophyseal Tract' is a:", "Neural connection", "Vascular path", "Muscle", "None", "Connects the hypothalamus to the POSTERIOR pituitary."],
+        ["'Glycosuria' (sugar in urine) occurs when blood glucose exceeds:", "180 mg/dL (Renal Threshold)", "100 mg/dL", "400 mg/dL", "70 mg/dL", "The kidney's ability to reabsorb glucose is saturated."],
+        ["Which hormone is the primary regulator of 'Magnesium'?", "There is no primary hormone (PTH has minor effect)", "PTH only", "Insulin", "Thyroxine", "Magnesium is handled mostly by the kidneys."],
+        ["'Glucocorticoid-induced' osteoporosis is due to:", "Inhibition of bone formation and Ca2+ absorption", "Increased exercise", "High salt", "None", "A major side effect of long-term steroid use."],
+        ["Which hormone increases 'Blood Volume' without changing 'Osmolarity'?", "Aldosterone", "ADH", "Insulin", "Thyroxine", "Because it pulls both salt and water together."],
+        ["Which hormone increases 'Water' without 'Salt'?", "ADH", "Aldosterone", "ANP", "Cortisol", "Dilutes the blood (lowers osmolarity)."],
+        ["'Syndrome of Inappropriate ADH' (SIADH) causes:", "Hyponatremia (Low Salt) due to water retention", "Dehydration", "High blood sugar", "None", "Common in certain lung cancers."],
+        ["The 'Pineal Gland' tends to ______ as we age.", "Calcify (Brain sand)", "Grow larger", "Disappear", "Turn into a tumor", "Used as a midline marker on X-rays."],
+        ["Which hormone is essential for 'Brain Development' in the fetus?", "Thyroid Hormone", "Growth Hormone", "Insulin", "Melatonin", "Lack leads to cretinism."],
+        ["What is 'Gluconeogenesis'?", "Making glucose from amino acids/lactic acid", "Breaking down glycogen", "Making fat", "Storing sugar", "Stimulated by Glucagon and Cortisol."],
+        ["Which hormone inhibits 'Gastric Emptying' to allow for digestion?", "CCK and GIP", "Gastrin", "Motilin", "Insulin", "Helps the duodenum process fat."],
+        ["'Acromegaly' heart disease is a common cause of death in these patients.", "True", "False", "None", "None", "Excess GH causes cardiomegaly and heart failure."],
+        ["Which hormone is 'Diabetogenic' (raises blood sugar)?", "GH, Cortisol, Glucagon, Adrenaline", "Insulin only", "Melatonin", "None", "They all work against insulin."],
+        ["'Endocrinology' is the study of:", "Hormones and ductless glands", "Muscles", "Bones", "Nerves only", "Focuses on internal chemical regulation."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Physio-Insight:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Excellent, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Endocrinology Specialist 🧪" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

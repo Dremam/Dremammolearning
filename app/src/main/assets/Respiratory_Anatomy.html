@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | RESPIRATORY 100 SMART PRO</title>
+    <style>
+        :root { --primary: #2980b9; --accent: #d63031; --success: #27ae60; --bg: #f4f7f6; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #f0f7ff; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: var(--accent) !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #eef2f7; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid #3498db; border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.3em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake 100 MCQ Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">Respiratory System: 100 Comprehensive Anatomy MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    // مصفوفة الـ 100 سؤال كاملة (Data Only)
+    const questionsData = [
+        ["Which cartilage forms a complete ring around the airway?", "Cricoid", "Thyroid", "Arytenoid", "Epiglottis", "The cricoid is the only complete cartilaginous ring in the respiratory system."],
+        ["The 'Adam's Apple' is formed by the junction of two laminae of which cartilage?", "Thyroid", "Cricoid", "Arytenoid", "Cuneiform", "The laryngeal prominence is part of the thyroid cartilage."],
+        ["Which muscle is the only abductor of the vocal cords?", "Posterior cricoarytenoid", "Lateral cricoarytenoid", "Cricothyroid", "Thyroarytenoid", "It is vital as it opens the rima glottidis for breathing."],
+        ["The sensory innervation above the vocal cords is provided by:", "Internal laryngeal nerve", "Recurrent laryngeal nerve", "External laryngeal nerve", "Glossopharyngeal", "A branch of the superior laryngeal nerve."],
+        ["Which nerve supplies the Cricothyroid muscle?", "External laryngeal nerve", "Internal laryngeal nerve", "Recurrent laryngeal nerve", "Vagus", "All intrinsic laryngeal muscles are supplied by recurrent laryngeal except cricothyroid."],
+        ["The trachea bifurcates into right and left bronchi at the level of:", "Sternal Angle (T4/T5)", "T2", "T6", "T8", "The carina is located at the level of the angle of Louis."],
+        ["Which bronchus is shorter, wider, and more vertical?", "Right Main Bronchus", "Left Main Bronchus", "Lingular Bronchus", "Segmental Bronchus", "Foreign bodies are more likely to lodge in the right bronchus."],
+        ["How many bronchopulmonary segments are typically in the right lung?", "10", "8", "9", "12", "The right lung has 10 segments; the left has 8-10."],
+        ["The carina is a cartilaginous ridge located at the:", "Tracheal bifurcation", "Larynx", "Pharynx", "Terminal bronchiole", "It is a sensitive area for the cough reflex."],
+        ["The horizontal fissure is found in which lung?", "Right Lung only", "Left Lung only", "Both Lungs", "Neither", "The right lung has 3 lobes separated by horizontal and oblique fissures."],
+        ["The apex of the lung projects above which structure?", "First Rib", "Second Rib", "Third Rib", "Clavicle", "The apex projects about 2.5cm above the medial third of the clavicle."],
+        ["Which structure is located at the hilum of the lung anteriorly?", "Pulmonary Veins", "Pulmonary Artery", "Main Bronchus", "Bronchial Artery", "Veins are generally most anterior and inferior at the hilum."],
+        ["The 'Cardiac Notch' is a feature of which lung?", "Left Lung", "Right Lung", "Both Lungs", "None", "Found in the superior lobe of the left lung to accommodate the heart."],
+        ["Nerve supply to the parietal pleura (costal part) is by:", "Intercostal nerves", "Phrenic nerve", "Vagus nerve", "Sympathetic trunk", "Parietal pleura is highly sensitive to pain via somatic nerves."],
+        ["The diaphragmatic pleura is primarily innervated by:", "Phrenic nerve", "Intercostal nerves", "Vagus", "Obturator", "The central part is phrenic (C3-C5), peripheral is intercostal."],
+        ["Which pleura is insensitive to common pain?", "Visceral Pleura", "Parietal Pleura", "Diaphragmatic Pleura", "Mediastinal Pleura", "Visceral pleura has autonomic innervation and is insensitive to pain."],
+        ["The Diaphragm is innervated by the Phrenic nerve, which arises from:", "C3, C4, C5", "C1, C2, C3", "T1, T2, T3", "C5, C6, C7", "Mnemonic: C3-4-5 keep the diaphragm alive."],
+        ["At which level does the Esophagus pass through the diaphragm?", "T10", "T8", "T12", "L1", "Mnemonic: I8 10Egs At12 (IVC-8, Eso-10, Aorta-12)."],
+        ["The IVC passes through the diaphragm at which vertebral level?", "T8", "T10", "T12", "T6", "It passes through the central tendon."],
+        ["The Aorta passes behind the diaphragm at the level of:", "T12", "T10", "T8", "L2", "It passes through the aortic hiatus."],
+        ["The pulmonary ligament is a fold of:", "Mediastinal pleura", "Visceral pleura", "Costal pleura", "Endothoracic fascia", "It allows for expansion of pulmonary veins."],
+        ["Bronchial arteries supply the lung stroma; where do they mostly arise from?", "Descending Aorta", "Pulmonary Artery", "Internal Thoracic", "Subclavian", "They provide oxygenated blood to the lung tissues."],
+        ["Surfactant is produced by which cells in the alveoli?", "Type II Pneumocytes", "Type I Pneumocytes", "Alveolar Macrophages", "Endothelial cells", "Surfactant reduces surface tension to prevent alveolar collapse."],
+        ["The narrowest part of the laryngeal cavity is the:", "Rima glottidis", "Vestibule", "Saccule", "Infraglottic space", "The space between the vocal folds."],
+        ["Which sinus is most commonly involved in sinusitis?", "Maxillary", "Frontal", "Ethmoidal", "Sphenoidal", "Its drainage (ostium) is located high on its medial wall."],
+        ["Lymph from the lungs primarily drains into which nodes?", "Tracheobronchial nodes", "Axillary nodes", "Cervical nodes", "Para-aortic nodes", "They are located around the bifurcation of the trachea."],
+        ["The left bronchial arteries usually arise directly from the:", "Descending Thoracic Aorta", "Right Bronchial Artery", "Internal Thoracic", "Pulmonary Artery", "The right one often arises from an intercostal artery."],
+        ["The pulmonary artery carries:", "Deoxygenated blood", "Oxygenated blood", "Mixed blood", "Lymph", "It carries blood from the right ventricle to the lungs."],
+        ["Which muscle is used during forced expiration?", "Internal Intercostals", "External Intercostals", "Diaphragm", "Scalene muscles", "Abdominal muscles are also key for forced expiration."],
+        ["The External Intercostal muscles are active during:", "Inspiration", "Expiration", "Coughing", "Swallowing", "They elevate the ribs (Bucket handle movement)."],
+        ["Azygos vein arches over the root of which lung?", "Right Lung", "Left Lung", "Neither", "Both", "A key landmark on the medial surface of the right lung."],
+        ["Thoracentesis is safely performed at which intercostal space at the midaxillary line?", "9th", "2nd", "5th", "12th", "To avoid lung and diaphragm injury."],
+        ["Pleural effusion typically accumulates first in which recess?", "Costodiaphragmatic", "Costomediastinal", "Superior", "Cervical", "The most dependent part of the pleural cavity."],
+        ["The 'Lingula' is a feature of which lobe?", "Left Superior Lobe", "Left Inferior Lobe", "Right Middle Lobe", "Right Superior Lobe", "Homologous to the middle lobe of the right lung."],
+        ["Oblique fissure of the left lung starts at which level posteriorly?", "T3", "T1", "T5", "T7", "It follows the line of the 6th rib anteriorly."],
+        ["Which cartilage is elastic and prevents food from entering the larynx?", "Epiglottis", "Thyroid", "Cricoid", "Arytenoid", "It acts as a lid during swallowing."],
+        ["The blood-air barrier's thinnest part is composed of how many layers?", "3", "2", "5", "4", "Pneumocyte I, Basement membrane, Endothelium."],
+        ["Inverted 'V' shape on chest X-ray in the neck area refers to:", "Carina", "Larynx", "Trachea", "Esophagus", "Often used to identify tracheal position."],
+        ["Middle lobe of the right lung is best auscultated on which side?", "Anterior", "Posterior", "Superior", "Axillary", "Located between the horizontal and oblique fissures."],
+        ["The nerve at risk during surgery in the posterior triangle of the neck affecting breathing is:", "Phrenic nerve", "Vagus", "Recurrent laryngeal", "Accessory", "It lies on the anterior scalene muscle."],
+        ["The esophagus lies _______ to the trachea in the superior mediastinum.", "Posterior", "Anterior", "Right", "Left", "The esophagus sits directly behind the trachea, sharing a common wall."],
+        ["Which vessel arches over the root of the left lung?", "Arch of Aorta", "Azygos vein", "Left pulmonary artery", "Superior Vena Cava", "The aortic arch is a major relation on the medial surface of the left lung."],
+        ["The thoracic duct is usually found on the ______ side of the lower esophagus.", "Right", "Left", "Anterior", "Posterior", "It crosses from right to left at the level of T4/T5."],
+        ["The 'Stitch in the side' during exercise is often due to ischemia of which muscle?", "Diaphragm", "Intercostals", "Rectus abdominis", "Serratus anterior", "Transient ischemia of the diaphragm is a common cause."],
+        ["During expiration, the diaphragm moves in which direction?", "Superiorly (Relaxes)", "Inferiorly (Contracts)", "Anteriorly", "Posteriorly", "The domes rise up to decrease thoracic volume."],
+        ["Which part of the parietal pleura covers the superior surface of the diaphragm?", "Diaphragmatic pleura", "Costal pleura", "Mediastinal pleura", "Cervical pleura", "Named after the structure it covers."],
+        ["The costomediastinal recess is largest on which side?", "Left", "Right", "Both are equal", "None", "Due to the cardiac notch of the left lung."],
+        ["The sibson's fascia (Suprapleural membrane) covers which structure?", "Cervical pleura", "Costal pleura", "Diaphragm", "Base of lung", "It provides support for the apex of the lung in the neck."],
+        ["Pleurisy (Pleuritis) causes sharp pain primarily during:", "Inspiration", "Expiration", "Swallowing", "Resting", "Friction between inflamed layers increases during lung expansion."],
+        ["Which segmental bronchus is the most superior in the inferior lobe of both lungs?", "Superior segmental bronchus", "Basal segmental bronchus", "Medial segmental bronchus", "Lateral segmental bronchus", "Often the first branch of the lower lobe bronchus."],
+        ["How many secondary (lobar) bronchi are in the left lung?", "2", "3", "4", "5", "One for each lobe (Superior and Inferior)."],
+        ["How many secondary (lobar) bronchi are in the right lung?", "3", "2", "4", "5", "One for each lobe (Superior, Middle, Inferior)."],
+        ["The terminal bronchioles lack which of the following?", "Cartilage", "Smooth muscle", "Epithelium", "Lumen", "Cartilage disappears as we move down the bronchial tree."],
+        ["Which cartilage is leaf-shaped and prevents aspiration?", "Epiglottis", "Cricoid", "Thyroid", "Arytenoid", "It closes the laryngeal inlet during swallowing."],
+        ["The vocal process is a feature of which cartilage?", "Arytenoid", "Thyroid", "Cricoid", "Corniculate", "The vocal ligaments attach here."],
+        ["The conus elasticus is a membrane associated with which structure?", "Vocal folds", "Epiglottis", "Trachea", "Pharynx", "It forms the foundation of the vocal ligaments."],
+        ["Which nerve is responsible for the 'Cough Reflex' (Sensory)?", "Vagus (Internal laryngeal)", "Glossopharyngeal", "Phrenic", "Sympathetic", "Sensory to the larynx is vital for protecting the airway."],
+        ["The right bronchial artery most commonly arises from:", "3rd Posterior Intercostal Artery", "Aorta", "Left bronchial artery", "Internal thoracic", "A common anatomical variation in its origin."],
+        ["The pulmonary veins carry blood to which chamber of the heart?", "Left Atrium", "Right Atrium", "Left Ventricle", "Right Ventricle", "They carry oxygenated blood back to the heart."],
+        ["The nerve that hooks under the Subclavian artery on the right side is:", "Right Recurrent Laryngeal", "Left Recurrent Laryngeal", "Phrenic", "Vagus", "A key difference from the left side (which hooks under the Aorta)."],
+        ["Which structure sits in the 'Cardiac Impression' of the right lung?", "Right Atrium", "Left Ventricle", "Aorta", "Esophagus", "The right atrium makes the largest impression on the right lung."],
+        ["The 'Dust cells' in the respiratory system are:", "Alveolar Macrophages", "Pneumocytes Type I", "Pneumocytes Type II", "Goblet cells", "They clean the alveolar surface of debris."],
+        ["Which part of the respiratory system has Ciliated Pseudostratified Columnar Epithelium?", "Trachea", "Alveoli", "Oropharynx", "Skin", "Commonly known as 'Respiratory Epithelium'."],
+        ["The olfactory mucosa is located in which part of the nasal cavity?", "Roof (Superior Meatus)", "Floor", "Vestibule", "Septum base", "Contains the receptors for the sense of smell."],
+        ["The lower border of the lung at the midclavicular line is at which rib level?", "6th Rib", "8th Rib", "10th Rib", "12th Rib", "The '6-8-10' rule for lung borders (MCL-MAL-Scapular line)."],
+        ["The lower border of the pleura at the midaxillary line is at which rib level?", "10th Rib", "8th Rib", "12th Rib", "6th Rib", "The '8-10-12' rule for pleural borders."],
+        ["The oblique fissure follows the line of which rib?", "6th Rib", "4th Rib", "8th Rib", "10th Rib", "An important landmark for clinical examination."],
+        ["In pneumothorax, air accumulates in which space?", "Pleural Cavity", "Pericardial Cavity", "Alveoli", "Mediastinum", "Loss of negative pressure causes lung collapse."],
+        ["A 'Pancoast Tumor' at the lung apex can compress which nerve?", "Sympathetic trunk (Stellate ganglion)", "Phrenic", "Vagus", "Recurrent Laryngeal", "Leads to Horner's Syndrome."],
+        ["Which bronchus is most likely to be compressed by an enlarged left atrium?", "Left Main Bronchus", "Right Main Bronchus", "Trachea", "Esophagus", "Clinical sign in mitral valve disease."],
+        ["The anterior border of the right lung is:", "Straight/Vertical", "Notched", "Horizontal", "None", "Unlike the left lung, it lacks a cardiac notch."],
+        ["The root of the lung is surrounded by a loose sheath of pleura called:", "Pleural Sleeve", "Pulmonary Ligament", "Mesolung", "Endothoracic fascia", "Allows movement during respiration."],
+        ["Which structure is most superior at the hilum of the LEFT lung?", "Pulmonary Artery", "Bronchus", "Pulmonary Vein", "Lymph node", "Mnemonic: 'Left Artery is Superior'."],
+        ["Which artery is found in the 'Costal Groove'?", "Posterior Intercostal Artery", "Internal Thoracic", "Pulmonary Artery", "Bronchial Artery", "Part of the VAN bundle (Vein-Artery-Nerve)."],
+        ["The intercostal VAN bundle is located between which muscle layers?", "Internal and Innermost Intercostals", "External and Internal", "Innermost and Pleura", "Skin and External", "Protected by the subcostal groove of the rib."],
+        ["Which nerve supplies the skin over the sternal angle?", "T2", "C4", "T4", "T6", "T2 dermatome is a key clinical landmark."],
+        ["The 'Bucket handle' movement of ribs increases which diameter?", "Transverse", "Anteroposterior", "Vertical", "None", "Essential for increasing lung volume."],
+        ["The 'Pump handle' movement of ribs increases which diameter?", "Anteroposterior", "Transverse", "Vertical", "None", "Due to the elevation of the sternum."],
+        ["The majority of the CO2 in the blood is transported as:", "Bicarbonate ions", "Dissolved gas", "Carbaminohemoglobin", "Carbonic acid", "Physiological chemistry in the lungs."],
+        ["Which receptor in the carotid body detects low Oxygen levels?", "Chemoreceptor", "Baroreceptor", "Proprioceptor", "Mechanoreceptor", "Sends signals via the glossopharyngeal nerve."],
+        ["The 'Hering-Breuer' reflex prevents:", "Over-inflation of lungs", "Collapse of lungs", "Coughing", "Choking", "Triggered by stretch receptors in the smooth muscle of the bronchi."],
+        ["The 'Saccule' of the larynx is a source of lubrication for:", "Vocal Cords", "Epiglottis", "Pharynx", "Trachea", "Contains numerous mucous glands."],
+        ["Which cartilage is the largest laryngeal cartilage?", "Thyroid", "Cricoid", "Arytenoid", "Epiglottis", "Forms the bulk of the laryngeal skeleton."],
+        ["The 'Laryngeal Inlet' is bounded anteriorly by:", "Epiglottis", "Arytenoid", "Cricoid", "Thyroid", "The opening to the respiratory tract."],
+        ["The gap between the two vocal cords is called:", "Rima Glottidis", "Vestibule", "Ventricle", "Glottis", "Changes shape during speech and breathing."],
+        ["Which structure forms the floor of the nasal cavity?", "Palatine process of Maxilla", "Frontal bone", "Ethmoid", "Sphenoid", "Separates the nose from the mouth."],
+        ["The 'Little's area' (Kiesselbach's plexus) is a common site for:", "Epistaxis (Nosebleed)", "Sinusitis", "Anosmia", "Nasal polyps", "Where 5 arteries anastomose on the septum."],
+        ["The sphenoethmoidal recess receives the opening of:", "Sphenoid sinus", "Maxillary sinus", "Frontal sinus", "Nasolacrimal duct", "Located above the superior concha."],
+        ["Which structure drains into the Inferior Meatus?", "Nasolacrimal duct", "Maxillary sinus", "Frontal sinus", "Auditory tube", "Explains why your nose runs when you cry."],
+        ["The 'Waldeyer's Ring' of lymphoid tissue is located in the:", "Pharynx", "Larynx", "Trachea", "Nose", "Includes palatine, lingual, and pharyngeal tonsils."],
+        ["The 'Pharyngeal Tonsil' when enlarged is called:", "Adenoids", "Quinsy", "Goiter", "Polyps", "Can cause mouth breathing in children."],
+        ["Which nerve is at risk during removal of the palatine tonsils?", "Glossopharyngeal nerve", "Vagus", "Hypoglossal", "Facial", "It lies in the tonsillar bed."],
+        ["The trachea contains approximately how many C-shaped rings?", "16-20", "5-10", "25-30", "10-15", "Open posteriorly to allow esophageal expansion."],
+        ["The 'Trachealis' muscle is located:", "Posteriorly", "Anteriorly", "Laterally", "Internally", "Smooth muscle that bridges the gap in tracheal rings."],
+        ["Which lung has a 'Lingula'?", "Left Lung", "Right Lung", "Both", "None", "A tongue-like projection of the superior lobe."],
+        ["The 'Oblique fissure' on the right lung separates:", "Inferior from Middle/Superior", "Superior from Middle", "Anterior from Posterior", "None", "The major fissure of the lung."],
+        ["Which lymphatic duct drains most of the lungs?", "Thoracic Duct", "Right Lymphatic Duct", "Both equally", "None", "Right lung and left lower lobe go to the right; left upper lobe goes to the left."],
+        ["The 'Pulmonary Plexus' contains fibers from which nerves?", "Vagus and Sympathetic", "Phrenic and Vagus", "Intercostal", "Glossopharyngeal", "Supplies the bronchial tree and vessels."],
+        ["During a 'Pneumonectomy' (lung removal), which structure is ligated first usually?", "Pulmonary Artery", "Pulmonary Vein", "Bronchus", "Lymph node", "Depends on surgical technique but Artery/Vein are key."],
+        ["The 'Angle of Louis' is at the level of the IV disc between:", "T4 and T5", "T2 and T3", "T6 and T7", "T12 and L1", "The most important landmark in thoracic anatomy."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    // محرك توليد الأسئلة
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Clinical Key:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Congratulations, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Thoracic Consultant 🫁" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

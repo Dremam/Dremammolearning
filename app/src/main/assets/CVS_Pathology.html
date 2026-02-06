@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | CVS PATHOLOGY 100 PRO</title>
+    <style>
+        :root { --primary: #800000; --accent: #c0392b; --success: #27ae60; --bg: #fff5f5; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #fff5f5; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: var(--accent) !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #fff5f5; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake Pathology Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">CVS Pathology: 100 Expert MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the Pathology Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["What is the most common cause of Left-sided Heart Failure?", "Ischemic Heart Disease", "Hypertension", "Mitral Stenosis", "Pulmonary Hypertension", "Ischemic heart disease and hypertension are the leading causes."],
+        ["Which cellular change is seen in 'Congestive Heart Failure' in the lungs?", "Heart failure cells (Hemosiderin-laden macrophages)", "Councilman bodies", "Mallory bodies", "Aschoff bodies", "Due to chronic passive congestion and alveolar hemorrhage."],
+        ["What is the defining feature of 'Cor Pulmonale'?", "Right Ventricular Hypertrophy due to lung disease", "Left heart failure", "Mitral Valve disease", "Aortic Aneurysm", "Right-sided heart failure caused by primary lung pathology."],
+        ["Which is the most common congenital heart defect diagnosed at birth?", "Ventricular Septal Defect (VSD)", "ASD", "PDA", "Tetralogy of Fallot", "VSD is the most common overall congenital cardiac malformation."],
+        ["'Tetralogy of Fallot' includes VSD, Overriding Aorta, Pulmonary Stenosis, and:", "Right Ventricular Hypertrophy", "Left Ventricular Hypertrophy", "Mitral stenosis", "Patent Ductus Arteriosus", "This combination causes a 'right-to-left' shunt."],
+        ["What is the primary underlying cause of 'Atherosclerosis'?", "Chronic endothelial injury", "High glucose only", "Viral infection", "Lack of exercise", "Injury leads to lipid accumulation and plaque formation."],
+        ["Where is the most common site for 'Atherosclerotic' plaques?", "Abdominal Aorta", "Coronary Arteries", "Popliteal artery", "Internal Carotid", "The lower abdominal aorta is the most severely affected."],
+        ["Which factor is the 'Major' modifiable risk factor for atherosclerosis?", "Hyperlipidemia (High LDL)", "Male sex", "Family history", "Old age", "Controlling cholesterol significantly reduces risk."],
+        ["'Nutmeg liver' is a pathological finding associated with:", "Right-sided Heart Failure", "Left heart failure", "Hepatitis", "Alcoholism", "Due to chronic passive congestion of the liver."],
+        ["What is the earliest lesion in atherosclerosis seen in children?", "Fatty Streak", "Fibrous plaque", "Atheroma", "Complicated lesion", "Fatty streaks are reversible and can be seen even in infants."],
+        ["'Angina Pectoris' is characterized by ischemia ______ necrosis.", "WITHOUT", "WITH", "Followed by", "Never causing", "It is transient ischemia without permanent muscle death."],
+        ["'Stable Angina' is typically triggered by:", "Exercise/Exertion", "Rest", "Sleep", "Emotion only", "Relieved by rest or nitroglycerin."],
+        ["Which enzyme is the most specific marker for 'Myocardial Infarction'?", "Troponin I or T", "CK-MB", "LDH", "AST", "Troponins stay elevated for 7-10 days."],
+        ["The most common cause of death in the first few hours after MI is:", "Arrhythmia (V-fib)", "Heart failure", "Rupture", "Shock", "Ventricular fibrillation is the leading cause of sudden cardiac death."],
+        ["How long does it take for 'Coagulative Necrosis' to become visible microscopically after MI?", "4 - 12 hours", "1 hour", "24 hours", "3 days", "Wavy fibers may appear earlier, but necrosis takes hours."],
+        ["'Dressler Syndrome' is a late complication of MI involving:", "Autoimmune Pericarditis", "Valve rupture", "Aneurysm", "Embolism", "Occurs weeks after the infarction."],
+        ["Rupture of the ventricular wall after MI typically occurs at:", "3 - 7 days", "1 hour", "2 weeks", "1 month", "When the tissue is weakest due to macrophage infiltration and soft yellow softening."],
+        ["'Aschoff Bodies' and 'Anitschkow cells' (caterpillar cells) are pathognomonic for:", "Rheumatic Fever", "MI", "Atherosclerosis", "Endocarditis", "Seen in the myocarditis of acute rheumatic heart disease."],
+        ["Which valve is most commonly affected in 'Chronic Rheumatic Heart Disease'?", "Mitral Valve", "Aortic Valve", "Tricuspid", "Pulmonary", "Leads to 'Fish-mouth' or 'Button-hole' stenosis."],
+        ["What is the most common cause of 'Infective Endocarditis' on DAMAGED valves?", "Viridans Streptococci", "Staph. aureus", "E. coli", "Candida", "Staph. aureus is the main cause in IV drug users and on healthy valves."],
+        ["'Libman-Sacks Endocarditis' is associated with:", "Systemic Lupus Erythematosus (SLE)", "Rheumatic fever", "Cancer", "IV drug use", "Characterized by small vegetations on both sides of the valve."],
+        ["'Dilated Cardiomyopathy' is often associated with:", "Chronic Alcoholism", "Genetic mutations in sarcomeres", "Amyloidosis", "Hypertension", "Characterized by four-chamber dilation and systolic dysfunction."],
+        ["'Hypertrophic Cardiomyopathy' is commonly caused by mutations in:", "Sarcomeric proteins (e.g., Myosin binding protein C)", "Cytoskeleton", "Mitochondria", "None", "Common cause of sudden death in young athletes."],
+        ["'Restrictive Cardiomyopathy' is classically associated with:", "Amyloidosis", "Alcohol", "Viral infection", "Athletics", "The heart walls are stiff, preventing filling."],
+        ["A 'True Aneurysm' involves:", "All three layers of the arterial wall", "Only the intima", "A blood clot outside the vessel", "The heart only", "Unlike a 'pseudoaneurysm' which is a pulsating hematoma."],
+        ["'Abdominal Aortic Aneurysm' (AAA) is most commonly caused by:", "Atherosclerosis", "Syphilis", "Hypertension", "Trauma", "Usually located below the renal arteries."],
+        ["'Aortic Dissection' is most strongly associated with:", "Hypertension", "Atherosclerosis", "High sugar", "Infection", "A tear in the intima allows blood to enter the media."],
+        ["'Syphilitic (Luetic) Aneurysm' classically affects the:", "Ascending Aorta", "Abdominal aorta", "Brain arteries", "Leg arteries", "Causes 'tree-barking' appearance due to endarteritis of vasa vasorum."],
+        ["'Giant Cell (Temporal) Arteritis' primarily affects which age group?", "Adults over 50", "Children", "Infants", "Young males", "Ocular emergency if it involves the ophthalmic artery."],
+        ["'Kawasaki Disease' is a pediatric vasculitis that primarily affects the:", "Coronary Arteries", "Aorta", "Renal arteries", "Veins", "Leading cause of acquired heart disease in children."],
+        ["'Thromboangiitis Obliterans' (Buerger Disease) is strongly linked to:", "Smoking", "Diabetes", "Old age", "Obesity", "Commonly affects young male smokers, leading to gangrene of fingers/toes."],
+        ["What is the most common benign tumor of the heart in adults?", "Myxoma", "Rhabdomyoma", "Fibroma", "Lipoma", "Usually located in the left atrium."],
+        ["What is the most common heart tumor in CHILDREN, often associated with Tuberous Sclerosis?", "Rhabdomyoma", "Myxoma", "Sarcoma", "Angioma", "Often regresses spontaneously."],
+        ["Which is the most common cause of 'Superior Vena Cava Syndrome'?", "Lung Cancer (Bronchogenic carcinoma)", "Aortic aneurysm", "Infection", "Goiter", "Compression leads to facial edema and distended neck veins."],
+        ["'Capillary Hemangioma' (Strawberry hemangioma) in infants usually:", "Regresses spontaneously by age 7", "Needs surgery", "Becomes malignant", "Never goes away", "A very common benign vascular tumor."],
+        ["'Kaposi Sarcoma' is caused by which virus?", "Human Herpesvirus 8 (HHV-8)", "HIV", "CMV", "EBV", "Common in AIDS patients."],
+        ["'Angiosarcoma' of the liver is associated with exposure to:", "Vinyl Chloride", "Alcohol", "Smoking", "Asbestos", "A highly malignant vascular tumor."],
+        ["'Raynaud Phenomenon' is caused by:", "Exaggerated vasoconstriction of digital arteries", "Blood clots", "Nerve death", "Infection", "Triggered by cold or emotion (White-Blue-Red change)."],
+        ["What is the most common cause of 'Mitral Stenosis'?", "Rheumatic Heart Disease", "Age", "Infarction", "Congenital", "Almost always due to prior rheumatic fever."],
+        ["'Monckeberg Medial Sclerosis' is characterized by:", "Calcification of the media (no obstruction)", "Plaque in intima", "Inflammation", "Infection", "Incidental finding on X-rays in the elderly."],
+        ["Which vasculitis is associated with 'c-ANCA' (PR3-ANCA)?", "Granulomatosis with Polyangiitis (Wegener)", "Microscopic polyangiitis", "Churg-Strauss", "Giant cell arteritis", "Affects upper/lower respiratory tract and kidneys."],
+        ["'Polyarteritis Nodosa' (PAN) is associated with which chronic infection in 30% of cases?", "Hepatitis B", "Hepatitis C", "HIV", "Syphilis", "Affects medium-sized vessels; spares the lungs."],
+        ["'Vegetations' in Non-Bacterial Thrombotic Endocarditis (NBTE) are:", "Sterile and friable", "Infected", "Very large", "Only on the aorta", "Associated with hypercoagulable states (cancer)."],
+        ["'Myocardial Stunning' refers to:", "Transient dysfunction after reperfusion", "Permanent death", "Normal heart", "Fast heart rate", "The heart eventually recovers function."],
+        ["The 'Reperfusion Injury' is primarily mediated by:", "Free Radicals and Calcium", "Lack of blood", "Potassium", "Bacteria", "Oxygen paradox after restoring blood flow."],
+        ["'Cardiac Amyloidosis' leads to which type of cardiomyopathy?", "Restrictive", "Dilated", "Hypertrophic", "None", "Extracellular protein deposits make the heart stiff."],
+        ["In 'Hypertrophic Cardiomyopathy', the thickening is most prominent in the:", "Interventricular Septum", "Apex", "Right ventricle", "Atria", "Causes 'Asymmetric Septal Hypertrophy'."],
+        ["A 'Paradoxical Embolus' starts in the veins and crosses through a:", "Patent Foramen Ovale (PFO) or ASD", "VSD only", "Aortic valve", "Mitral valve", "Enters the systemic circulation from the right side."],
+        ["'Line of Zahn' are characteristic features of:", "Thrombi formed in flowing blood", "Post-mortem clots", "Fat emboli", "Air emboli", "Alternating layers of platelets/fibrin and RBCs."],
+        ["The most common source of 'Pulmonary Embolism' is:", "Deep Vein Thrombosis (DVT) of legs", "Heart", "Arm veins", "Aorta", "Usually from veins above the knee."],
+        ["'Air Embolism' can occur after:", "Neck trauma or obstetric procedures", "Eating", "Sleeping", "Running", "Requires about 100mL of air to be fatal."],
+        ["'Fat Embolism Syndrome' classically presents after:", "Long bone fractures", "Brain injury", "Liver failure", "Smoking", "Triad: Respiratory distress, Neurological signs, Petechial rash."],
+        ["'Amniotic Fluid Embolism' is characterized by the presence of ______ in maternal lungs.", "Squamous cells and lanugo hair", "Air", "Fat", "Bacteria", "A devastating obstetric complication."],
+        ["What is the most common primary site for 'Cardiac Metastasis'?", "Lung and Breast", "Liver", "Colon", "Kidney", "Secondary tumors are much more common than primary ones."],
+        ["'Pericardial Effusion' with blood is called:", "Hemopericardium", "Hydropericardium", "Chylopericardium", "None", "Can cause tamponade if it happens quickly."],
+        ["'Bread and Butter' pericarditis is the gross description of:", "Fibrinous Pericarditis", "Purulent", "Hemorrhagic", "Constrictive", "Common in uremia and post-MI."],
+        ["'Constrictive Pericarditis' results in:", "Impaired diastolic filling", "Better pumping", "Valve leaks", "High HR", "The heart is encased in a rigid, calcified sac."],
+        ["Which vasculitis is known as the 'Pulseless Disease'?", "Takayasu Arteritis", "Giant cell", "Buerger", "PAN", "Granulomatous inflammation of the aortic arch."],
+        ["'Churg-Strauss Syndrome' is associated with:", "Asthma and Eosinophilia", "Smoking", "Alcohol", "Old age", "Also called Eosinophilic Granulomatosis with Polyangiitis."],
+        ["The 'Starling forces' imbalance in heart failure leads to:", "Edema", "Hemorrhage", "Clotting", "Infection", "High venous pressure pushes fluid out."],
+        ["'Left Ventricular Aneurysm' is a complication of MI that occurs:", "Months later (Late)", "Immediately", "In 2 days", "None", "A bulge of scarred, non-contractile tissue."],
+        ["'Subendocardial Infarction' involves:", "Inner 1/3 to 1/2 of the wall", "Entire wall", "Epicardium", "Atria only", "Usually due to global hypotension rather than total occlusion."],
+        ["'Transmural Infarction' usually shows ______ on ECG.", "ST-segment Elevation (STEMI)", "ST-depression", "Normal waves", "T-wave inversion only", "Involves the full thickness of the wall."],
+        ["'Stable Plaque' has a:", "Thick fibrous cap and small lipid core", "Thin cap", "Many inflammatory cells", "No cap", "Less likely to rupture."],
+        ["'Vulnerable (Unstable) Plaque' has a:", "Thin fibrous cap and large lipid core", "Thick cap", "No lipids", "No inflammation", "High risk of rupture and thrombosis."],
+        ["The 'First' visible gross change in MI (at 12-24 hours) is:", "Dark mottling", "White scar", "Yellow softening", "Red hyperemia", "May be enhanced by TTC staining."],
+        ["'Contraction Band Necrosis' occurs when an MI is:", "Reperfused", "Never opened", "Very large", "In the atria", "Due to hypercontraction of dead cells in the presence of calcium."],
+        ["'Hibernating Myocardium' is a state of:", "Chronic ischemia with reduced function (Reversible)", "Permanent death", "Hyperactivity", "None", "The heart 'sleeps' to survive low blood flow."],
+        ["'Sydenham Chorea' (St. Vitus Dance) is a neurological sign of:", "Acute Rheumatic Fever", "MI", "Stroke", "Endocarditis", "Involuntary jerky movements."],
+        ["'Janeway lesions' and 'Osler nodes' are clinical signs of:", "Infective Endocarditis", "Atherosclerosis", "Vasculitis", "Heart failure", "Janeway (painless, palms/soles); Osler (painful, fingertips)."],
+        ["'Roth Spots' (retinal hemorrhages) are seen in:", "Endocarditis", "Diabetes", "Hypertension", "Glaucoma", "Micro-emboli in the eye."],
+        ["'Marantic Endocarditis' is another name for:", "Non-Bacterial Thrombotic Endocarditis", "Rheumatic", "Infective", "Libman-Sacks", "Common in patients with advanced cancer."],
+        ["Which infection can cause 'Myocarditis' and 'Chagas Disease'?", "Trypanosoma cruzi", "Viridans Strep", "HIV", "Coxsackie B", "Coxsackie B is the most common viral cause in the US."],
+        ["'Bicuspid Aortic Valve' is a risk factor for early:", "Aortic Stenosis", "Mitral leak", "ASD", "VSD", "Usually presents in the 50s-60s."],
+        ["'Mitral Valve Prolapse' (MVP) is due to:", "Myxomatous degeneration", "Calcification", "Infection", "Infarction", "The valve 'balloons' back into the atrium."],
+        ["'Aortic Dissection' type A involves the:", "Ascending Aorta", "Descending only", "Abdominal", "Iliac", "Requires emergency surgery."],
+        ["'Heberden nodes' are associated with:", "Osteoarthritis (not CVS)", "Vasculitis", "MI", "Endocarditis", "Included to differentiate from Osler nodes."],
+        ["'Spider Angioma' is a vascular lesion associated with:", "Liver Cirrhosis (High Estrogen)", "Smoking", "Diabetes", "Normal age", "Blanches when pressed."],
+        ["'Pyogenic Granuloma' is a vascular lesion often found on the:", "Gums (Gingiva) or Skin", "Heart", "Brain", "Liver", "Often occurs during pregnancy ('Pregnancy tumor')."],
+        ["'Glomus Tumor' is a very painful tumor found under the:", "Fingernail", "Ear", "Eye", "Tongue", "Derived from thermoregulatory glomus bodies."],
+        ["'Bacillary Angiomatosis' is a vascular lesion in AIDS caused by:", "Bartonella henselae", "HIV", "CMV", "Staph", "Can be mistaken for Kaposi sarcoma."],
+        ["'Sturge-Weber Syndrome' is characterized by a 'Port-wine stain' and:", "Leptomeningeal angioma", "Heart failure", "Lung cancer", "Diabetes", "A congenital neurocutaneous disorder."],
+        ["'Cystic Medial Degeneration' is a characteristic feature of:", "Marfan Syndrome (Aortic Dissection)", "Atherosclerosis", "Diabetes", "Normal aging", "Loss of elastic tissue in the media."],
+        ["'Tachycardia' in heart failure is a compensatory mechanism mediated by:", "Sympathetic activation", "Vagus", "Kidneys", "Lungs", "To maintain cardiac output when SV is low."],
+        ["'Forward Failure' in CHF leads to:", "Reduced tissue perfusion (fatigue/cyanosis)", "Congestion", "Edema", "Jaundice", "Backward failure leads to edema."],
+        ["'Paroxysmal Nocturnal Dyspnea' (PND) is a sign of:", "Left Heart Failure", "Right heart failure", "Asthma", "Anemia", "Fluid redistributes when lying down."],
+        ["'Ascites' (fluid in abdomen) in heart failure is due to:", "Right Heart Failure", "Left heart failure", "Renal failure", "Lung cancer", "Congestion of the portal system."],
+        ["The 'Microscopic' hallmark of an old MI (after 2 months) is:", "Dense Collagenous Scar", "Necrosis", "Inflammation", "Granulation tissue", "The heart cannot regenerate muscle."],
+        ["'Endocardial Fibroelastosis' is a cause of restrictive cardiomyopathy in:", "Infants", "Elderly", "Athletes", "Smokers", "Thickening of the endocardium."],
+        ["'Saccular Aneurysm' is shaped like a:", "Small pouch (Berry)", "Cylinder", "Cone", "None", "Common in the Circle of Willis."],
+        ["'Fusiform Aneurysm' is shaped like a:", "Spindle (circumferential dilation)", "Pouch", "Star", "None", "Common in the abdominal aorta."],
+        ["'Metastatic Calcification' of vessels occurs in:", "Hypercalcemia (e.g., Renal failure)", "Normal aging", "MI", "Infection", "Calcium deposits in normal tissues."],
+        ["'Dystrophic Calcification' occurs in:", "Damaged/Necrotic tissue (e.g., old valves)", "Normal tissue", "Healthy young people", "None", "Blood calcium levels are normal."],
+        ["'Arteriolosclerosis' (Hyaline type) is classically seen in:", "Essential Hypertension and Diabetes", "Old age only", "Cancer", "Vasculitis", "Thickening of small vessel walls."],
+        ["'Hyperplastic Arteriolosclerosis' (Onion-skinning) is seen in:", "Malignant Hypertension", "Mild HTN", "Diabetes", "Smoking", "Due to rapid, severe pressure increase."],
+        ["'Hypersensitivity Vasculitis' usually affects:", "Small vessels (Post-capillary venules)", "Aorta", "Heart", "Large veins", "Often a reaction to drugs or infection."],
+        ["'P-ANCA' (MPO-ANCA) is associated with:", "Microscopic Polyangiitis", "Wegener", "Temporal arteritis", "Takayasu", "Also seen in Churg-Strauss."],
+        ["'Disseminated Intravascular Coagulation' (DIC) is a:", "Consumptive coagulopathy", "Normal clotting", "Nerve disease", "Muscle disease", "Triggered by sepsis, trauma, or cancer."],
+        ["'Venous Stasis' is a component of:", "Virchow's Triad for thrombosis", "Atherosclerosis", "Heart attack", "None", "Triad: Stasis, Endothelial injury, Hypercoagulability."],
+        ["Which layer of the heart is 'first' to be damaged by ischemia?", "Subendocardium", "Epicardium", "Mid-myocardium", "Pericardium", "It is the area furthest from the coronary blood supply."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Patho-Insight:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Magnificent Work, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Consultant Cardiopathologist 🏆" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

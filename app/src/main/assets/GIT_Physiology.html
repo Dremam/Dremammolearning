@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | GIT PHYSIOLOGY 100 PRO</title>
+    <style>
+        :root { --primary: #27ae60; --accent: #2c3e50; --success: #2ecc71; --bg: #f0fdf4; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #f0fdf4; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: #d63031 !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #f0fdf4; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake GIT Physiology Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">GIT Physiology: 100 Expert MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the Physiology Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["What is the 'Law of the Gut' in GIT motility?", "Peristalsis moving from mouth to anus", "Food moving backward", "Contraction without relaxation", "Segmentation only", "Peristalsis is the basic propulsive movement of the GIT."],
+        ["Which nerve plexus primarily controls GIT motility?", "Myenteric (Auerbach's) Plexus", "Meissner's Plexus", "Vagus Nerve", "Celiac Plexus", "Located between the circular and longitudinal muscle layers."],
+        ["Which nerve plexus primarily controls GIT secretion and local blood flow?", "Meissner's (Submucosal) Plexus", "Auerbach's Plexus", "Phrenic Nerve", "Sciatic Nerve", "Located in the submucosa."],
+        ["What are the 'Slow Waves' in GIT smooth muscle?", "Spontaneous oscillations in membrane potential", "Actual action potentials", "Strong contractions", "Nerve impulses", "Determined by Interstitial Cells of Cajal (the pacemaker of the gut)."],
+        ["Which hormone stimulates gastric acid secretion?", "Gastrin", "Secretin", "Cholecystokinin (CCK)", "Somatostatin", "Produced by G-cells in the antrum of the stomach."],
+        ["What is the main function of 'Cholecystokinin' (CCK)?", "Gallbladder contraction and pancreatic enzyme secretion", "Inhibiting gastric emptying", "Stimulating HCl", "Both A & B", "Released by I-cells in the duodenum in response to fat."],
+        ["Which hormone stimulates the secretion of alkaline pancreatic juice (Bicarbonate)?", "Secretin", "Gastrin", "Insulin", "Motilin", "Released by S-cells in response to acid in the duodenum."],
+        ["'Motilin' is responsible for which type of gut movement?", "Migrating Motor Complex (MMC)", "Segmentation", "Vomiting", "Defecation", "Clears the gut of residues during fasting."],
+        ["The 'Cephalic Phase' of gastric secretion is triggered by:", "Sight, smell, or thought of food", "Food entering the stomach", "Food in the duodenum", "Hunger pains", "Mediated entirely by the Vagus nerve."],
+        ["What is the role of 'Intrinsic Factor'?", "Vitamin B12 absorption", "Protein digestion", "Fat emulsification", "HCl production", "Secreted by parietal cells in the stomach."],
+        ["Which cells secrete Hydrochloric Acid (HCl)?", "Parietal (Oxyntic) cells", "Peptic (Chief) cells", "Mucous cells", "G-cells", "Also secrete Intrinsic Factor."],
+        ["Chief cells (Peptic cells) secrete which pro-enzyme?", "Pepsinogen", "Trypsinogen", "Lipase", "Amylase", "Converted to active Pepsin by gastric acid."],
+        ["The primary function of the 'Enterogastric Reflex' is to:", "Inhibit gastric emptying", "Increase hunger", "Stimulate bile release", "Speed up digestion", "Protects the duodenum from being overloaded."],
+        ["Bile salts are essential for the digestion of:", "Fats (Lipids)", "Proteins", "Carbohydrates", "Vitamins only", "They emulsify fats to increase surface area for lipase."],
+        ["Where does the majority of nutrient absorption occur?", "Small Intestine", "Stomach", "Large Intestine", "Esophagus", "Due to the presence of villi and microvilli."],
+        ["Which enzyme initiates starch (carbohydrate) digestion in the mouth?", "Salivary Amylase (Ptyalin)", "Lingual Lipase", "Pepsin", "Maltase", "Works best at neutral pH."],
+        ["Trypsinogen is activated into 'Trypsin' by which enzyme?", "Enterokinase (Enteropeptidase)", "Pepsin", "HCl", "Bile", "Found on the brush border of the duodenal mucosa."],
+        ["The primary movement of the Small Intestine for mixing food is:", "Segmentation", "Peristalsis", "Mass movement", "Haustration", "Consists of localized concentric contractions."],
+        ["Which reflex triggers the 'Mass Movement' in the colon after a meal?", "Gastrocolic Reflex", "Enterogastric Reflex", "Defecation Reflex", "Vagal Reflex", "Often leads to the urge to defecate."],
+        ["Bile is produced by the ______ and stored in the ______.", "Liver / Gallbladder", "Gallbladder / Liver", "Pancreas / Liver", "Stomach / Pancreas", "Continuous production, intermittent release."],
+        ["The 'Enterohepatic Circulation' refers to the recycling of:", "Bile Salts", "Insulin", "Glucose", "Enzymes", "95% of bile salts are reabsorbed in the terminal ileum."],
+        ["What is the effect of 'Sympathetic' stimulation on the GIT?", "Inhibition of motility and secretion", "Stimulation", "No effect", "Increased blood flow", "Part of the fight-or-flight response."],
+        ["What is the effect of 'Parasympathetic' (Vagus) stimulation on the gut?", "Stimulation of motility and secretion", "Inhibition", "Relaxation of sphincters", "Both A & C", "The 'rest and digest' system."],
+        ["The pH of gastric juice is approximately:", "1.0 - 2.0", "7.0", "8.5", "5.0", "Highly acidic to kill bacteria and activate pepsin."],
+        ["Bicarbonate in pancreatic juice is essential to:", "Neutralize acidic chyme", "Digest fat", "Activate pepsin", "Emulsify bile", "Protects the duodenal mucosa."],
+        ["Which substance is absorbed primarily in the Large Intestine?", "Water and Electrolytes", "Amino acids", "Glucose", "Fats", "Converts liquid chyme into solid feces."],
+        ["'Micelles' are necessary for the absorption of:", "Fatty acids and Fat-soluble vitamins", "Proteins", "Sugars", "Water", "Small spheres of bile salts and lipids."],
+        ["Which vitamin requires 'Intrinsic Factor' for absorption in the ileum?", "Vitamin B12", "Vitamin C", "Vitamin D", "Vitamin K", "Deficiency leads to Pernicious Anemia."],
+        ["'Chylomicroons' are transported from the intestinal cells into the:", "Lacteals (Lymphatics)", "Portal Vein", "Hepatic Artery", "Capillaries directly", "Too large to enter blood capillaries directly."],
+        ["What triggers the 'Defecation Reflex'?", "Distention of the rectum", "Sight of food", "Acidity in stomach", "Emptying of the ileum", "Mediated by parasympathetic sacral nerves."],
+        ["Which enzyme is specific for digesting MILK protein in infants?", "Rennin (Chymosin)", "Pepsin", "Trypsin", "Amylase", "Causes curdling of milk for better digestion."],
+        ["'Secondary Active Transport' with Sodium is used to absorb:", "Glucose and Amino Acids", "Fats", "Water", "Gases", "Driven by the Na+/K+ pump gradient."],
+        ["The 'Vomiting Center' is located in the:", "Medulla Oblongata", "Cerebrum", "Cerebellum", "Hypothalamus", "Triggered by the Chemoreceptor Trigger Zone (CTZ)."],
+        ["What is the main stimulus for the release of 'Secretin'?", "Acid (H+) in the duodenum", "Fat", "Protein", "Sugar", "Ensures a basic environment for pancreatic enzymes."],
+        ["'Steatorrhea' (fatty stools) is a sign of deficiency in:", "Bile or Pancreatic Lipase", "HCl", "Saliva", "Gastrin", "Indicates malabsorption of fats."],
+        ["The 'Alkaline Tide' refers to an increase in blood pH after:", "A meal (due to HCl secretion)", "Exercise", "Sleep", "Starvation", "Bicarbonate is released into the blood as H+ enters the stomach."],
+        ["Which sphincter prevents reflux of gastric acid into the esophagus?", "Lower Esophageal Sphincter", "Pyloric Sphincter", "Sphincter of Oddi", "Ileocecal Valve", "Failure leads to GERD (Heartburn)."],
+        ["'Achalasia' is a condition where:", "LES fails to relax", "Stomach is too small", "Bile is not produced", "Diarrhea occurs", "Due to damage to the myenteric plexus."],
+        ["The 'Pyloric Sphincter' controls the passage of food from:", "Stomach to Duodenum", "Esophagus to Stomach", "Ileum to Cecum", "Pancreas to Gut", "Regulates the rate of gastric emptying."],
+        ["Which GI hormone increases 'Appetite' (Hunger hormone)?", "Ghrelin", "Leptin", "Insulin", "CCK", "Produced mainly by the stomach fundus."],
+        ["Which hormone suppresses appetite (Satiety hormone)?", "Leptin", "Ghrelin", "Gastrin", "Glucagon", "Produced by adipose (fat) tissue."],
+        ["The 'Brush Border' enzymes include:", "Lactase, Sucrase, Maltase", "Pepsin", "Trypsin", "Amylase", "Final stage of carbohydrate digestion."],
+        ["'Lactose Intolerance' is due to a deficiency in:", "Lactase", "Insulin", "Bile", "Amylase", "Causes bloating and diarrhea after consuming milk."],
+        ["The 'Gastroileal Reflex' increases motility in the:", "Terminal Ileum", "Stomach", "Esophagus", "Colon", "Forces chyme through the ileocecal valve."],
+        ["Which bacteria is the leading cause of 'Peptic Ulcers'?", "Helicobacter pylori", "E. coli", "Salmonella", "Staphylococcus", "Survives in the stomach by producing urease."],
+        ["The 'Portal Vein' carries blood rich in nutrients from the gut to the:", "Liver", "Heart", "Kidney", "Spleen", "The 'First Pass' metabolism."],
+        ["'Jaundice' (yellow skin) is caused by the accumulation of:", "Bilirubin", "Hemoglobin", "Cholesterol", "Bile salts", "Failure of the liver to excrete bile pigments."],
+        ["What is the primary function of the 'Gallbladder'?", "Storing and concentrating bile", "Producing bile", "Digesting protein", "Absorbing sugar", "CCK causes it to contract."],
+        ["The 'Hepatopancreatic Sphincter' (Oddi) relaxes in response to:", "CCK", "Gastrin", "Secretin", "Sympathetic nerves", "Allows bile and enzymes into the duodenum."],
+        ["Which part of the GIT has the fastest 'Slow Wave' frequency?", "Duodenum (12/min)", "Stomach (3/min)", "Ileum (8/min)", "Colon", "Frequency decreases as we move down."],
+        ["'Segmentation' movements are mainly for:", "Mixing food with enzymes", "Propelling food fast", "Storage", "Absorption of water only", "Back and forth movement."],
+        ["Mass movements occur ______ times a day.", "1 to 3", "100", "Every minute", "None", "Triggered by the gastrocolic reflex."],
+        ["Which ion is actively secreted into the lumen of the Large Intestine?", "Potassium (K+) and Bicarbonate", "Sodium", "Calcium", "Iron", "Part of fecal composition."],
+        ["What is the effect of 'Vagotomy' on gastric function?", "Decreased acid and motility", "Increased acid", "No effect", "Instant death", "Sometimes used to treat severe ulcers."],
+        ["'Parietal cells' have receptors for Gastrin, Acetylcholine, and:", "Histamine (H2)", "Adrenaline", "Insulin", "Dopamine", "H2 blockers like Ranitidine reduce acid."],
+        ["The 'Potassium-Hydrogen Pump' (Proton Pump) is found in:", "Parietal cells", "Chief cells", "Hepatocytes", "Enterocytes", "Target of PPI drugs like Omeprazole."],
+        ["'Somatostatin' acts as a universal ______ of the GIT.", "Inhibitor", "Stimulator", "Enzyme", "Vitamin", "Produced by D-cells."],
+        ["Which substance is a potent inhibitor of Gastrin release?", "Low pH (Acid) in the antrum", "Protein", "Distention", "Vagus nerve", "A negative feedback mechanism."],
+        ["'Trypsin' is an endopeptidase that digests:", "Proteins", "Fats", "Starches", "DNA", "Central enzyme of pancreatic digestion."],
+        ["The pancreas produces 'Trypsin Inhibitor' to prevent:", "Autodigestion of the pancreas", "Stomach ulcers", "Diarrhea", "Gallstones", "Deficiency leads to acute pancreatitis."],
+        ["'Micelles' are composed of bile salts, fatty acids, and:", "Monoglycerides and Cholesterol", "Glucose", "Amino acids", "Starch", "Keep lipids soluble in water."],
+        ["Where are 'Bile Salts' reabsorbed?", "Terminal Ileum", "Duodenum", "Jejunum", "Colon", "Via active transport."],
+        ["'Bilirubin' is a breakdown product of:", "Hemoglobin", "Muscle", "Fat", "Protein", "Gives feces its brown color (via stercobilin)."],
+        ["What is 'Glycogenesis' in the liver?", "Conversion of glucose to glycogen", "Breaking down glycogen", "Making glucose from fat", "Storing fat", "Occurs after a meal."],
+        ["What is 'Gluconeogenesis'?", "Making glucose from non-carbohydrates (e.g., amino acids)", "Storing sugar", "Making fat", "Digestion", "Essential during fasting."],
+        ["The liver detoxifies Ammonia by converting it to:", "Urea", "Uric acid", "Creatinine", "Bilirubin", "Urea is then excreted by the kidneys."],
+        ["Which plasma protein is synthesized almost exclusively by the liver?", "Albumin", "Gamma globulin", "Hemoglobin", "Insulin", "Maintains oncotic pressure."],
+        ["'Kupffer cells' in the liver are:", "Fixed Macrophages", "Hormone producers", "Bile makers", "Fat storers", "Part of the reticuloendothelial system."],
+        ["What stimulates 'Bicarbonate' secretion from the biliary ducts?", "Secretin", "Gastrin", "CCK", "Vagus", "Similar to its effect on the pancreas."],
+        ["The 'Gastric Barrier' that prevents self-digestion includes:", "Mucus and Bicarbonate layer", "High blood flow", "Tight junctions", "All of the above", "Aspirin and Alcohol can break this barrier."],
+        ["'Zollinger-Ellison Syndrome' is characterized by a tumor secreting:", "Gastrin (Gastrinoma)", "Insulin", "Glucagon", "Secretin", "Leads to severe multiple peptic ulcers."],
+        ["Which GI hormone is released in response to all three types of food (Fat, Protein, Carb)?", "GIP (Gastric Inhibitory Peptide)", "Gastrin", "Secretin", "Motilin", "Stimulates insulin release (Incretin effect)."],
+        ["'Dumping Syndrome' occurs after gastric surgery due to:", "Rapid entry of hypertonic chyme into duodenum", "Bile lack", "Too much acid", "Nerve damage", "Causes dizziness and diarrhea."],
+        ["'Peritonitis' is inflammation of the:", "Peritoneal cavity membrane", "Stomach lining", "Liver", "Appendix only", "A medical emergency."],
+        ["Which vitamin is synthesized by bacteria in the Large Intestine?", "Vitamin K", "Vitamin C", "Vitamin A", "Vitamin E", "Important for blood clotting."],
+        ["'Flatus' (intestinal gas) is mostly produced by:", "Bacterial fermentation", "Swallowed air", "Diffusion from blood", "Both A & B", "Includes CO2, Methane, and Hydrogen."],
+        ["What is the 'Gastrocolic Reflex'?", "Eating causing a bowel movement", "Stomach stopping the gut", "Liver making bile", "None", "Strongest in the morning."],
+        ["The primary stimulus for the 'Defecation Reflex' is:", "Rectal Distention", "Abdominal pain", "Acid", "Walking", "Involves internal and external sphincters."],
+        ["The 'Internal Anal Sphincter' is ______ muscle.", "Smooth (Involuntary)", "Skeletal (Voluntary)", "None", "None", "Relaxes via parasympathetic signals."],
+        ["The 'External Anal Sphincter' is ______ muscle.", "Skeletal (Voluntary)", "Smooth", "Cardiac", "None", "Controlled by the pudendal nerve."],
+        ["'Osmotic Diarrhea' occurs when:", "Non-absorbable solutes stay in the gut (e.g., Lactose)", "Infection occurs", "Nerves are fast", "Bile is missing", "Water follows the solutes by osmosis."],
+        ["'Secretory Diarrhea' (e.g., Cholera) is due to:", "Excessive secretion of Cl- and Water", "Fast movement", "Lack of enzymes", "Fatty food", "Toxin activates cAMP in enterocytes."],
+        ["What is the effect of 'Aldosterone' on the colon?", "Increases Sodium and Water reabsorption", "Increases secretion", "No effect", "Stops motility", "Helps conserve body salt."],
+        ["'Oral Rehydration Solution' (ORS) works because Glucose helps absorb:", "Sodium (via SGLT-1)", "Potassium", "Bile", "Fat", "Basis for treating cholera dehydration."],
+        ["The 'Migrating Motor Complex' (MMC) is inhibited by:", "Feeding", "Fasting", "Sleep", "Exercise", "The 'gut housekeeper' stops when food arrives."],
+        ["'GIP' and 'GLP-1' are called Incretins because they:", "Stimulate Insulin release", "Inhibit Gastrin", "Digest Fat", "Lower BP", "Oral glucose causes more insulin than IV glucose due to them."],
+        ["'Vasoactive Intestinal Peptide' (VIP) causes:", "Vasodilation and Intestinal relaxation", "Vasoconstriction", "HCl secretion", "Hunger", "Tmr (VIPoma) causes 'Watery Diarrhea'."],
+        ["'Substance P' is a neurotransmitter involved in:", "Pain and Peristalsis", "Sleep", "Bile release", "None", "Often co-released with Acetylcholine."],
+        ["'Guanylin' is a hormone that regulates:", "Salt and water secretion in the gut", "Protein digestion", "Acid", "Bile", "Acts on the same receptor as E. coli toxin."],
+        ["The 'Small Intestine' surface area is increased ______ times by villi/microvilli.", "600", "2", "10", "100", "Total area is roughly the size of a tennis court."],
+        ["'Chyme' is the name given to food when it is in the:", "Stomach and Small Intestine", "Mouth", "Esophagus", "Rectum", "A semi-fluid mass."],
+        ["The 'Liver' receives blood from the Portal Vein and the:", "Hepatic Artery", "Renal Artery", "Celiac Trunk directly", "SVC", "Dual blood supply."],
+        ["What is the 'Functional' unit of the Liver?", "Hepatic Acinus (or Lobule)", "Nephron", "Alveolus", "Islet", "Arranged around central veins."],
+        ["'Bile pigments' are primarily composed of:", "Bilirubin", "Bile salts", "Cholesterol", "Lecithin", "Waste products."],
+        ["'Micelle' formation requires a minimum concentration of bile salts called:", "Critical Micellar Concentration", "Saturation point", "Boiling point", "None", "Essential for lipid digestion."],
+        ["'Gastric emptying' is slowed by which type of meal?", "High Fat meal", "High Carb", "Water", "Protein", "Fat stays in the stomach the longest."],
+        ["The 'Splanchnic Circulation' includes blood flow to:", "Gut, Spleen, Pancreas, and Liver", "Heart", "Lungs", "Brain", "Receives about 25% of Cardiac Output."],
+        ["'Post-prandial Hyperemia' means:", "Increased gut blood flow after eating", "Decreased flow", "High BP", "Fainting", "Necessary for absorption."],
+        ["Which GI movement is most important for 'Absorption'?", "Segmentation (Mixing)", "Peristalsis", "Vomiting", "Mass movement", "Ensures all chyme contacts the mucosa."],
+        ["The total volume of GI secretions per day is about:", "7 Liters", "1 Liter", "20 Liters", "0.5 Liters", "Includes saliva, gastric, bile, pancreatic, and intestinal juices."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Physio-Insight:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Outstanding Performance, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Gastroenterology Expert 🩺" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

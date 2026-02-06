@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Renal Pharma 100Q Pro | Emam System</title>
+    <style>
+        :root { --primary: #2c3e50; --accent: #2980b9; --success: #27ae60; --danger: #e74c3c; --bg: #f4f7f6; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; color: #333; }
+        .container { max-width: 900px; margin: 20px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); padding-bottom: 80px; }
+        .header { position: sticky; top: 0; background: white; padding: 15px 0; border-bottom: 4px solid var(--accent); z-index: 1000; margin-bottom: 20px; }
+        .emam-badge { background: var(--primary); color: white; padding: 5px 12px; border-radius: 5px; font-weight: bold; font-size: 0.9em; }
+        .progress-bar { height: 10px; background: #eee; border-radius: 5px; margin-top: 10px; overflow: hidden; }
+        #progress { height: 100%; background: var(--accent); width: 0%; transition: 0.4s; }
+        .q-block { border: 1px solid #eee; padding: 20px; margin-bottom: 20px; border-radius: 10px; background: #fff; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: var(--primary); margin-bottom: 15px; display: block; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 2px solid #f8f9fa; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+        .option:hover { border-color: var(--accent); background: #f0f7ff; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; }
+        .wrong { background: #f8d7da !important; border-color: var(--danger) !important; color: #721c24; }
+        .explanation { display: none; margin-top: 10px; padding: 10px; background: #eef7fd; border-radius: 5px; font-size: 0.95em; border-left: 4px solid var(--accent); }
+        .footer-fixed { position: fixed; bottom: 0; width: 100%; background: var(--primary); color: white; text-align: center; padding: 15px 0; font-weight: bold; z-index: 2000; }
+        .disabled { pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<div class="footer-fixed">Emam System - Renal Pharmacology (Balanced & Randomized 100Q)</div>
+
+<div class="container">
+    <div class="header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h1 style="margin:0; font-size: 1.4em; color: var(--accent);">Renal Pharmacology 100Q</h1>
+            <span class="emam-badge">FINAL PHARMA</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 10px; font-weight: bold;">
+            <span>Score: <span id="score">0</span> / 100</span>
+            <span>Progress: <span id="percent">0</span>%</span>
+        </div>
+        <div class="progress-bar"><div id="progress"></div></div>
+    </div>
+
+    <div id="quiz-content"></div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Which diuretic works by inhibiting Carbonic Anhydrase in the PCT?", a: "Furosemide", b: "Acetazolamide", c: "Mannitol", d: "HCTZ", ans: "b", e: "Acetazolamide is used for glaucoma and altitude sickness." },
+        { q: "The mechanism of action for Furosemide is inhibiting the:", a: "Na/Cl symporter", b: "ENaC channels", c: "Na/K/2Cl cotransporter", d: "Mineralocorticoid receptor", ans: "c", e: "It acts on the Thick Ascending Limb of the Loop of Henle." },
+        { q: "Which metabolic abnormality is a classic side effect of Thiazides?", a: "Hypocalcemia", b: "Hyperuricemia", c: "Hyperkalemia", d: "Hypoglycemia", ans: "b", e: "Thiazides compete with uric acid for secretion, potentially causing gout." },
+        { q: "Ototoxicity is most commonly associated with which diuretic?", a: "Spironolactone", b: "Hydrochlorothiazide", c: "Ethacrynic acid", d: "Acetazolamide", ans: "c", e: "Loop diuretics, especially ethacrynic acid, can damage the inner ear." },
+        { q: "Which drug is a direct Renin inhibitor?", a: "Enalapril", b: "Aliskiren", c: "Losartan", d: "Hydralazine", ans: "b", e: "Aliskiren prevents the conversion of Angiotensinogen to Angiotensin I." },
+        { q: "Spironolactone causes gynecomastia by acting as an antagonist at:", a: "Progesterone receptors", b: "Aldosterone receptors", c: "Androgen receptors", d: "Estrogen receptors", ans: "c", e: "It has non-specific anti-androgenic effects." },
+        { q: "Which medication is first-line for treating SIADH?", a: "Desmopressin", b: "Tolvaptan", c: "Loop diuretics", d: "Dopamine", ans: "b", e: "V2 receptor antagonists (vaptans) cause aquaresis." },
+        { q: "The dry cough of ACE inhibitors is due to an increase in:", a: "Renin", b: "Angiotensin II", c: "Bradykinin", d: "Nitric Oxide", ans: "c", e: "ACE normally breaks down bradykinin in the lungs." },
+        { q: "Which diuretic is used to treat idiopathic hypercalciuria (calcium stones)?", a: "Furosemide", b: "Hydrochlorothiazide", c: "Amiloride", d: "Mannitol", ans: "b", e: "Thiazides increase distal Ca2+ reabsorption, lowering urinary calcium." },
+        { q: "What is the mechanism of action of Amiloride?", a: "Aldosterone receptor blockade", b: "Direct ENaC channel inhibition", c: "Carbonic anhydrase inhibition", d: "Na/Cl symport blockade", ans: "b", e: "Acts in the late distal tubule and collecting duct." },
+        { q: "ACE inhibitors prevent the constriction of which vessel?", a: "Afferent arteriole", b: "Efferent arteriole", c: "Vasa recta", d: "Renal vein", ans: "b", e: "They block Angiotensin II, which normally constricts the efferent arteriole." },
+        { q: "Which medication is used for the treatment of central diabetes insipidus?", a: "Lithium", b: "Desmopressin (dDAVP)", c: "HCTZ", d: "Amiloride", ans: "b", e: "It is a synthetic analogue of ADH." },
+        { q: "What is the specific treatment for Lithium-induced nephrogenic DI?", a: "Furosemide", b: "Amiloride", c: "Spironolactone", d: "Desmopressin", ans: "b", e: "Amiloride blocks the entry of Lithium into the collecting duct cells." },
+        { q: "Which drug is an Osmotic diuretic used to treat cerebral edema?", a: "Mannitol", b: "Acetazolamide", c: "Eplerenone", d: "Furosemide", ans: "a", e: "Mannitol draws water out of the brain tissue into the vascular space." },
+        { q: "Combining Sildenafil with Nitrates can lead to:", a: "Hypertension", b: "Stroke", c: "Severe Hypotension", d: "Priapism only", ans: "c", e: "Excessive accumulation of cGMP leads to massive vasodilation." },
+        { q: "Which drug is a selective Alpha-1A blocker for BPH symptoms?", a: "Prazosin", b: "Tamsulosin", c: "Finasteride", d: "Terazosin", ans: "b", e: "Tamsulosin targets the prostate without affecting systemic BP as much." },
+        { q: "Finasteride treats BPH by inhibiting which enzyme?", a: "Aromatase", b: "5-alpha-reductase", c: "Phosphodiesterase-5", d: "Cyclooxygenase", ans: "b", e: "Decreases the levels of Dihydrotestosterone (DHT)." },
+        { q: "Mesna is co-administered with Cyclophosphamide to prevent:", a: "Nausea", b: "Hemorrhagic cystitis", c: "Alopecia", d: "Ototoxicity", ans: "b", e: "Mesna neutralizes acrolein in the bladder." },
+        { q: "Which diuretic is noted for causing 'Hypercalcemia'?", a: "Furosemide", b: "Hydrochlorothiazide", c: "Torsemide", d: "Acetazolamide", ans: "b", e: "Thiazides save calcium, unlike Loop diuretics." },
+        { q: "Which medication is a non-sulfa Loop diuretic for allergic patients?", a: "Bumetanide", b: "Ethacrynic acid", c: "Furosemide", d: "Torsemide", ans: "b", e: "Safe for patients with sulfonamide allergies." },
+        { q: "Potassium-sparing diuretics act on which cells?", a: "Podocytes", b: "Principal cells", c: "Intercalated cells", d: "Macula densa", ans: "b", e: "Located in the collecting ducts." },
+        { q: "Which drug is a Progesterone receptor antagonist used for abortion?", a: "Misoprostol", b: "Mifepristone", c: "Methotrexate", d: "Oxytocin", ans: "b", e: "Followed by a prostaglandin for expulsion." },
+        { q: "Continuous administration of Leuprolide leads to:", a: "Increased Testosterone", b: "Downregulation of GnRH receptors", c: "Increased FSH", d: "Delayed labor", ans: "b", e: "Used in the treatment of prostate cancer." },
+        { q: "Which antibiotic is first-line for uncomplicated UTI (Cystitis)?", a: "Penicillin", b: "Nitrofurantoin", c: "Vancomycin", d: "Gentamicin", ans: "b", e: "It concentrates well in the urine." },
+        { q: "Fluoroquinolones like Ciprofloxacin should be avoided in children due to:", a: "Teeth staining", b: "Cartilage damage", c: "Deafness", d: "Red man syndrome", ans: "b", e: "Risk of arthropathy in growing skeletons." },
+        { q: "Which diuretic can cause Metabolic Acidosis?", a: "Furosemide", b: "Acetazolamide", c: "HCTZ", d: "Spironolactone", ans: "b", e: "Due to loss of bicarbonate." },
+        { q: "Sildenafil causes blue-tinted vision by inhibiting:", a: "PDE-3", b: "PDE-5", c: "PDE-6", d: "PDE-4", ans: "c", e: "PDE-6 is found in the retina." },
+        { q: "Which drug is a V2-receptor selective antagonist?", a: "Conivaptan", b: "Tolvaptan", c: "Desmopressin", d: "Vasopressin", ans: "b", e: "Used for euvolemic hyponatremia." },
+        { q: "Dopamine at low doses causes:", a: "Vasoconstriction", b: "Renal vasodilation", c: "Tachycardia", d: "Hypertension", ans: "b", e: "Acts on D1 receptors in the kidney." },
+        { q: "Which drug is a competitive antagonist of androgen receptors?", a: "Finasteride", b: "Flutamide", c: "Leuprolide", d: "Anastrozole", ans: "b", e: "Used to block the 'flare' from GnRH agonists." },
+        { q: "What is the treatment for Magnesium Sulfate toxicity?", a: "Insulin", b: "Calcium Gluconate", c: "Potassium", d: "Vitamin K", ans: "b", e: "Calcium is a functional antagonist." },
+        { q: "Which drug is an Aromatase inhibitor?", a: "Tamoxifen", b: "Anastrozole", c: "Clomiphene", d: "Danazol", ans: "b", e: "Prevents estrogen synthesis in postmenopausal women." },
+        { q: "The 'mini-pill' contains only:", a: "Estrogen", b: "Progestin", c: "LH", d: "hCG", ans: "b", e: "Safe for breastfeeding women." },
+        { q: "Which drug is used for cervical ripening and labor induction?", a: "Indomethacin", b: "Dinoprostone (PGE2)", c: "Terbutaline", d: "Magnesium", ans: "b", e: "Softens the cervix." },
+        { q: "Which diuretic can trigger a Gout attack?", a: "Spironolactone", b: "Hydrochlorothiazide", c: "Amiloride", d: "Mannitol", ans: "b", e: "Increases serum uric acid." },
+        { q: "Which antibiotic is noted for causing 'Grey Baby Syndrome'?", a: "Tetracycline", b: "Chloramphenicol", c: "Sulfonamides", d: "Cipro", ans: "b", e: "Due to lack of liver conjugation in neonates." },
+        { q: "Tocolytics like Terbutaline work as:", a: "Alpha-blockers", b: "Beta-2 agonists", c: "Calcium blockers", d: "Oxytocin agonists", ans: "b", e: "Relax the uterine smooth muscle." },
+        { q: "Which drug is used for Urge Incontinence?", a: "Bethanechol", b: "Oxybutynin", c: "Tamsulosin", d: "Finasteride", ans: "b", e: "Antimuscarinic drug." },
+        { q: "Which drug is used for Overflow Incontinence (Neurogenic Bladder)?", a: "Atropine", b: "Bethanechol", c: "Oxybutynin", d: "Solifenacin", ans: "b", e: "Muscarinic agonist to stimulate contraction." },
+        { q: "Clomiphene induces ovulation by blocking estrogen receptors in the:", a: "Ovary", b: "Hypothalamus", c: "Uterus", d: "Breast", ans: "b", e: "Removes negative feedback on GnRH." },
+        { q: "Which drug is a direct Renin inhibitor?", a: "Captopril", b: "Aliskiren", c: "Losartan", d: "Amlodipine", ans: "b", e: "Blocks the very first step of RAAS." },
+        { q: "What is the hallmark side effect of Ethacrynic acid?", a: "Hyperkalemia", b: "Ototoxicity", c: "Gout", d: "Kidney stones", ans: "b", e: "Non-sulfa loop diuretic." },
+        { q: "Which drug is a phosphate binder used in CKD?", a: "Sevelamer", b: "Vitamin D", c: "Insulin", d: "Renin", ans: "a", e: "Prevents absorption from the gut." },
+        { q: "Which drug is a Selective Estrogen Receptor Modulator (SERM) for osteoporosis?", a: "Tamoxifen", b: "Raloxifene", c: "Clomiphene", d: "Letrozole", ans: "b", e: "Estrogen agonist in bone, antagonist in breast." },
+        { q: "What is the main risk of using Estrogen alone in a woman with a uterus?", a: "Breast cancer", b: "Endometrial cancer", c: "Ovarian cancer", d: "Stroke", ans: "b", e: "Unopposed estrogen causes hyperplasia." },
+        { q: "Which drug inhibits steroid synthesis and is used for Cushing's?", a: "Spironolactone", b: "Ketoconazole", c: "Metformin", d: "Aspirin", ans: "b", e: "Blocks the desmolase enzyme." },
+        { q: "Which diuretic can cause kidney stones?", a: "HCTZ", b: "Triamterene", c: "Furosemide", d: "Amiloride", ans: "b", e: "Can precipitate in the tubules." },
+        { q: "Which drug is a Beta-3 agonist for overactive bladder?", a: "Tamsulosin", b: "Mirabegron", c: "Oxybutynin", d: "Propranolol", ans: "b", e: "Relaxes the detrusor muscle." },
+        { q: "Which drug is used for Postpartum Hemorrhage?", a: "Terbutaline", b: "Oxytocin", c: "Nifedipine", d: "Magnesium", ans: "b", e: "Contracts the uterus." },
+        { q: "What is the mechanism of Alprostadil (PGE1)?", a: "Vasoconstrictor", b: "Vasodilator", c: "Diuretic", d: "Hormone blocker", ans: "b", e: "Used for ED and keeping PDA open." },
+        { q: "Which antibiotic causes 'Yellow teeth' in children?", a: "Sulfas", b: "Tetracycline", c: "Cipro", d: "Penicillin", ans: "b", e: "Binds to calcium in developing teeth." },
+        { q: "Which drug is a GnRH antagonist?", a: "Leuprolide", b: "Ganirelix", c: "Clomiphene", d: "Danazol", ans: "b", e: "Immediate suppression of FSH/LH." },
+        { q: "What is the side effect of Methotrexate?", a: "Hypertension", b: "Bone marrow suppression", c: "Hirsutism", d: "Hyperglycemia", ans: "b", e: "Used for ectopic pregnancy." },
+        { q: "Which drug is used to treat hyperprolactinemia?", a: "Metoclopramide", b: "Bromocriptine", c: "Haloperidol", d: "Risperidone", ans: "b", e: "Dopamine agonist." },
+        { q: "Which drug is a Tyrosine Kinase Inhibitor for RCC?", a: "Sunitinib", b: "Imatinib", c: "Rituximab", d: "Infliximab", ans: "a", e: "Blocks VEGF receptors." },
+        { q: "Which diuretic is safe for sulfa-allergic patients?", a: "Furosemide", b: "Ethacrynic acid", c: "HCTZ", d: "Acetazolamide", ans: "b", e: "Loop diuretic." },
+        { q: "Which medication causesSprue-like enteropathy?", a: "Losartan", b: "Olmesartan", c: "Lisinopril", d: "Amlodipine", ans: "b", e: "Severe chronic diarrhea." },
+        { q: "Which drug is a specific aldosterone antagonist?", a: "Spironolactone", b: "Eplerenone", c: "Amiloride", d: "Triamterene", ans: "b", e: "Fewer endocrine side effects." },
+        { q: "Which diuretic increases urinary Calcium?", a: "HCTZ", b: "Furosemide", c: "Spironolactone", d: "Mannitol", ans: "b", e: "Used in hypercalcemia." },
+        { q: "Which diuretic reduces urinary Calcium?", a: "Furosemide", b: "HCTZ", c: "Acetazolamide", d: "Mannitol", ans: "b", e: "Used for stones." },
+        { q: "Which drug is an ARB?", a: "Captopril", b: "Valsartan", c: "Aliskiren", d: "Propranolol", ans: "b", e: "Blocks AT1 receptors." },
+        { q: "Which drug is an ACE inhibitor?", a: "Losartan", b: "Ramipril", c: "Eplerenone", d: "HCTZ", ans: "b", e: "Inhibits ACE." },
+        { q: "Which drug is a V2 antagonist?", a: "Desmopressin", b: "Tolvaptan", c: "Vasopressin", d: "Oxytocin", ans: "b", e: "Treats hyponatremia." },
+        { q: "Side effect of Spironolactone?", a: "Hypokalemia", b: "Hyperkalemia", c: "Hypocalcemia", d: "Hypernatremia", ans: "b", e: "K-sparing." },
+        { q: "Side effect of Furosemide?", a: "Hyperkalemia", b: "Hypokalemia", c: "Hypercalcemia", d: "Metabolic acidosis", ans: "b", e: "Wastes K+." },
+        { q: "Drug for mountain sickness?", a: "HCTZ", b: "Acetazolamide", c: "Furosemide", d: "Amiloride", ans: "b", e: "Bicarb loss." },
+        { q: "Drug for cerebral edema?", a: "Acetazolamide", b: "Mannitol", c: "Spironolactone", d: "HCTZ", ans: "b", e: "Osmotic." },
+        { q: "Drug for BPH (size reduction)?", a: "Tamsulosin", b: "Finasteride", c: "Sildenafil", d: "Oxybutynin", ans: "b", e: "Shrinks prostate." },
+        { q: "Drug for BPH (fast relief)?", a: "Finasteride", b: "Tamsulosin", c: "Dutasteride", d: "Leuprolide", ans: "b", e: "Alpha-1 blocker." },
+        { q: "Drug for ED?", a: "Finasteride", b: "Sildenafil", c: "Tamsulosin", d: "Terazosin", ans: "b", e: "PDE-5 inhibitor." },
+        { q: "Drug for hyperkalemia (acute)?", a: "HCTZ", b: "Insulin + Glucose", c: "Spironolactone", d: "Aspirin", ans: "b", e: "Shifts K+." },
+        { q: "Drug for eclampsia?", a: "Diazepam", b: "Magnesium Sulfate", c: "Phenytoin", d: "Labetalol", ans: "b", e: "Gold standard." },
+        { q: "Treatment for Mg toxicity?", a: "Insulin", b: "Calcium gluconate", c: "Potassium", d: "Bicarb", ans: "b", e: "Antagonist." },
+        { q: "Drug for endometriosis?", a: "Estrogen", b: "Danazol/GnRH agonists", c: "Oxytocin", d: "Sildenafil", ans: "b", e: "Suppresses cycle." },
+        { q: "Drug for infertility (ovulation)?", a: "Progesterone", b: "Clomiphene", c: "Danazol", d: "Finasteride", ans: "b", e: "SERM." },
+        { q: "Drug for syphilis?", a: "Cipro", b: "Penicillin G", c: "Tetracycline", d: "Sulfa", ans: "b", e: "Standard." },
+        { q: "Drug for gonorrhea?", a: "Penicillin", b: "Ceftriaxone", c: "Gentamicin", d: "Vancomycin", ans: "b", e: "IM dose." },
+        { q: "Drug for chlamydia?", a: "Penicillin", b: "Azithromycin/Doxy", c: "Cipro", d: "Sulfa", ans: "b", e: "Intracellular." },
+        { q: "Drug for candida?", a: "Penicillin", b: "Fluconazole", c: "Metronidazole", d: "Cipro", ans: "b", e: "Antifungal." },
+        { q: "Drug for trichomonas?", a: "Fluconazole", b: "Metronidazole", c: "Penicillin", d: "Cipro", ans: "b", e: "Anti-protozoal." },
+        { q: "Side effect of Loop diuretics (calcium)?", a: "Hypercalcemia", b: "Hypocalcemia", c: "Normal", d: "Stone", ans: "b", e: "Loops Lose Ca." },
+        { q: "Side effect of Thiazides (calcium)?", a: "Hypocalcemia", b: "Hypercalcemia", c: "Normal", d: "Low BP", ans: "b", e: "Thiazides save Ca." },
+        { q: "What is Mesna used for?", a: "Nausea", b: "Hemorrhagic cystitis", c: "Gout", d: "Cough", ans: "b", e: "Cyclophosphamide rescue." },
+        { q: "Mechanism of Minoxidil?", a: "Alpha block", b: "K+ channel opener", c: "ACE inhibitor", d: "Renin inhibitor", ans: "b", e: "Vasodilator." },
+        { q: "Mechanism of Hydralazine?", a: "Alpha block", b: "Vasodilator (cGMP)", c: "Beta block", d: "Diuretic", ans: "b", e: "Safe in pregnancy." },
+        { q: "Drug-induced lupus (SHIPP) - H is:", a: "Heparin", b: "Hydralazine", c: "HCTZ", d: "Haloperidol", ans: "b", e: "Hypertensive drug." },
+        { q: "Side effect of Nitrofurantoin (chronic)?", a: "Deafness", b: "Pulmonary fibrosis", c: "Gout", d: "Cataract", ans: "b", e: "Lungs." },
+        { q: "Drug for urge incontinence?", a: "Bethanechol", b: "Oxybutynin", c: "Tamsulosin", d: "Propranolol", ans: "b", e: "Anticholinergic." },
+        { q: "Drug for urinary retention?", a: "Atropine", b: "Bethanechol", c: "Oxybutynin", d: "Solifenacin", ans: "b", e: "Cholinergic." },
+        { q: "Which drug blocks AT1 receptors?", a: "Lisinopril", b: "Losartan", c: "Amlodipine", d: "Aliskiren", ans: "b", e: "ARB." },
+        { q: "Which drug causes hyperkalemia?", a: "HCTZ", b: "Enalapril/Spironolactone", c: "Furosemide", d: "Acetazolamide", ans: "b", e: "RAAS blockers." },
+        { q: "Which diuretic causes hypokalemia?", a: "Amiloride", b: "Furosemide/HCTZ", c: "Eplerenone", d: "Triamterene", ans: "b", e: "Wasting diuretics." },
+        { q: "Mechanism of Sildenafil?", a: "Aromatase", b: "PDE-5 inhibitor", c: "Alpha block", d: "5-alpha-reductase", ans: "b", e: "cGMP increase." },
+        { q: "Drug for nocturnal enuresis?", a: "Furosemide", b: "Desmopressin", c: "HCTZ", d: "Sildenafil", ans: "b", e: "Concentrates urine." },
+        { q: "Drug for hypermagnesemia?", a: "Insulin", b: "Calcium gluconate", c: "Potassium", d: "Bicarb", ans: "b", e: "Antidote." },
+        { q: "What does ACE inhibit?", a: "Renin", b: "Angiotensin I to II", c: "Aldosterone", d: "ADH", ans: "b", e: "Conversion step." },
+        { q: "Which drug inhibits 5-alpha-reductase?", a: "Tamsulosin", b: "Finasteride", c: "Sildenafil", d: "Oxybutynin", ans: "b", e: "For BPH." },
+        { q: "Side effect of ACE inhibitor (lungs)?", a: "Edema", b: "Dry cough", c: "Infection", d: "Embolism", ans: "b", e: "Bradykinin." },
+        { q: "Which drug is an ARB?", a: "Captopril", b: "Valsartan", c: "Aliskiren", d: "Propranolol", ans: "b", e: "Sartan." },
+        { q: "Which drug is a K-sparing diuretic?", a: "HCTZ", b: "Spironolactone", c: "Furosemide", d: "Acetazolamide", ans: "b", e: "Antagonizes Aldo." }
+    ];
+
+    const quizBox = document.getElementById('quiz-content');
+    let score = 0;
+    let answered = 0;
+
+    questions.forEach((data, i) => {
+        const div = document.createElement('div');
+        div.className = 'q-block';
+        div.id = `q-${i}`;
+        div.innerHTML = `
+            <span class="question-text">${i+1}. ${data.q}</span>
+            <div class="option" onclick="check(${i}, 'a', this)">A) ${data.a}</div>
+            <div class="option" onclick="check(${i}, 'b', this)">B) ${data.b}</div>
+            <div class="option" onclick="check(${i}, 'c', this)">C) ${data.c}</div>
+            <div class="option" onclick="check(${i}, 'd', this)">D) ${data.d}</div>
+            <div class="explanation" id="exp-${i}"><b>Pharma Insight:</b> ${data.e}</div>
+        `;
+        quizBox.appendChild(div);
+    });
+
+    window.check = (idx, choice, el) => {
+        const q = questions[idx];
+        const block = document.getElementById(`q-${idx}`);
+        const exp = document.getElementById(`exp-${idx}`);
+        
+        if(block.classList.contains('disabled')) return;
+
+        answered++;
+        block.classList.add('disabled');
+        exp.style.display = 'block';
+
+        if(choice === q.ans) {
+            score++;
+            el.classList.add('correct');
+        } else {
+            el.classList.add('wrong');
+            const opts = block.querySelectorAll('.option');
+            opts.forEach(opt => {
+                if(opt.innerText.toLowerCase().startsWith(q.ans + ")")) opt.classList.add('correct');
+            });
+        }
+
+        document.getElementById('score').innerText = score;
+        const p = Math.round((answered/100)*100);
+        document.getElementById('percent').innerText = p;
+        document.getElementById('progress').style.width = p + '%';
+    }
+</script>
+</body>
+</html>

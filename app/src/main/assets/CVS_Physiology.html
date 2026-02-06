@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | CVS PHYSIOLOGY 100 PRO</title>
+    <style>
+        :root { --primary: #c0392b; --accent: #2c3e50; --success: #27ae60; --bg: #fdf2f2; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #fff5f5; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: var(--primary) !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #fff5f5; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake Physiology Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">Cardiovascular Physiology: 100 Expert MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the Physiology Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["What is the primary pacemaker of the heart?", "SA Node", "AV Node", "Bundle of His", "Purkinje Fibers", "The SA node has the highest rate of spontaneous depolarization."],
+        ["During which phase of the cardiac cycle do the semilunar valves open?", "Ventricular Ejection", "Isovolumetric Contraction", "Isovolumetric Relaxation", "Atrial Systole", "Pressure in ventricles must exceed pressure in the aorta/pulmonary artery."],
+        ["What does the P-wave represent on an ECG?", "Atrial Depolarization", "Ventricular Depolarization", "Atrial Repolarization", "Ventricular Repolarization", "It signifies the spread of impulse from SA node through the atria."],
+        ["Cardiac Output is calculated as:", "Stroke Volume × Heart Rate", "Stroke Volume + Heart Rate", "End-Diastolic Volume - End-Systolic Volume", "Blood Pressure / Resistance", "The total volume of blood pumped by each ventricle per minute."],
+        ["The 'Frank-Starling Law' relates stroke volume to:", "End-Diastolic Volume", "Heart Rate", "Blood Viscosity", "Peripheral Resistance", "Increased stretching of cardiac muscle fibers leads to a stronger contraction."],
+        ["What is the normal delay at the AV Node?", "0.1 seconds", "0.01 seconds", "0.5 seconds", "1.0 second", "This delay allows the atria to finish contracting before ventricles start."],
+        ["The 'QRS Complex' on an ECG represents:", "Ventricular Depolarization", "Atrial Depolarization", "Ventricular Repolarization", "Atrial Systole", "The rapid depolarization of the ventricles."],
+        ["The 'T-wave' on an ECG represents:", "Ventricular Repolarization", "Atrial Depolarization", "Ventricular Depolarization", "AV delay", "The recovery of the ventricles after contraction."],
+        ["Which factor increases Heart Rate (Positive Chronotropic effect)?", "Sympathetic Stimulation", "Parasympathetic Stimulation", "Acetylcholine", "Vagus Nerve", "Norepinephrine acts on Beta-1 receptors."],
+        ["The 'S1' heart sound is caused by the closure of:", "AV Valves", "Semilunar Valves", "Aortic Valve only", "Mitral Valve only", "Closure of Mitral and Tricuspid valves at the start of systole."],
+        ["The 'S2' heart sound is caused by the closure of:", "Semilunar Valves", "AV Valves", "Pulmonary Valve only", "Tricuspid Valve only", "Closure of Aortic and Pulmonary valves at the start of diastole."],
+        ["What is the normal value for Ejection Fraction (EF)?", "55% - 70%", "20% - 30%", "90% - 100%", "40% - 45%", "EF = (Stroke Volume / End-Diastolic Volume) × 100."],
+        ["Peripheral resistance is primarily determined by which vessels?", "Arterioles", "Large Arteries", "Capillaries", "Veins", "Arterioles are the 'resistance vessels' of the circulation."],
+        ["According to Poiseuille's Law, if the radius of a vessel doubles, resistance decreases by:", "16 times", "2 times", "4 times", "8 times", "Resistance is inversely proportional to the 4th power of the radius."],
+        ["Where are the primary Baroreceptors located?", "Carotid Sinus and Aortic Arch", "Right Atrium", "Brainstem", "Lungs", "They detect changes in arterial blood pressure."],
+        ["Which hormone is a potent vasoconstrictor produced by the RAAS system?", "Angiotensin II", "Atrial Natriuretic Peptide", "Aldosterone", "Renin", "It significantly increases peripheral resistance and BP."],
+        ["The 'Dicrotic Notch' on an aortic pressure curve is caused by:", "Aortic Valve Closure", "Atrial Contraction", "Mitral Valve Opening", "Ventricular Filling", "Brief backflow of blood against the closed valve."],
+        ["The 'Tricuspid Valve' opens when:", "RA pressure > RV pressure", "RV pressure > RA pressure", "Aorta pressure > RV pressure", "RA pressure < RV pressure", "Passive filling of the ventricle."],
+        ["Isovolumetric contraction ends when:", "Aortic valve opens", "Mitral valve closes", "Aortic valve closes", "Mitral valve opens", "Pressure in the ventricle overcomes aortic pressure."],
+        ["Heart rate is slowed down by the Vagus nerve releasing:", "Acetylcholine", "Norepinephrine", "Epinephrine", "Dopamine", "Acts on Muscarinic (M2) receptors."],
+        ["The plateau phase (Phase 2) of the cardiac action potential is due to:", "Calcium Influx", "Sodium Influx", "Potassium Efflux", "Chloride Influx", "Prolongs the refractory period to prevent tetany."],
+        ["The rapid depolarization (Phase 0) in ventricular muscle is due to:", "Sodium Influx", "Calcium Influx", "Potassium Efflux", "Sodium Efflux", "Opening of fast voltage-gated sodium channels."],
+        ["The 'Absolute Refractory Period' prevents:", "Tetanic Contraction", "Relaxation", "Depolarization", "Repolarization", "Ensures the heart beats rhythmically and fills with blood."],
+        ["Pulse Pressure is defined as:", "Systolic BP - Diastolic BP", "Systolic BP + Diastolic BP", "Mean Arterial Pressure", "Diastolic BP + 1/3 Pulse Pressure", "Reflects the stroke volume and arterial compliance."],
+        ["Mean Arterial Pressure (MAP) is approximately:", "Diastolic + 1/3 Pulse Pressure", "Systolic + Diastolic / 2", "Systolic - Diastolic", "Stroke Volume × Resistance", "The average pressure driving blood into the tissues."],
+        ["Edema can be caused by an increase in:", "Capillary Hydrostatic Pressure", "Plasma Oncotic Pressure", "Lymphatic Drainage", "Tissue Hydrostatic Pressure", "Fluid is pushed out of the vessels into the interstitial space."],
+        ["Albumin is the main protein responsible for:", "Plasma Oncotic Pressure", "Blood Viscosity", "Blood Clotting", "Oxygen Transport", "Attracts water into the capillaries (Colloid osmotic pressure)."],
+        ["Atrial Natriuretic Peptide (ANP) is released in response to:", "Atrial Stretch (High Volume)", "Low Blood Pressure", "Dehydration", "Blood Loss", "It promotes sodium and water excretion."],
+        ["The primary function of the Lymphatic System is to:", "Return filtered fluid/proteins to blood", "Pump blood", "Regulate pH", "Transport Oxygen", "Prevents accumulation of fluid in the tissues."],
+        ["Local blood flow to the heart (Coronary flow) is mainly regulated by:", "Adenosine (Metabolic demand)", "Sympathetic nerves", "Blood Pressure", "Hormones", "Active hyperemia occurs when the heart works harder."],
+        ["Turbulent blood flow produces sounds called:", "Murmurs or Bruits", "Laminar flow", "Korotkoff sounds", "S1 and S2", "Commonly heard in valve stenosis or narrowed arteries."],
+        ["The velocity of blood flow is SLOWEST in the:", "Capillaries", "Aorta", "Veins", "Arterioles", "Due to the massive total cross-sectional area."],
+        ["Bainbridge Reflex causes an increase in Heart Rate due to:", "Increased Venous Return", "Increased Blood Pressure", "Decreased Blood Volume", "Pain", "Prevents pooling of blood in the veins."],
+        ["The 'Intrinsic' regulation of the heart (without nerves) is:", "Frank-Starling Mechanism", "Sympathetic effect", "Adrenaline effect", "Vagal tone", "Based on the length-tension relationship."],
+        ["Which electrolyte imbalance most significantly causes ECG changes (Peaked T-waves)?", "Hyperkalemia", "Hyponatremia", "Hypocalcemia", "Hypermagnesemia", "High potassium levels affect repolarization."],
+        ["What is the effect of 'Digitalis' on the heart?", "Increases Contractility (+ Inotropic)", "Decreases Heart Rate", "Decreases BP", "Blocks Sodium channels", "Used in heart failure."],
+        ["'Preload' refers to:", "End-Diastolic Volume", "Arterial Pressure", "Systolic Pressure", "Blood Viscosity", "The degree of stretch before contraction."],
+        ["'Afterload' refers to:", "Resistance the heart must pump against", "Filling volume", "Heart rate", "Venous return", "Mainly systemic blood pressure."],
+        ["A 'Positive Inotropic' agent:", "Increases force of contraction", "Decreases heart rate", "Decreases force", "Blocks the heart", "Example: Adrenaline, Digitalis."],
+        ["The 'ST Segment' elevation on an ECG usually indicates:", "Myocardial Infarction (Injury)", "Normal heart", "Atrial hypertrophy", "AV block", "Indicates current of injury."],
+        ["First-degree Heart Block is characterized by:", "Prolonged PR interval (>0.20s)", "Absent P-waves", "Wide QRS", "Inverted T-wave", "Delay in conduction from atria to ventricles."],
+        ["'Fibrillation' of the ventricles is:", "Uncoordinated contraction (Fatal)", "Very slow heart rate", "Strong contraction", "Normal rhythm", "Requires immediate defibrillation."],
+        ["Which vessel has the highest compliance (stretchiest)?", "Veins", "Arteries", "Arterioles", "Capillaries", "Veins act as 'blood reservoirs'."],
+        ["The 'Venous Pump' helps return blood to the heart using:", "Skeletal Muscle Contraction", "Gravity", "High Pressure", "Arterial pulse", "Valves prevent backflow."],
+        ["During Inspiration, venous return to the heart:", "Increases", "Decreases", "Stays the same", "Stops", "Due to negative intrathoracic pressure."],
+        ["'Circulatory Shock' is defined as:", "Inadequate tissue perfusion", "High Blood Pressure", "High Heart Rate", "Fear", "Failure of the CVS to deliver O2 to cells."],
+        ["Hypovolemic Shock is caused by:", "Loss of Blood/Fluid", "Allergic reaction", "Heart failure", "Infection", "Common in severe bleeding."],
+        ["Anaphylactic Shock is caused by:", "Severe Allergic Reaction", "Heart Attack", "Dehydration", "Pain", "Leads to massive vasodilation."],
+        ["'Baroreceptor Reflex' response to sudden blood loss is:", "Tachycardia and Vasoconstriction", "Bradycardia", "Vasodilation", "No change", "To restore blood pressure."],
+        ["Chemoreceptors in the carotid bodies respond primarily to:", "Low Oxygen (Hypoxia)", "High Glucose", "High Pressure", "High Temperature", "Also sensitive to high CO2 and low pH."],
+        ["The 'Windkessel Effect' is a property of:", "Elastic Arteries (Aorta)", "Veins", "Capillaries", "Heart chambers", "Converting pulsatile flow to continuous flow."],
+        ["'Compliance' is defined as:", "Change in Volume / Change in Pressure", "Pressure / Volume", "Flow × Resistance", "Heart Rate × Stroke Volume", "How easily a vessel can stretch."],
+        ["Which factor decreases Blood Viscosity?", "Anemia (Low RBCs)", "Dehydration", "Polycythemia", "High Protein", "Thin blood flows more easily."],
+        ["Autoregulation of blood flow in the BRAIN is sensitive to:", "CO2 levels", "Oxygen levels only", "Heart rate", "Hormones", "High CO2 causes powerful vasodilation."],
+        ["The 'Blood-Brain Barrier' is NOT found in the:", "Hypothalamus", "Cerebral cortex", "Cerebellum", "Pons", "Allows the brain to sense blood chemistry."],
+        ["In the fetus, the 'Ductus Venosus' bypasses the:", "Liver", "Lungs", "Heart", "Kidneys", "Shunts blood to the IVC."],
+        ["In the fetus, the 'Foramen Ovale' bypasses the:", "Lungs", "Liver", "Brain", "Placenta", "Shunts blood from Right to Left atrium."],
+        ["At birth, the 'Ductus Arteriosus' closes due to:", "Increased Oxygen and decreased Prostaglandins", "Lower BP", "Crying", "Milk", "Becomes the ligamentum arteriosum."],
+        ["The first heart sound (S1) occurs at the beginning of:", "Ventricular Systole", "Ventricular Diastole", "Atrial Systole", "Ejection", "Isovolumetric contraction phase."],
+        ["Total Peripheral Resistance (TPR) increases during:", "Vasoconstriction", "Vasodilation", "Exercise", "Sleep", "Determined by arterioles."],
+        ["Sympathetic nerves release ______ to cause vasoconstriction.", "Norepinephrine", "Acetylcholine", "Nitric Oxide", "Histamine", "Acts on Alpha-1 adrenergic receptors."],
+        ["Nitric Oxide (NO) is a powerful local:", "Vasodilator", "Vasoconstrictor", "Inotropic agent", "Coagulant", "Produced by the endothelium."],
+        ["The 'Renin-Angiotensin System' is activated by:", "Decreased Renal Blood Flow", "High Salt Intake", "High BP", "ANP", "A long-term BP regulation mechanism."],
+        ["What is the effect of Vagal stimulation on Atrial contractility?", "Decreases it", "Increases it", "No effect", "Stops it", "Negative inotropic effect on the atria."],
+        ["The pacemaker potential (pre-potential) in SA node is due to:", "Funny Sodium Channels (If)", "Fast Sodium channels", "Potassium influx", "Chloride Efflux", "Allows the node to reach threshold automatically."],
+        ["Which ECG lead is placed on the right arm?", "RA (or Lead I negative)", "V1", "V6", "LL", "Part of Einthoven's triangle."],
+        ["The 'Mean Electrical Axis' of the heart is normally:", "Between -30 and +90 degrees", "+180 degrees", "-90 degrees", "0 degrees", "Points towards the left ventricle."],
+        ["Right Axis Deviation (RAD) may indicate:", "Right Ventricular Hypertrophy", "Left Ventricular Hypertrophy", "Pregnancy", "Obesity", "Common in chronic lung disease."],
+        ["The 'U-wave' on an ECG (if present) may indicate:", "Hypokalemia", "Hyperkalemia", "Normal finding", "Heart attack", "Follows the T-wave."],
+        ["'Sinus Arrhythmia' is a normal variation related to:", "Respiration", "Exercise", "Fever", "Pain", "Heart rate increases with inspiration."],
+        ["Blood flow to the SKIN is primarily for:", "Temperature regulation", "Nutrition", "O2 delivery", "Waste removal", "Under strong sympathetic control."],
+        ["Which organ receives the highest percentage of Cardiac Output at rest?", "Kidneys", "Liver", "Brain", "Heart", "Receives ~20-25% for filtration."],
+        ["In 'Heart Failure', the Ejection Fraction usually:", "Decreases", "Increases", "Stays normal", "Becomes zero", "Signifies the heart's inability to pump."],
+        ["'Pulse Deficit' is the difference between:", "Apical pulse and Radial pulse", "Systolic and Diastolic BP", "HR and BP", "Inspiration and Expiration", "Found in Atrial Fibrillation."],
+        ["What is the effect of Calcium channel blockers?", "Vasodilation and decreased contractility", "Vasoconstriction", "Increased HR", "Increased BP", "Used for hypertension and angina."],
+        ["Venous return is decreased by:", "Hemorrhage (Blood loss)", "Lying down", "Skeletal muscle activity", "Deep breathing", "Leads to decreased cardiac output."],
+        ["Which factor shifts the 'Oxyhemoglobin Dissociation Curve' to the RIGHT in tissues?", "High CO2, Low pH, High Temp", "Low CO2, High pH", "Cold", "Low BPG", "Facilitates O2 unloading to the cells."],
+        ["The 'Respiratory Pump' increases venous return during:", "Inspiration", "Expiration", "Apnea", "Swallowing", "Pressure in the chest becomes more negative."],
+        ["'Orthostatic Hypotension' is a drop in BP upon:", "Standing up suddenly", "Lying down", "Eating", "Exercising", "Baroreceptor reflex may be delayed."],
+        ["The primary mineralocorticoid produced by the adrenal cortex is:", "Aldosterone", "Cortisol", "ADH", "Renin", "Increases salt and water reabsorption."],
+        ["During heavy EXERCISE, Cardiac Output can increase up to:", "20-25 L/min", "5 L/min", "10 L/min", "50 L/min", "Through increases in both HR and SV."],
+        ["The 'Myogenic Theory' of autoregulation states that:", "Stretch causes constriction", "Stretch causes dilation", "Nerves control all flow", "Flow is constant", "Protecting the capillaries from high pressure."],
+        ["'Critical Closing Pressure' is the pressure at which:", "Small vessels collapse and flow stops", "Heart stops", "Aorta breaks", "Valves open", "Relevant in shock."],
+        ["Which heart sound is common in Children but may be pathological in Adults?", "S3 (Ventricular Gallop)", "S1", "S2", "S4", "Due to rapid ventricular filling."],
+        ["The 'S4' heart sound is always pathological and signifies:", "Atrial Kick against stiff ventricle", "Valve leak", "Normal rhythm", "Fast HR", "Common in hypertension/LVH."],
+        ["Which ECG segment is used as the baseline to detect ST changes?", "TP Segment", "PR Segment", "QT Interval", "RR Interval", "The electrical 'silent' period."],
+        ["The 'QT Interval' represents:", "Total time for ventricular electrical activity", "Atrial activity", "Only repolarization", "Pulse rate", "Varies with heart rate."],
+        ["Prolonged QT interval increases the risk of:", "Arrhythmias (Torsades de pointes)", "High BP", "Bradycardia", "Stronger heart", "Often caused by certain drugs or electrolyte issues."],
+        ["'Vasovagal Syncope' (Fainting) is caused by:", "Sudden high Vagal tone and Vasodilation", "High Sympathetic tone", "High Salt", "High O2", "Triggers: sight of blood, severe pain, or stress."],
+        ["The 'Double Product' (HR × Systolic BP) is an index of:", "Myocardial Oxygen Demand", "Total Blood Volume", "Kidney function", "Lung capacity", "Used in stress testing."],
+        ["Which capillary type is found in the LIVER to allow protein passage?", "Sinusoidal (Discontinuous)", "Fenestrated", "Continuous", "Tight", "Highly permeable."],
+        ["'Pulsus Alternans' (alternating strong and weak pulses) is a sign of:", "Left Ventricular Failure", "Normal heart", "Athletic heart", "Anxiety", "Indicates failing myocardium."],
+        ["Atrial Fibrillation (AFib) results in the loss of:", "Atrial Kick (final 20% filling)", "All ventricular filling", "Heart beat", "Pulse", "The 'P-wave' disappears on ECG."],
+        ["The 'PR Interval' is normally between:", "0.12 - 0.20 seconds", "0.04 - 0.10s", "0.30 - 0.40s", "1.0s", "Time from atrial start to ventricular start."],
+        ["Vagal escape refers to:", "Ventricles starting to beat if SA node stops", "Heart stopping forever", "Atria beating faster", "None", "Purkinje system takes over as latent pacemaker."],
+        ["In 'Aortic Stenosis', the heart murmur is heard during:", "Systole (Ejection)", "Diastole (Filling)", "Both", "None", "Crescendo-decrescendo murmur."],
+        ["In 'Mitral Regurgitation', the murmur is heard during:", "Systole", "Diastole", "After S2", "None", "Holosystolic murmur."],
+        ["The 'Coronary flow' occurs primarily during:", "Diastole", "Systole", "Ejection", "Exercise only", "Ventricle muscle is relaxed, allowing blood into the tissue."],
+        ["'Active Hyperemia' means:", "Increased flow due to metabolic activity", "Decreased flow", "Flow due to nerves", "Flow due to gravity", "Occurs in heart, brain, and skeletal muscle."],
+        ["What is the 'Functional Syncytium' of the heart?", "Gap junctions allowing unified contraction", "Separated cells", "Valves", "Nerves", "Heart muscle acts as a single unit."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Physio-Insight:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Magnificent, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Cardiac Physiologist 🩺" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

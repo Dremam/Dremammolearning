@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Renal System 100Q Exam | Made by Emam</title>
+    <style>
+        :root { --primary: #1a252f; --accent: #3498db; --success: #27ae60; --danger: #e74c3c; --bg: #f0f2f5; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; color: #333; }
+        .container { max-width: 850px; margin: 20px auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); padding-bottom: 80px; }
+        .header { position: sticky; top: 0; background: white; padding: 15px 0; border-bottom: 4px solid var(--accent); z-index: 1000; margin-bottom: 20px; }
+        .emam-badge { background: var(--primary); color: white; padding: 5px 12px; border-radius: 5px; font-weight: bold; font-size: 0.9em; }
+        .progress-bar { height: 10px; background: #eee; border-radius: 5px; margin-top: 10px; overflow: hidden; }
+        #progress { height: 100%; background: var(--accent); width: 0%; transition: 0.4s; }
+        .q-block { border: 1px solid #eee; padding: 20px; margin-bottom: 20px; border-radius: 10px; background: #fff; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: var(--primary); margin-bottom: 15px; display: block; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 2px solid #f8f9fa; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+        .option:hover { border-color: var(--accent); background: #f1f9ff; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; }
+        .wrong { background: #f8d7da !important; border-color: var(--danger) !important; color: #721c24; }
+        .explanation { display: none; margin-top: 10px; padding: 10px; background: #eef7fd; border-radius: 5px; font-size: 0.9em; border-left: 4px solid var(--accent); }
+        .footer-fixed { position: fixed; bottom: 0; width: 100%; background: var(--primary); color: white; text-align: center; padding: 15px 0; font-weight: bold; z-index: 2000; }
+        .disabled { pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<div class="footer-fixed">Made by Emam - Comprehensive 100Q Edition</div>
+
+<div class="container">
+    <div class="header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h1 style="margin:0; font-size: 1.4em;">Renal Anatomy 100Q Exam</h1>
+            <span class="emam-badge">EMAM SYSTEM</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.9em; font-weight: bold;">
+            <span>Score: <span id="score">0</span> / 100</span>
+            <span>Progress: <span id="percent">0</span>%</span>
+        </div>
+        <div class="progress-bar"><div id="progress"></div></div>
+    </div>
+
+    <div id="quiz-content"></div>
+</div>
+
+<script>
+    const questions = [
+        // 1-10: Position & Basic Relations
+        { q: "The kidneys are described as being:", a: "Intraperitoneal", b: "Retroperitoneal", c: "Subperitoneal", d: "Mesoperitoneal", ans: "b", e: "The kidneys lie on the posterior abdominal wall behind the peritoneum." },
+        { q: "The right kidney is usually lower than the left because of the:", a: "Spleen", b: "Stomach", c: "Liver", d: "Duodenum", ans: "c", e: "The large right lobe of the liver pushes the right kidney down." },
+        { q: "In the supine position, the kidneys typically extend from:", a: "T10-L1", b: "T12-L3", c: "L1-L4", d: "T11-L2", ans: "b", e: "Standard vertebral level is T12 to L3." },
+        { q: "The hilum of the kidney is located at its:", a: "Lateral border", b: "Superior pole", c: "Medial border", d: "Inferior pole", ans: "c", e: "The medial concave border features the hilum for vessels and ureter." },
+        { q: "Which muscle lies immediately posterior to the kidney?", a: "Rectus abdominis", b: "Psoas major", c: "Internal oblique", d: "Pectoralis", ans: "b", e: "Psoas major and quadratus lumborum form the posterior bed." },
+        { q: "The renal fascia is also known as:", a: "Buck's fascia", b: "Gerota's fascia", c: "Scarpa's fascia", d: "Colles' fascia", ans: "b", e: "Gerota's fascia encloses the kidney and perirenal fat." },
+        { q: "Which layer is in direct contact with the kidney surface?", a: "Perirenal fat", b: "Renal fascia", c: "Fibrous capsule", d: "Pararenal fat", ans: "c", e: "The fibrous capsule is tightly adherent to the cortex." },
+        { q: "The left kidney's superior pole is typically related to the:", a: "11th and 12th ribs", b: "10th rib", c: "9th rib", d: "Diaphragm only", ans: "a", e: "Due to its higher position, it relates to the 11th and 12th ribs." },
+        { q: "What structure is anterior to the right kidney's hilum?", a: "Stomach", b: "2nd part of duodenum", c: "Spleen", d: "Tail of pancreas", ans: "b", e: "The descending duodenum is a key anterior relation on the right." },
+        { q: "The left kidney relates anteriorly to which organ?", a: "Liver", b: "Gallbladder", c: "Stomach", d: "Appendix", ans: "c", e: "Stomach, spleen, and pancreas relate to the left kidney." },
+
+        // 11-20: Blood Supply & Segmental Arteries
+        { q: "The renal artery arises from the aorta at the level of:", a: "T12", b: "L1-L2", c: "L4", d: "L5", ans: "b", e: "Just below the origin of the superior mesenteric artery." },
+        { q: "How many segmental arteries are in a typical kidney?", a: "3", b: "4", c: "5", d: "6", ans: "c", e: "Five: Apical, Upper, Middle, Lower, and Posterior." },
+        { q: "Which segmental artery is the only one passing behind the renal pelvis?", a: "Apical", b: "Superior", c: "Posterior", d: "Inferior", ans: "c", e: "The posterior segmental branch travels behind the pelvis." },
+        { q: "Segmental arteries are considered:", a: "Anastomosing arteries", b: "End arteries", c: "Collateral arteries", d: "Venous bypasses", ans: "b", e: "Blockage leads to infarction as they do not communicate." },
+        { q: "The left renal vein crosses between which two structures?", a: "Aorta and SMA", b: "SMA and IMA", c: "Celiac and SMA", d: "IVC and Aorta", ans: "a", e: "Nutcracker syndrome involves this specific site." },
+        { q: "The right renal artery passes _____ to the IVC.", a: "Anterior", b: "Posterior", c: "Superior", d: "Lateral", ans: "b", e: "It must cross behind the IVC to reach the right side." },
+        { q: "Which vein drains the left gonad?", a: "IVC", b: "Left renal vein", c: "Splenic vein", d: "Portal vein", ans: "b", e: "The left gonadal and suprarenal veins drain into the renal vein." },
+        { q: "Vasa recta arise from which vessels?", a: "Arcuate arteries", b: "Efferent arterioles", c: "Interlobular arteries", d: "Afferent arterioles", ans: "b", e: "They supply the medullary pyramids." },
+        { q: "The standard order of structures in the hilum (Ant to Post) is:", a: "A-V-U", b: "V-A-U", c: "U-A-V", d: "V-U-A", ans: "b", e: "Vein, Artery, Ureter." },
+        { q: "Renal veins drain directly into the:", a: "Portal vein", b: "Inferior Vena Cava", c: "Superior Vena Cava", d: "Azygos vein", ans: "b", e: "They empty into the IVC at L1-L2." },
+
+        // 21-30: Lymphatics & Nerves
+        { q: "Lymph from the kidney drains to which nodes?", a: "Internal iliac", b: "Para-aortic (Lateral aortic)", c: "Celiac", d: "Inguinal", ans: "b", e: "Drainage follows the renal artery to the aortic origin." },
+        { q: "Sympathetic supply to the kidney is from:", a: "T5-T9", b: "T10-L1", c: "S2-S4", d: "Vagus nerve", ans: "b", e: "Via the least splanchnic and lumbar splanchnic nerves." },
+        { q: "Referred pain for the kidney is felt in the:", a: "Umbilicus", b: "Loin/T12 dermatome", c: "Shoulder", d: "Mid-back", ans: "b", e: "Pain is typically felt in the flank/loin." },
+        { q: "The renal plexus is primarily:", a: "Somatosensory", b: "Autonomic", c: "Motor", d: "Skeletal", ans: "b", e: "It contains sympathetic and parasympathetic fibers." },
+        { q: "Parasympathetic supply to the kidney comes from the:", a: "Pelvic splanchnic", b: "Vagus nerve", c: "Phrenic nerve", d: "Obturator nerve", ans: "b", e: "Vagus contributes to the renal plexus." },
+        { q: "Pain from a ureteric stone 'loin to groin' involves:", a: "T5", b: "T11-L2", c: "L5-S1", d: "C3-C4", ans: "b", e: "Afferent fibers follow sympathetics to these levels." },
+        { q: "Lymph from the middle part of the ureter drains to:", a: "Para-aortic nodes", b: "Common iliac nodes", c: "Internal iliac nodes", d: "Inguinal nodes", ans: "b", e: "Drainage follows the iliac vessels." },
+        { q: "The nerve passing anterior to the psoas near the kidney is the:", a: "Femoral", b: "Genitofemoral", c: "Obturator", d: "Sciatic", ans: "b", e: "It is often seen during renal surgery." },
+        { q: "Nerve supply to the bladder is via the:", a: "Lumbar plexus", b: "Inferior hypogastric plexus", c: "Celiac plexus", d: "Brachial plexus", ans: "b", e: "The pelvic plexus supplies pelvic viscera." },
+        { q: "Which nerve supplies voluntary control to the external sphincter?", a: "Vagus", b: "Pudendal", c: "Obturator", d: "Hypogastric", ans: "b", e: "Pudendal nerve (S2-S4) is somatic." },
+
+        // 31-40: Internal Anatomy (Cortex/Medulla)
+        { q: "The renal columns are also known as:", a: "Bertin's columns", b: "Bowman's columns", c: "Henle's columns", d: "Malpighi's columns", ans: "a", e: "Extensions of cortex between pyramids." },
+        { q: "Which structure forms the apex of the renal pyramid?", a: "Calyx", b: "Papilla", c: "Cortex", d: "Pelvis", ans: "b", e: "The papilla drains into the minor calyx." },
+        { q: "The renal sinus contains all EXCEPT:", a: "Fat", b: "Calyces", c: "Glomeruli", d: "Renal artery branches", ans: "c", e: "Glomeruli are in the cortex." },
+        { q: "How many major calyces are typically in a kidney?", a: "1", b: "2-3", c: "8-12", d: "20", ans: "b", e: "Usually 2-3 major calyces join to form the pelvis." },
+        { q: "The functional unit of the kidney is the:", a: "Calyx", b: "Nephron", c: "Pyramid", d: "Glomerulus only", ans: "b", e: "Nephron includes the corpuscle and tubule." },
+        { q: "Which part of the nephron is located in the medulla?", a: "Glomerulus", b: "Loop of Henle", c: "Proximal tubule", d: "Distal tubule", ans: "b", e: "Loops and collecting ducts descend into the medulla." },
+        { q: "Medullary pyramids are separated by:", a: "Renal pelvis", b: "Renal columns", c: "Renal capsule", d: "Ureters", ans: "b", e: "Cortical tissue separating the pyramids." },
+        { q: "The renal pelvis narrows to become the:", a: "Major calyx", b: "Ureter", c: "Urethra", d: "Bladder", ans: "b", e: "This junction is the first site of constriction." },
+        { q: "Filtration occurs in the:", a: "Medulla", b: "Renal corpuscle", c: "Collecting duct", d: "Minor calyx", ans: "b", e: "Comprised of the glomerulus and Bowman's capsule." },
+        { q: "Podocytes are found in the:", a: "Proximal tubule", b: "Visceral layer of Bowman's capsule", c: "Loop of Henle", d: "Ureter", ans: "b", e: "They are part of the filtration barrier." },
+
+        // 41-50: Ureter Details
+        { q: "The ureter is roughly how long?", a: "10cm", b: "25cm", c: "50cm", d: "1 meter", ans: "b", e: "Approximately 10 inches or 25 cm." },
+        { q: "The ureter enters the pelvis by crossing the:", a: "Bifurcation of common iliac", b: "Inguinal ligament", c: "Pubic symphysis", d: "Neck of femur", ans: "a", e: "Key anatomical landmark at the pelvic brim." },
+        { q: "Ureteric peristalsis moves urine from:", a: "Bladder to kidney", b: "Kidney to bladder", c: "Urethra to bladder", d: "Lungs to kidney", ans: "b", e: "Unidirectional muscular contraction." },
+        { q: "The narrowest part of the ureter is at its:", a: "Origin", b: "Crossing of iliacs", c: "Entry into bladder", d: "Midpoint", ans: "c", e: "The intramural part is the narrowest." },
+        { q: "In the male, the ureter is crossed by the:", a: "Uterine artery", b: "Ductus (Vas) deferens", c: "Prostate", d: "Testis", ans: "b", e: "Vas deferens crosses superior to the ureter." },
+        { q: "The 'water under the bridge' describes the ureter and:", a: "Uterine artery", b: "Ovarian artery", c: "Vaginal artery", d: "Aorta", ans: "a", e: "Ureter passes inferior to the uterine artery." },
+        { q: "The ureter lies anterior to which muscle?", a: "Rectus abdominis", b: "Psoas major", c: "Diaphragm", d: "Gluteus", ans: "b", e: "It descends along the psoas fascia." },
+        { q: "Blood supply to the lower ureter is from:", a: "Renal artery", b: "Vesical arteries", c: "Celiac trunk", d: "Splenic artery", ans: "b", e: "Branches from internal iliac/vesical vessels." },
+        { q: "Ureteric pain is often intermittent because of:", a: "Breathing", b: "Peristaltic waves", c: "Walking", d: "Heartbeat", ans: "b", e: "The stone stretches the wall during contraction waves." },
+        { q: "The ureter is _____ to the peritoneum.", a: "Anterior", b: "Posterior (Retroperitoneal)", c: "Inside", d: "Superior", ans: "b", e: "It remains retroperitoneal throughout its course." },
+
+        // 51-60: Urinary Bladder
+        { q: "The empty bladder is located in the:", a: "Abdomen", b: "True pelvis", c: "Scrotum", d: "Thorax", ans: "b", e: "It rises into the abdomen only when full." },
+        { q: "The smooth triangular area in the bladder base is the:", a: "Apex", b: "Trigone", c: "Fundus", d: "Neck", ans: "b", e: "Defined by the two ureteric and one urethral orifice." },
+        { q: "The muscle of the bladder wall is the:", a: "Masseter", b: "Detrusor", c: "Sartorius", d: "Gracilis", ans: "b", e: "Smooth muscle arranged in bundles." },
+        { q: "The apex of the bladder points toward the:", a: "Rectum", b: "Pubic symphysis", c: "Sacrum", d: "Liver", ans: "b", e: "Connected to the umbilicus by the median umbilical ligament." },
+        { q: "The bladder base is related posteriorly in females to the:", a: "Prostate", b: "Vagina and cervix", c: "Rectum only", d: "Liver", ans: "b", e: "The vagina lies between the bladder and rectum." },
+        { q: "The most fixed part of the bladder is the:", a: "Apex", b: "Neck", c: "Superior surface", d: "Body", ans: "b", e: "Resting on the prostate (males) or pelvic fascia (females)." },
+        { q: "Capacity of a normal adult bladder is roughly:", a: "50ml", b: "500ml", c: "5 Liters", d: "10 Liters", ans: "b", e: "Urge to void usually occurs at 200-300ml." },
+        { q: "Sympathetic supply to the bladder causes:", a: "Contraction", b: "Inhibition of detrusor and contraction of internal sphincter", c: "Emptying", d: "Voiding", ans: "b", e: "Promotes urine storage." },
+        { q: "The internal urethral sphincter is:", a: "Voluntary", b: "Involuntary", c: "Striated", d: "Absent in males", ans: "b", e: "Smooth muscle at the bladder neck." },
+        { q: "Lymph from the bladder primarily drains to:", a: "Inguinal nodes", b: "Internal and External iliac nodes", c: "Para-aortic nodes", d: "Axillary nodes", ans: "b", e: "Standard pelvic drainage." },
+
+        // 61-70: Male & Female Urethra
+        { q: "Length of the female urethra is roughly:", a: "4cm", b: "20cm", c: "40cm", d: "1cm", ans: "a", e: "Short length increases UTI risk." },
+        { q: "The male urethra is roughly how long?", a: "4cm", b: "20cm", c: "50cm", d: "1cm", ans: "b", e: "Extends from bladder to glans." },
+        { q: "The widest and most dilatable part of the male urethra is:", a: "Pre-prostatic", b: "Prostatic", c: "Membranous", d: "Spongy", ans: "b", e: "Location of ejaculatory duct openings." },
+        { q: "The narrowest part of the male urethra is at the:", a: "Prostate", b: "External meatus", c: "Bulb", d: "Bladder neck", ans: "b", e: "Specifically the external urethral orifice." },
+        { q: "Which part of the male urethra passes through the urogenital diaphragm?", a: "Prostatic", b: "Membranous", c: "Spongy", d: "Navicular", ans: "b", e: "Surrounded by the external urethral sphincter." },
+        { q: "The spongy urethra is located within the:", a: "Corpus cavernosum", b: "Corpus spongiosum", c: "Prostate", d: "Scrotum", ans: "b", e: "Part of the erectile tissue." },
+        { q: "The female urethra opens between the:", a: "Anus and vagina", b: "Clitoris and vaginal orifice", c: "Labia majora and thighs", d: "None", ans: "b", e: "Located in the vestibule." },
+        { q: "Skene's glands are related to the:", a: "Male urethra", b: "Female urethra", c: "Kidney", d: "Ureter", ans: "b", e: "Paraurethral glands in females." },
+        { q: "The external urethral sphincter is under _____ control.", a: "Involuntary", b: "Voluntary (Somatic)", c: "Autonomic", d: "Sympathetic", ans: "b", e: "Supplied by the pudendal nerve." },
+        { q: "The navicular fossa is a dilation in the:", a: "Prostatic urethra", b: "Glans penis part of the urethra", c: "Membranous urethra", d: "Bladder", ans: "b", e: "Near the external meatus." },
+
+        // 71-80: Clinical Correlations
+        { q: "Staghorn calculi occupy the:", a: "Bladder", b: "Renal pelvis and calyces", c: "Urethra", d: "Ureter only", ans: "b", e: "Take the shape of the collecting system." },
+        { q: "Hydronephrosis is caused by:", a: "Excess water intake", b: "Obstruction of urine flow", c: "Too much salt", d: "Exercise", ans: "b", e: "Causes dilation of the pelvis and calyces." },
+        { q: "The 'Nutcracker Syndrome' compresses which vein?", a: "Right renal", b: "Left renal", c: "Portal", d: "Splenic", ans: "b", e: "Between SMA and Aorta." },
+        { q: "Polycystic kidney disease is:", a: "Always infectious", b: "Often genetic", c: "Caused by stones", d: "A type of cancer", ans: "b", e: "Characterized by multiple fluid-filled cysts." },
+        { q: "Which kidney is easier to palpate?", a: "Left", b: "Right", c: "Both equally", d: "Neither", ans: "b", e: "Because it sits lower due to the liver." },
+        { q: "Pain from a bladder infection is often felt in the:", a: "Shoulder", b: "Suprapubic region", c: "Lungs", d: "Foot", ans: "b", e: "Directly over the bladder position." },
+        { q: "Ectopic kidney is most often found in the:", a: "Thorax", b: "Pelvis", c: "Shoulder", d: "Leg", ans: "b", e: "Failure of the kidney to ascend." },
+        { q: "The most common site for a kidney stone to lodge is:", a: "Mid-ureter", b: "Ureteropelvic or Vesicoureteric junction", c: "Renal artery", d: "Aorta", ans: "b", e: "Areas of natural narrowing." },
+        { q: "Renal failure leads to buildup of:", a: "Oxygen", b: "Urea and Creatinine", c: "Glucose", d: "Vitamin C", ans: "b", e: "Nitrogenous waste products." },
+        { q: "Dialysis performs the job of the:", a: "Heart", b: "Kidneys", c: "Stomach", d: "Lungs", ans: "b", e: "Artificial filtration of blood." },
+
+        // 81-90: Embryology & Variations
+        { q: "The definitive kidney develops from the:", a: "Pronephros", b: "Metanephros", c: "Mesonephros", d: "Ectoderm", ans: "b", e: "Third stage of renal development." },
+        { q: "Horseshoe kidney is trapped by the:", a: "Celiac trunk", b: "Inferior mesenteric artery", c: "SMA", d: "Renal artery", ans: "b", e: "The IMA blocks its ascent." },
+        { q: "Accessory renal arteries enter the:", a: "Hilum", b: "Poles (usually lower)", c: "Ureter", d: "Bladder", ans: "b", e: "Remnants of embryonic vessels." },
+        { q: "The urachus is a remnant of the:", a: "Aorta", b: "Allantois", c: "Gut", d: "Notochord", ans: "b", e: "Connects bladder to umbilicus." },
+        { q: "The ureteric bud gives rise to the:", a: "Glomerulus", b: "Collecting system (calyces/pelvis/ureter)", c: "Proximal tubule", d: "Adrenal gland", ans: "b", e: "Branching creates the drainage system." },
+        { q: "Potter's syndrome is associated with:", a: "Renal agenesis", b: "Excess kidneys", c: "Big kidneys", d: "Small bladder", ans: "a", e: "Lack of amniotic fluid due to no urine production." },
+        { q: "The kidney 'ascends' from the pelvis to the abdomen.", a: "True", b: "False", c: "Only in males", d: "Only in females", ans: "a", e: "Standard developmental process." },
+        { q: "Bifid ureter is caused by:", a: "Early division of ureteric bud", b: "Twisted gut", c: "Extra heart", d: "Infection", ans: "a", e: "Partial duplication of the system." },
+        { q: "Kidneys are derived from which germ layer?", a: "Ectoderm", b: "Intermediate Mesoderm", c: "Endoderm", d: "Neural crest", ans: "b", e: "Source of most urogenital structures." },
+        { q: "The trigone of the bladder is unique in its embryology.", a: "True", b: "False", c: "None", d: "None", ans: "a", e: "Derived from mesonephric ducts (mesoderm), unlike the endodermal bladder." },
+
+        // 91-100: Miscellaneous Snell/BRS facts
+        { q: "The renal fascia's anterior layer is also called:", a: "Zuckerkandl", b: "Gerota", c: "Scarpa", d: "Buck", ans: "b", e: "Often used interchangeably with the whole fascia." },
+        { q: "The 'renal bed' includes which nerve?", a: "Optic", b: "Subcostal (T12)", c: "Radial", d: "Ulnar", ans: "b", e: "T12, iliohypogastric, and ilioinguinal nerves lie behind the kidney." },
+        { q: "Floating kidney is also called:", a: "Hydronephrosis", b: "Nephroptosis", c: "Agenesis", d: "Stones", ans: "b", e: "Due to excessive mobility." },
+        { q: "Renal transplantation usually places the kidney in the:", a: "Neck", b: "Iliac fossa", c: "Chest", d: "Original position", ans: "b", e: "Connected to iliac vessels." },
+        { q: "Which part of the bladder is covered by peritoneum?", a: "Base", b: "Superior surface", c: "Neck", d: "Trigone", ans: "b", e: "Standard pelvic organ arrangement." },
+        { q: "In the female, the bladder neck relates to the:", a: "Prostate", b: "Urogenital diaphragm", c: "Liver", d: "Stomach", ans: "b", e: "Sits on the pelvic floor." },
+        { q: "The internal urethral orifice is at the _____ of the trigone.", a: "Apex (inferior)", b: "Base (superior)", c: "Center", d: "Top", ans: "a", e: "Lowest point of the bladder cavity." },
+        { q: "Renal capsules are composed of:", a: "Epithelium", b: "Dense fibrous connective tissue", c: "Muscle", d: "Bone", ans: "b", e: "Providing structural support." },
+        { q: "The 'Nutcracker' effect can cause _____ in males.", a: "Headache", b: "Varicocele", c: "Leg pain", d: "Cough", ans: "b", e: "Due to backup in the left testicular vein." },
+        { q: "Total number of pyramids per kidney is roughly:", a: "1", b: "8-18", c: "100", d: "1 million", ans: "b", e: "Representing the medullary lobes." }
+    ];
+
+    const quizBox = document.getElementById('quiz-content');
+    let score = 0;
+    let answered = 0;
+
+    questions.forEach((data, i) => {
+        const div = document.createElement('div');
+        div.className = 'q-block';
+        div.id = `q-${i}`;
+        div.innerHTML = `
+            <span class="question-text">${i+1}. ${data.q}</span>
+            <div class="option" onclick="check(${i}, 'a', this)">A) ${data.a}</div>
+            <div class="option" onclick="check(${i}, 'b', this)">B) ${data.b}</div>
+            <div class="option" onclick="check(${i}, 'c', this)">C) ${data.c}</div>
+            <div class="option" onclick="check(${i}, 'd', this)">D) ${data.d}</div>
+            <div class="explanation" id="exp-${i}"><b>Source Explanation:</b> ${data.e}</div>
+        `;
+        quizBox.appendChild(div);
+    });
+
+    window.check = (idx, choice, el) => {
+        const q = questions[idx];
+        const block = document.getElementById(`q-${idx}`);
+        const exp = document.getElementById(`exp-${idx}`);
+        
+        if(block.classList.contains('disabled')) return;
+
+        answered++;
+        block.classList.add('disabled');
+        exp.style.display = 'block';
+
+        if(choice === q.ans) {
+            score++;
+            el.classList.add('correct');
+        } else {
+            el.classList.add('wrong');
+            const opts = block.querySelectorAll('.option');
+            opts.forEach(opt => {
+                if(opt.innerText.toLowerCase().startsWith(q.ans + ")")) opt.classList.add('correct');
+            });
+        }
+
+        document.getElementById('score').innerText = score;
+        const p = Math.round((answered/100)*100);
+        document.getElementById('percent').innerText = p;
+        document.getElementById('progress').style.width = p + '%';
+    }
+</script>
+</body>
+</html>

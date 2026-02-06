@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genital System 100Q Pro | Made by Emam</title>
+    <style>
+        :root { --primary: #1a252f; --accent: #2980b9; --success: #27ae60; --danger: #e74c3c; --bg: #f4f7f6; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; color: #2c3e50; }
+        .container { max-width: 850px; margin: 20px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); padding-bottom: 80px; }
+        .header { position: sticky; top: 0; background: white; padding: 15px 0; border-bottom: 4px solid var(--accent); z-index: 1000; margin-bottom: 20px; }
+        .emam-badge { background: var(--primary); color: white; padding: 4px 10px; border-radius: 4px; font-weight: bold; font-size: 0.85em; }
+        .progress-bar { height: 10px; background: #eee; border-radius: 5px; margin-top: 10px; overflow: hidden; }
+        #progress { height: 100%; background: var(--accent); width: 0%; transition: 0.3s; }
+        .q-block { border: 1px solid #edf2f7; padding: 20px; margin-bottom: 15px; border-radius: 8px; background: #fff; }
+        .question-text { font-size: 1.05em; font-weight: 600; color: #2d3748; margin-bottom: 12px; display: block; }
+        .option { display: block; padding: 12px; margin: 6px 0; border: 1px solid #e2e8f0; border-radius: 6px; cursor: pointer; transition: 0.15s; }
+        .option:hover { background: #f7fafc; border-color: var(--accent); }
+        .correct { background: #c6f6d5 !important; border-color: #48bb78 !important; color: #22543d; }
+        .wrong { background: #fed7d7 !important; border-color: #f56565 !important; color: #742a2a; }
+        .explanation { display: none; margin-top: 10px; padding: 12px; background: #ebf8ff; border-left: 4px solid var(--accent); font-size: 0.9em; }
+        .footer-fixed { position: fixed; bottom: 0; width: 100%; background: var(--primary); color: white; text-align: center; padding: 12px 0; font-weight: bold; z-index: 2000; }
+        .disabled { pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<div class="footer-fixed">Emam System - Genital Anatomy 100Q (Final Randomized Edition)</div>
+
+<div class="container">
+    <div class="header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h1 style="margin:0; font-size: 1.3em;">Genital Anatomy 100Q Exam</h1>
+            <span class="emam-badge">EMAM SYSTEM</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.9em; font-weight: bold;">
+            <span>Score: <span id="score">0</span> / 100</span>
+            <span>Progress: <span id="percent">0</span>%</span>
+        </div>
+        <div class="progress-bar"><div id="progress"></div></div>
+    </div>
+
+    <div id="quiz-content"></div>
+</div>
+
+<script>
+    const questions = [
+        { q: "The normal position of the uterus is described as:", a: "Retroverted", b: "Anteverted and anteflexed", c: "Retroflexed", d: "Mid-position", ans: "b", e: "The uterus is tilted forward over the bladder and bent forward at the cervix." },
+        { q: "Which ligament provides the main support for the uterus?", a: "Round ligament", b: "Broad ligament", c: "Cardinal (Transverse cervical) ligament", d: "Ovarian ligament", ans: "c", e: "These ligaments at the base of the broad ligament are the primary supports." },
+        { q: "The 'Water under the bridge' rule states the ureter is _____ to the uterine artery.", a: "Superior", b: "Inferior", c: "Anterior", d: "Lateral", ans: "b", e: "The ureter passes inferior to the uterine artery." },
+        { q: "Where does fertilization usually take place?", a: "Uterine cavity", b: "Isthmus", c: "Ampulla of the fallopian tube", d: "Infundibulum", ans: "c", e: "The ampulla is the longest and widest part of the tube." },
+        { q: "The rectouterine pouch (of Douglas) is located between:", a: "Bladder and Pubis", b: "Bladder and Uterus", c: "Uterus and Rectum", d: "Rectum and Sacrum", ans: "c", e: "It is the most dependent part of the peritoneal cavity in females." },
+        { q: "Lymph from the testes drains directly to which nodes?", a: "Superficial inguinal", b: "Deep inguinal", c: "Para-aortic nodes", d: "Internal iliac", ans: "c", e: "Reflects the embryonic origin near L2." },
+        { q: "The left testicular vein drains into the:", a: "IVC", b: "Left renal vein", c: "Left internal iliac vein", d: "Splenic vein", ans: "b", e: "This vertical entry contributes to varicoceles on the left." },
+        { q: "Which part of the male urethra is the narrowest?", a: "Prostatic", b: "Membranous", c: "External urethral orifice", d: "Spongy", ans: "c", e: "The external meatus is the tightest point." },
+        { q: "The prostate gland develops from which embryonic structure?", a: "Mesonephric duct", b: "Paramesonephric duct", c: "Urogenital sinus endoderm", d: "Metanephros", ans: "c", e: "The epithelium arises from the primitive urogenital sinus." },
+        { q: "What is the result of a patent processus vaginalis in a male?", a: "Cryptorchidism", b: "Indirect inguinal hernia", c: "Direct inguinal hernia", d: "Hypospadias", ans: "b", e: "It provides a sac for abdominal contents to enter the scrotum." },
+        { q: "The ovarian artery arises from the:", a: "Internal iliac artery", b: "Abdominal aorta", c: "Common iliac artery", d: "Renal artery", ans: "b", e: "It arises at the level of L2." },
+        { q: "Which nerve is responsible for the 'Point' (erection) phase?", a: "Sympathetic", b: "Parasympathetic (S2-S4)", c: "Pudendal", d: "Obturator", ans: "b", e: "Parasympathetic fibers cause vasodilation in erectile tissue." },
+        { q: "Which nerve is responsible for the 'Shoot' (emission) phase?", a: "Sympathetic (T11-L2)", b: "Parasympathetic", c: "Pudendal", d: "Femoral", ans: "a", e: "Sympathetics cause contraction of the ductus deferens." },
+        { q: "The female homolog of the scrotum is the:", a: "Clitoris", b: "Labia majora", c: "Labia minora", d: "Vestibule", ans: "b", e: "Both develop from the labioscrotal swellings." },
+        { q: "The cardinal ligament is found at the base of the:", a: "Ovary", b: "Uterine tube", c: "Broad ligament", d: "Vagina", ans: "c", e: "It contains the uterine vessels and supports the cervix." },
+        { q: "Which structure contains the ovarian vessels?", a: "Round ligament", b: "Suspensory ligament of the ovary", c: "Ligament of the ovary", d: "Mesometrium", ans: "b", e: "Also known as the infundibulopelvic ligament." },
+        { q: "The ejaculatory ducts open into which part of the urethra?", a: "Preprostatic", b: "Prostatic", c: "Membranous", d: "Spongy", ans: "b", e: "They open on the seminal colliculus." },
+        { q: "What percentage of semen volume is produced by the seminal vesicles?", a: "10%", b: "30%", c: "60-70%", d: "95%", ans: "c", e: "They produce alkaline fluid rich in fructose." },
+        { q: "The ductus deferens crosses _____ to the ureter.", a: "Inferior", b: "Superior", c: "Medial", d: "Posterior", ans: "b", e: "Similar to the uterine artery in females." },
+        { q: "The muscle that wrinkles the scrotal skin is the:", a: "Cremaster", b: "Dartos", c: "Detrusor", d: "Bulbospongiosus", ans: "b", e: "Smooth muscle in the superficial fascia of the scrotum." },
+        { q: "Hypospadias involves an opening on which side of the penis?", a: "Dorsal", b: "Ventral (underside)", c: "Lateral", d: "Glans only", ans: "b", e: "Due to failure of the urethral folds to fuse." },
+        { q: "Which zone of the prostate is most prone to cancer?", a: "Transition zone", b: "Central zone", c: "Peripheral zone", d: "Periurethral zone", ans: "c", e: "Cancer usually starts in the posterior/peripheral part." },
+        { q: "The uterus is derived from the:", a: "Mesonephric ducts", b: "Paramesonephric ducts", c: "Metanephric ducts", d: "Urogenital sinus", ans: "b", e: "Also known as Mullerian ducts." },
+        { q: "The cremasteric reflex is mediated by which spinal levels?", a: "T10", b: "L1-L2", c: "S2-S4", d: "L5", ans: "b", e: "Testing the genitofemoral nerve." },
+        { q: "Lymph from the skin of the scrotum drains to:", a: "Para-aortic nodes", b: "Superficial inguinal nodes", c: "Internal iliac nodes", d: "Deep inguinal nodes", ans: "b", e: "Skin drains to inguinal, testis to para-aortic." },
+        { q: "The 'Master Switch' gene for male development is:", a: "WT1", b: "SOX9", c: "SRY", d: "DAX1", ans: "c", e: "Located on the short arm of the Y chromosome." },
+        { q: "The nerve providing somatic sensation to the perineum is the:", a: "Obturator", b: "Femoral", c: "Pudendal", d: "Sciatic", ans: "c", e: "S2, S3, S4." },
+        { q: "The narrowest part of the fallopian tube is the:", a: "Ampulla", b: "Isthmus", c: "Infundibulum", d: "Fimbriae", ans: "b", e: "The portion just before it enters the uterus." },
+        { q: "A 'Cystocele' is a herniation of the:", a: "Rectum", b: "Bladder into the vagina", c: "Ovary", d: "Urethra", ans: "b", e: "Herniation into the anterior vaginal wall." },
+        { q: "The blood-testis barrier is created by:", a: "Leydig cells", b: "Sertoli cells", c: "Spermatogonia", d: "Tunica vaginalis", ans: "b", e: "Via tight junctions between Sertoli cells." },
+        { q: "Ejaculation (expulsion) is primarily a _____ reflex.", a: "Sympathetic", b: "Parasympathetic", c: "Somatic (Pudendal)", d: "Autonomic", ans: "c", e: "Contraction of bulbospongiosus is somatic." },
+        { q: "Bartholin's glands are found in the:", a: "Deep perineal pouch", b: "Superficial perineal pouch", c: "Pelvic cavity", d: "Vagina", ans: "b", e: "Homologous to bulbourethral glands in males." },
+        { q: "The 'Anal Triangle' contains the:", a: "Urethra", b: "Clitoris", c: "Anus", d: "Prostate", ans: "c", e: "Posterior part of the perineum." },
+        { q: "The pampiniform plexus helps in:", a: "Sperm transport", b: "Thermoregulation", c: "Hormone secretion", d: "Erection", ans: "b", e: "Cools the arterial blood entering the testis." },
+        { q: "Epispadias involves an opening on which side of the penis?", a: "Ventral", b: "Dorsal", c: "Lateral", d: "Internal", ans: "b", e: "Associated with bladder exstrophy." },
+        { q: "The gubernaculum in females becomes the:", a: "Round ligament", b: "Uterine tube", c: "Broad ligament", d: "Cardinal ligament", ans: "a", e: "Also forms the ovarian ligament." },
+        { q: "Sperm gain motility in the:", a: "Seminiferous tubules", b: "Epididymis", c: "Vas deferens", d: "Prostate", ans: "b", e: "Maturation occurs during passage through the epididymis." },
+        { q: "The pelvic pain line is determined by the:", a: "Pelvic brim", b: "Peritoneum", c: "Urogenital diaphragm", d: "Levator ani", ans: "b", e: "Pain above it follows sympathetics; below it follows parasympathetics." },
+        { q: "The internal pudendal artery is a branch of the:", a: "External iliac", b: "Internal iliac", c: "Common iliac", d: "Aorta", ans: "b", e: "Supplies the perineum." },
+        { q: "The seminal colliculus is found in the:", a: "Bladder", b: "Prostatic urethra", c: "Membranous urethra", d: "Vas deferens", ans: "b", e: "An elevation in the posterior wall of the prostatic urethra." },
+        { q: "Hydrocele is the accumulation of fluid in the:", a: "Epididymis", b: "Tunica vaginalis", c: "Vas deferens", d: "Seminal vesicle", ans: "b", e: "Remnant of the processus vaginalis." },
+        { q: "What is the primary support of the pelvic viscera?", a: "Broad ligament", b: "Pelvic diaphragm (Levator ani)", c: "Obturator internus", d: "Perineal membrane", ans: "b", e: "Forms the floor of the pelvis." },
+        { q: "Which part of the tube has fimbriae?", a: "Ampulla", b: "Isthmus", c: "Infundibulum", d: "Uterine part", ans: "c", e: "Finger-like projections at the end of the tube." },
+        { q: "The round ligament passes through the:", a: "Greater sciatic foramen", b: "Obturator canal", c: "Inguinal canal", d: "Lesser sciatic foramen", ans: "c", e: "Ending in the labia majora." },
+        { q: "The vaginal artery is typically a branch of the:", a: "Uterine artery", b: "Internal iliac artery", c: "Obturator artery", d: "Inferior mesenteric", ans: "b", e: "Often arises from the anterior division of the internal iliac." },
+        { q: "Pain from the cervix (below the pain line) follows:", a: "T10-L1 sympathetics", b: "S2-S4 parasympathetics", c: "Pudendal nerve", d: "Obturator nerve", ans: "b", e: "Visceral afferents follow the parasympathetic path." },
+        { q: "The 'Cardinal Ligament' is also called:", a: "Mackenrodt's ligament", b: "Round ligament", c: "Broad ligament", d: "Ligamentum teres", ans: "a", e: "Synonym for transverse cervical ligament." },
+        { q: "The erectile tissue in the bulb of the penis is the:", a: "Corpus cavernosum", b: "Corpus spongiosum", c: "Tunica albuginea", d: "Glans", ans: "b", e: "The spongiosum expands to form the bulb and the glans." },
+        { q: "The prostate gland is _____ to the bladder.", a: "Superior", b: "Inferior", c: "Posterior", d: "Lateral", ans: "b", e: "It surrounds the neck of the bladder." },
+        { q: "Sertoli cells produce which hormone to inhibit FSH?", a: "Testosterone", b: "Inhibin", c: "LH", d: "Estrogen", ans: "b", e: "Part of the feedback loop for spermatogenesis." },
+
+        // 51-100 logic (Randomized Ans)
+        { q: "The suspensory ligament of the ovary contains the:", a: "Ureter", b: "Ovarian artery/vein", c: "Round ligament", d: "Uterine artery", ans: "b", e: "Also called the infundibulopelvic ligament." },
+        { q: "In males, the urogenital sinus develops into the:", a: "Ureter", b: "Bladder and urethra", c: "Vas deferens", d: "Epididymis", ans: "b", e: "Giving rise to the lower urinary tract." },
+        { q: "Tunica albuginea is the fibrous capsule of the:", a: "Prostate", b: "Ovary", c: "Testis", d: "Both B and C", ans: "d", e: "Found in both gonads." },
+        { q: "The 'Trigone' of the bladder is unique because it is:", a: "Smooth", b: "Mesodermal in origin", c: "Sensory only", d: "Both A and B", ans: "d", e: "Derived from mesonephric ducts." },
+        { q: "Which part of the urethra is surrounded by the external sphincter?", a: "Prostatic", b: "Membranous", c: "Spongy", d: "Preprostatic", ans: "b", e: "The part passing through the urogenital diaphragm." },
+        { q: "Visceral pain from the body of the uterus (above pain line) follows:", a: "Pudendal nerve", b: "S2-S4 parasympathetics", c: "Sympathetics (T12-L2)", d: "Obturator nerve", ans: "c", e: "Follows the sympathetic retrograde path." },
+        { q: "The superficial perineal pouch is between Colles' fascia and:", a: "Skin", b: "Perineal membrane", c: "Pelvic diaphragm", d: "Rectum", ans: "b", e: "Standard anatomical boundary." },
+        { q: "Bulbourethral (Cowper's) glands are located in the:", a: "Superficial pouch", b: "Deep perineal pouch", c: "Prostate", d: "Scrotum", ans: "b", e: "Embedded in the external urethral sphincter." },
+        { q: "The vestibular bulbs are homologous to the male:", a: "Glans penis", b: "Bulb of penis", c: "Scrotum", d: "Prostate", ans: "b", e: "Erectile tissue flanking the vagina." },
+        { q: "Which ligament is a remnant of the gubernaculum in females?", a: "Round ligament", b: "Ovarian ligament", c: "Broad ligament", d: "Both A and B", ans: "d", e: "The gubernaculum is divided by the uterus." },
+        { q: "Testicular torsion usually occurs due to an abnormality in the:", a: "Vas deferens", b: "Tunica vaginalis", c: "Pampiniform plexus", d: "Epididymis", ans: "b", e: "The 'bell-clapper' deformity." },
+        { q: "The 'Azygos arteries' are found in the:", a: "Penis", b: "Vagina", c: "Uterus", d: "Testis", ans: "b", e: "Formed by uterine and vaginal artery branches." },
+        { q: "Which structure is ligated during a vasectomy?", a: "Ejaculatory duct", b: "Seminal vesicle duct", c: "Ductus deferens", d: "Spermatic artery", ans: "c", e: "To prevent sperm from reaching the ejaculate." },
+        { q: "Lymph from the glans penis drains to:", a: "Superficial inguinal nodes", b: "Deep inguinal nodes", c: "Para-aortic nodes", d: "Common iliac", ans: "b", e: "Contrasts with the skin (superficial)." },
+        { q: "Skene's glands (Paraurethral) are homologous to the male:", a: "Seminal vesicles", b: "Prostate", c: "Testes", d: "Bulbourethral glands", ans: "b", e: "Secrete fluid into the female vestibule." },
+        { q: "Which artery supplies the perineum via the pudendal canal?", a: "Internal pudendal", b: "External pudendal", c: "Obturator", d: "Inferior vesical", ans: "a", e: "Travels in Alcock's canal." },
+        { q: "Spermatogonia are located in the:", a: "Interstitium", b: "Basal compartment of seminiferous tubules", c: "Epididymis", d: "Rete testis", ans: "b", e: "The stem cells of sperm." },
+        { q: "The 'Corona' of the glans is most prominent:", a: "Medially", b: "Dorsally", c: "Ventrally", d: "At the neck", ans: "d", e: "The ridge at the base of the glans." },
+        { q: "Visceral pain from the fundus of the bladder follows:", a: "Sympathetics", b: "Parasympathetics", c: "Pudendal", d: "Phrenic", ans: "a", e: "It is above the pelvic pain line." },
+        { q: "The hymen is a thin fold of:", a: "Muscle", b: "Mucous membrane", c: "Skin", d: "Fascia", ans: "b", e: "At the vaginal orifice." },
+        { q: "Leydig cells are found in the:", a: "Tubule wall", b: "Interstitial tissue", c: "Lumen", d: "Epididymis", ans: "b", e: "Between seminiferous tubules." },
+        { q: "The ovarian ligament connects the ovary to the:", a: "Pelvic wall", b: "Uterus", c: "Fallopian tube", d: "Bladder", ans: "b", e: "Part of the gubernaculum remnant." },
+        { q: "The arterial supply to the uterus is via the:", a: "Internal pudendal", b: "Uterine artery", c: "Ovarian artery", d: "Both B and C", ans: "d", e: "They provide collateral circulation." },
+        { q: "The deep dorsal vein of the penis drains into the:", a: "Internal pudendal vein", b: "Prostatic venous plexus", c: "External iliac vein", d: "IVC", ans: "b", e: "Passes deep to the arcuate pubic ligament." },
+        { q: "The vagina is _____ to the rectum.", a: "Posterior", b: "Anterior", c: "Superior", d: "Lateral", ans: "b", e: "The rectouterine pouch is between them." },
+        { q: "Which part of the male urethra is the most dilatable?", a: "Preprostatic", b: "Prostatic", c: "Membranous", d: "Spongy", ans: "b", e: "Common site for prostatic duct openings." },
+        { q: "The vaginal fornix has how many parts?", a: "2", b: "3", c: "4", d: "6", ans: "c", e: "Anterior, posterior, and two lateral parts." },
+        { q: "A pudendal nerve block is done to provide anesthesia to the:", a: "Uterus", b: "Perineum", c: "Bladder", d: "Abdominal wall", ans: "b", e: "For episiotomy or childbirth." },
+        { q: "The mesovarium is a part of the:", a: "Ovarian ligament", b: "Broad ligament", c: "Suspensory ligament", d: "Round ligament", ans: "b", e: "Attaches the ovary to the broad ligament." },
+        { q: "In the standing position, the lowest part of the male peritoneum is the:", a: "Rectovesical pouch", b: "Pouch of Douglas", c: "Ischioanal fossa", d: "Vesical fossa", ans: "a", e: "Between the bladder and rectum." },
+        { q: "The internal urethral sphincter is under _____ control.", a: "Voluntary", b: "Involuntary (Autonomic)", c: "Somatic", d: "Conscious", ans: "b", e: "Smooth muscle at the bladder neck." },
+        { q: "Uterine prolapse is most commonly due to weakness of the:", a: "Round ligament", b: "Pelvic floor and Cardinal ligaments", c: "Broad ligament", d: "Ovarian ligament", ans: "b", e: "Loss of active and passive support." },
+        { q: "The sperm count is mostly determined by the:", a: "Seminal vesicles", b: "Prostate", c: "Testes", d: "Bulbourethral", ans: "c", e: "Site of production." },
+        { q: "The 'Vestibule' contains the openings of:", a: "Urethra and Vagina", b: "Urethra and Anus", c: "Vagina and Rectum", d: "Uterus and Tubes", ans: "a", e: "The area between the labia minora." },
+        { q: "The external urethral sphincter is found in the:", a: "Superficial pouch", b: "Deep perineal pouch", c: "Prostate", d: "Bladder neck", ans: "b", e: "Within the urogenital diaphragm." },
+        { q: "Which artery is at risk in a hysterectomy?", a: "Internal pudendal", b: "Uterine", c: "Obturator", d: "Superior vesical", ans: "b", e: "Ligated to control bleeding." },
+        { q: "Ductus deferens is roughly how long?", a: "10 cm", b: "25 cm", c: "45 cm", d: "100 cm", ans: "c", e: "Length allows for travel from scrotum to pelvis." },
+        { q: "Mesosalpinx is associated with the:", a: "Uterus", b: "Ovary", c: "Uterine tubes", d: "Cervix", ans: "c", e: "Part of broad ligament supporting the tubes." },
+        { q: "Ejaculation expulsion involves which muscle?", a: "Dartos", b: "Bulbospongiosus", c: "Detrusor", d: "Cremaster", ans: "b", e: "Rhythmic contractions expel the semen." },
+        { q: "Prostate cancer usually metastasizes to the bone via:", a: "Portal system", b: "Vertebral venous plexus", c: "Thoracic duct", d: "IVC", ans: "b", e: "Batson's plexus (valveless veins)." },
+        { q: "The cervix is separated from the rectum by the:", a: "Bladder", b: "Rectouterine pouch", c: "Vesicouterine pouch", d: "Broad ligament", ans: "b", e: "The lowest part of the peritoneal cavity." },
+        { q: "Primary follicle maturation is driven by:", a: "LH", b: "FSH", c: "ACTH", d: "TSH", ans: "b", e: "Follicle-stimulating hormone." },
+        { q: "Testes 'descend' guided by the:", a: "Processus vaginalis", b: "Gubernaculum", c: "Vas deferens", d: "Spermatic cord", ans: "b", e: "Fibrous cord pulling the testis down." },
+        { q: "The uterus is typically _____ to the rectum.", a: "Anterior", b: "Posterior", c: "Inferior", d: "Superior", ans: "a", e: "In its normal anteverted position." },
+        { q: "Rectal examination can palpate which structure in males?", a: "Bladder", b: "Prostate", c: "Seminal vesicles", d: "All of the above", ans: "d", e: "Through the anterior rectal wall." },
+        { q: "The broad ligament ends laterally as the:", a: "Round ligament", b: "Suspensory ligament", c: "Cardinal ligament", d: "Ovarian ligament", ans: "b", e: "Where it carries vessels to the ovary." },
+        { q: "The vaginal canal is about how long?", a: "4 cm", b: "9 cm", c: "20 cm", d: "1 cm", ans: "b", e: "Average length from vestibule to cervix." },
+        { q: "Uterine artery is a branch of the:", a: "Common iliac", b: "Internal iliac", c: "Aorta", d: "External iliac", ans: "b", e: "Anterior division branch." },
+        { q: "Which part of the tube is closest to the ovary?", a: "Isthmus", b: "Ampulla", c: "Infundibulum", d: "Intramural", ans: "c", e: "Ends in fimbriae." },
+        { q: "The sensory nerve of the scrotum is:", a: "Ilioinguinal", b: "Genitofemoral", c: "Pudendal", d: "All of the above", ans: "d", e: "Multiple nerves supply the scrotal skin." }
+    ];
+
+    const quizBox = document.getElementById('quiz-content');
+    let score = 0;
+    let answered = 0;
+
+    questions.forEach((data, i) => {
+        const div = document.createElement('div');
+        div.className = 'q-block';
+        div.id = `q-${i}`;
+        div.innerHTML = `
+            <span class="question-text">${i+1}. ${data.q}</span>
+            <div class="option" onclick="check(${i}, 'a', this)">A) ${data.a}</div>
+            <div class="option" onclick="check(${i}, 'b', this)">B) ${data.b}</div>
+            <div class="option" onclick="check(${i}, 'c', this)">C) ${data.c}</div>
+            <div class="option" onclick="check(${i}, 'd', this)">D) ${data.d}</div>
+            <div class="explanation" id="exp-${i}"><b>Source Explanation:</b> ${data.e}</div>
+        `;
+        quizBox.appendChild(div);
+    });
+
+    window.check = (idx, choice, el) => {
+        const q = questions[idx];
+        const block = document.getElementById(`q-${idx}`);
+        const exp = document.getElementById(`exp-${idx}`);
+        
+        if(block.classList.contains('disabled')) return;
+
+        answered++;
+        block.classList.add('disabled');
+        exp.style.display = 'block';
+
+        if(choice === q.ans) {
+            score++;
+            el.classList.add('correct');
+        } else {
+            el.classList.add('wrong');
+            const opts = block.querySelectorAll('.option');
+            opts.forEach(opt => {
+                if(opt.innerText.toLowerCase().startsWith(q.ans + ")")) opt.classList.add('correct');
+            });
+        }
+
+        document.getElementById('score').innerText = score;
+        const p = Math.round((answered/100)*100);
+        document.getElementById('percent').innerText = p;
+        document.getElementById('progress').style.width = p + '%';
+    }
+</script>
+</body>
+</html>

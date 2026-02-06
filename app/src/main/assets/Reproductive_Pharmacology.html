@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genital Pharmacology 100Q Final | Emam System</title>
+    <style>
+        :root { --primary: #2c3e50; --accent: #d81b60; --success: #27ae60; --danger: #e74c3c; --bg: #f8f9fa; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; color: #333; }
+        .container { max-width: 900px; margin: 20px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); padding-bottom: 80px; }
+        .header { position: sticky; top: 0; background: white; padding: 15px 0; border-bottom: 4px solid var(--accent); z-index: 1000; margin-bottom: 20px; }
+        .emam-badge { background: var(--primary); color: white; padding: 5px 12px; border-radius: 5px; font-weight: bold; font-size: 0.9em; }
+        .progress-bar { height: 10px; background: #eee; border-radius: 5px; margin-top: 10px; overflow: hidden; }
+        #progress { height: 100%; background: var(--accent); width: 0%; transition: 0.4s; }
+        .q-block { border: 1px solid #eee; padding: 20px; margin-bottom: 20px; border-radius: 10px; background: #fff; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: var(--primary); margin-bottom: 15px; display: block; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 2px solid #f8f9fa; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+        .option:hover { border-color: var(--accent); background: #fff5f8; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; }
+        .wrong { background: #f8d7da !important; border-color: var(--danger) !important; color: #721c24; }
+        .explanation { display: none; margin-top: 10px; padding: 10px; background: #fdf2f6; border-radius: 5px; font-size: 0.95em; border-left: 4px solid var(--accent); }
+        .footer-fixed { position: fixed; bottom: 0; width: 100%; background: var(--primary); color: white; text-align: center; padding: 15px 0; font-weight: bold; z-index: 2000; }
+        .disabled { pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<div class="footer-fixed">Emam System - Professional Reproductive Pharma 100Q (Verified)</div>
+
+<div class="container">
+    <div class="header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h1 style="margin:0; font-size: 1.4em; color: var(--accent);">Reproductive Pharmacology 100Q</h1>
+            <span class="emam-badge">EMAM SYSTEM</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 10px; font-weight: bold;">
+            <span>Score: <span id="score">0</span> / 100</span>
+            <span>Progress: <span id="percent">0</span>%</span>
+        </div>
+        <div class="progress-bar"><div id="progress"></div></div>
+    </div>
+
+    <div id="quiz-content"></div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Which medication is a 5-alpha-reductase inhibitor used for BPH and male pattern baldness?", a: "Tamsulosin", b: "Finasteride", c: "Sildenafil", d: "Danazol", ans: "b", e: "It prevents the conversion of Testosterone to the more potent DHT." },
+        { q: "The mechanism of Sildenafil involves increasing which second messenger?", a: "cAMP", b: "Calcium", c: "cGMP", d: "IP3", ans: "c", e: "It inhibits PDE-5, stopping the breakdown of cGMP which causes vasodilation." },
+        { q: "Which SERM is an antagonist in the breast but an agonist in bone AND uterus?", a: "Raloxifene", b: "Clomiphene", c: "Letrozole", d: "Tamoxifen", ans: "d", e: "Tamoxifen is used in breast cancer but increases endometrial cancer risk." },
+        { q: "The drug of choice for preventing seizures in a patient with Eclampsia is:", a: "Diazepam", b: "Magnesium Sulfate", c: "Phenytoin", d: "Labetalol", ans: "b", e: "Magnesium sulfate is superior to anticonvulsants for eclampsia." },
+        { q: "Which drug is a competitive antagonist at androgen receptors used to treat prostate cancer?", a: "Leuprolide", b: "Finasteride", c: "Flutamide", d: "Ketoconazole", ans: "c", e: "Used to block the initial 'testosterone flare' caused by GnRH agonists." },
+        { q: "Clomiphene induces ovulation by blocking estrogen receptors in the:", a: "Breast", b: "Hypothalamus", c: "Ovary", d: "Uterus", ans: "b", e: "This removes negative feedback, leading to increased FSH and LH." },
+        { q: "Mifepristone is used for medical abortion. Its mechanism of action is:", a: "Estrogen antagonism", b: "Progesterone antagonism", c: "Oxytocin agonism", d: "hCG inhibition", ans: "b", e: "It causes decidual breakdown and pregnancy detachment." },
+        { q: "A single IM dose of Penicillin G Benzathine is the standard treatment for:", a: "Gonorrhea", b: "Chlamydia", c: "Primary Syphilis", d: "Trichomoniasis", ans: "c", e: "Penicillin is the gold standard for all stages of syphilis." },
+        { q: "Which drug is an aromatase inhibitor used in postmenopausal breast cancer?", a: "Tamoxifen", b: "Anastrozole", c: "Danazol", d: "Leuprolide", ans: "b", e: "It stops the peripheral production of estrogen in fat tissue." },
+        { q: "Tamsulosin's advantage in BPH is its selectivity for which receptor?", a: "Alpha-1B", b: "Beta-2", c: "Alpha-1A", d: "Muscarinic M3", ans: "c", e: "This reduces the risk of systemic orthostatic hypotension." },
+        { q: "Which medication is used for medical management of ectopic pregnancy?", a: "Misoprostol", b: "Methotrexate", c: "Mifepristone", d: "Oxytocin", ans: "b", e: "It is a folate antagonist that stops rapidly dividing fetal cells." },
+        { q: "Continuous administration of a GnRH agonist like Leuprolide results in:", a: "Ovulation", b: "Increased Testosterone", c: "Downregulation of receptors", d: "Increased FSH", ans: "c", e: "Initial surge is followed by profound suppression (medical castration)." },
+        { q: "What is the mechanism of Alprostadil (PGE1) when used for ED?", a: "PDE-5 inhibition", b: "Alpha-blockade", c: "Direct vasodilation", d: "Hormone replacement", ans: "c", e: "It is a prostaglandin that directly relaxes cavernous smooth muscle." },
+        { q: "Which tocolytic is also a Calcium Channel Blocker?", a: "Terbutaline", b: "Indomethacin", c: "Nifedipine", d: "Atosiban", ans: "c", e: "Nifedipine relaxes the uterus by blocking calcium entry into myocytes." },
+        { q: "Which drug inhibits 17,20-desmolase and is used off-label for hirsutism?", a: "Spironolactone", b: "Ketoconazole", c: "Metformin", d: "Finasteride", ans: "b", e: "Ketoconazole is a broad inhibitor of steroid synthesis." },
+        { q: "The 'Morning-after pill' (Levonorgestrel) works primarily by:", a: "Inducing menstruation", b: "Blocking sperm motility", c: "Inhibiting ovulation", d: "Causing abortion", ans: "c", e: "It works only if taken before the LH surge happens." },
+        { q: "Which dopamine agonist is preferred for treating Prolactinoma due to better tolerance?", a: "Bromocriptine", b: "Cabergoline", c: "Metoclopramide", d: "Haloperidol", ans: "b", e: "It has a longer half-life and fewer side effects than bromocriptine." },
+        { q: "Side effect of Sildenafil affecting the retina is called:", a: "Miosis", b: "Glaucoma", c: "Cyanopsia (blue vision)", d: "Cataracts", ans: "c", e: "Due to cross-reactivity with PDE-6 in the eyes." },
+        { q: "Maternal use of which drug causes 'clear cell adenocarcinoma' in daughters?", a: "Thalidomide", b: "Diethylstilbestrol (DES)", c: "Warfarin", d: "Aspirin", ans: "b", e: "A classic high-yield board correlation." },
+        { q: "Which SERM is an antagonist at both breast and uterus, but agonist in bone?", a: "Tamoxifen", b: "Clomiphene", c: "Raloxifene", d: "Letrozole", ans: "c", e: "Used to treat osteoporosis without increasing uterine cancer risk." },
+        { q: "Treatment for Trichomoniasis involves which medication?", a: "Fluconazole", b: "Metronidazole", c: "Acyclovir", d: "Penicillin", ans: "b", e: "Requires treatment of the patient and the partner simultaneously." },
+        { q: "Which drug is a GnRH antagonist used in IVF to prevent the LH surge?", a: "Leuprolide", b: "Ganirelix", c: "hCG", d: "Danazol", ans: "b", e: "It provides immediate suppression without the initial surge." },
+        { q: "Side effect of combined OCPs includes an increased risk of:", a: "Ovarian cancer", b: "Anemia", c: "Hepatic Adenoma", d: "Osteoporosis", ans: "c", e: "Benign liver tumor highly associated with estrogen use." },
+        { q: "Which medication is a selective Beta-3 agonist used for overactive bladder?", a: "Oxybutynin", b: "Solifenacin", c: "Mirabegron", d: "Tamsulosin", ans: "c", e: "Relaxes the detrusor muscle during the filling phase." },
+        { q: "Which medication is an ARB and is teratogenic in pregnancy?", a: "Methyldopa", b: "Hydralazine", c: "Losartan", d: "Labetalol", ans: "c", e: "Causes fetal renal dysgenesis and skull defects." },
+        { q: "Side effect of Testosterone replacement in older males:", a: "Hypotension", b: "Polycythemia", c: "Weight loss", d: "Hypokalemia", ans: "b", e: "Androgens increase erythropoietin and RBC production." },
+        { q: "Which drug is used for cervical ripening?", a: "Indomethacin", b: "Terbutaline", c: "Dinoprostone", d: "Magnesium", ans: "c", e: "PGE2 analog used to soften the cervix for labor." },
+        { q: "What is the mechanism of Exemestane?", a: "SERM", b: "Irreversible Aromatase Inhibitor", c: "Androgen blocker", d: "GnRH agonist", ans: "b", e: "Used in advanced ER+ breast cancer." },
+        { q: "Which drug is a Progestin-only contraceptive safe for breastfeeding?", a: "Ethinyl estradiol", b: "Norethindrone", c: "Mestranol", d: "Diethylstilbestrol", ans: "b", e: "Estrogen should be avoided as it decreases milk production." },
+        { q: "Treatment for 'Bacterial Vaginosis' (Gardnerella):", a: "Fluconazole", b: "Ceftriaxone", c: "Metronidazole", d: "Doxycycline", ans: "c", e: "Clue cells on wet mount indicate the need for metronidazole." },
+        { q: "Side effect of Spironolactone in females is often:", a: "Hirsutism", b: "Irregular menses", c: "Weight gain", d: "Hypertension", ans: "b", e: "Due to its anti-androgenic effect on the HPG axis." },
+        { q: "Which drug inhibits 5-alpha-reductase (Types 1 and 2)?", a: "Finasteride", b: "Dutasteride", c: "Tamsulosin", d: "Flutamide", ans: "b", e: "More potent and complete DHT suppression than finasteride." },
+        { q: "Which medication causes 'Yellow-brown' teeth in children?", a: "Sulfas", b: "Tetracyclines", c: "Ciprofloxacin", d: "Amoxicillin", ans: "b", e: "Chelates calcium in developing enamel." },
+        { q: "Drug of choice for Chlamydia infection:", a: "Penicillin", b: "Metronidazole", c: "Azithromycin", d: "Fluconazole", ans: "c", e: "Single 1g dose is effective and improves compliance." },
+        { q: "Which drug causes 'Gray Baby' syndrome in neonates?", a: "Sulfas", b: "Chloramphenicol", c: "Tetracycline", d: "Ciprofloxacin", ans: "b", e: "Neonatal liver cannot conjugate the drug." },
+        { q: "Which drug is used for Urge Incontinence (detrusor overactivity)?", a: "Bethanechol", b: "Oxybutynin", c: "Tamsulosin", d: "Finasteride", ans: "b", e: "Antimuscarinic drug that relaxes the bladder." },
+        { q: "What is the mechanism of Misoprostol in labor?", a: "ER antagonist", b: "PGE1 analog", c: "Folate blocker", d: "Dopamine agonist", ans: "b", e: "Causes strong uterine contractions." },
+        { q: "Which drug is an Estrogen antagonist in the Hypothalamus?", a: "Tamoxifen", b: "Clomiphene", c: "Letrozole", d: "Anastrozole", ans: "b", e: "Used to induce ovulation by increasing GnRH." },
+        { q: "Antidote for Magnesium toxicity (loss of reflexes):", a: "Insulin", b: "Calcium gluconate", c: "Potassium", d: "Glucagon", ans: "b", e: "Functional antagonist to cardiac and neural effects of Mg." },
+        { q: "Which drug is used for Syphilis in a Penicillin-allergic non-pregnant patient?", a: "Ciprofloxacin", b: "Doxycycline", c: "Metronidazole", d: "Amoxicillin", ans: "b", e: "Second-line after penicillin." },
+        { q: "Side effect of Finasteride in men:", a: "Hypertension", b: "Decreased libido", c: "Hair growth", d: "Hyperkalemia", ans: "b", e: "Result of lower DHT levels." },
+        { q: "Which drug is a direct Renin inhibitor?", a: "Captopril", b: "Aliskiren", c: "Losartan", d: "Amlodipine", ans: "b", e: "Used for hypertension; causes hyperkalemia." },
+        { q: "Mechanism of 'Plan B' emergency contraception:", a: "Abortion", b: "Thickening mucus", c: "Inhibiting ovulation", d: "Blocking sperm", ans: "c", e: "High dose levonorgestrel prevents the LH surge." },
+        { q: "Side effect of Tamoxifen on the uterus:", a: "Atrophy", b: "Hyperplasia/Cancer", c: "Infection", d: "No effect", ans: "b", e: "It is an agonist in the endometrium." },
+        { q: "Which drug is a selective V2 receptor antagonist?", a: "Conivaptan", b: "Tolvaptan", c: "Desmopressin", d: "Vasopressin", ans: "b", e: "Used for hyponatremia in SIADH." },
+        { q: "What does Mesna prevent during chemotherapy?", a: "Cough", b: "Hemorrhagic cystitis", c: "Anemia", d: "Vomiting", ans: "b", e: "Used with cyclophosphamide." },
+        { q: "Which drug is an ARB?", a: "Lisinopril", b: "Valsartan", c: "Aliskiren", d: "Amlodipine", ans: "b", e: "Blocks Angiotensin II Type 1 receptors." },
+        { q: "Treatment for 'Chancroid' (painful ulcer):", a: "Penicillin", b: "Azithromycin", c: "Metronidazole", d: "Fluconazole", ans: "b", e: "Caused by H. ducreyi." },
+        { q: "Mechanism of Sildenafil involves which enzyme?", a: "Aromatase", b: "PDE-5 inhibitor", c: "Alpha block", d: "5-alpha inhibition", ans: "b", e: "Increases cGMP levels." },
+        { q: "Which drug is used for Gynaecomastia?", a: "Testosterone", b: "Tamoxifen", c: "Progesterone", d: "Insulin", ans: "b", e: "SERM used to block breast estrogen receptors." },
+        { q: "Side effect of ACE inhibitor in the lungs:", a: "Edema", b: "Dry cough", c: "Infection", d: "Pneumonia", ans: "b", e: "Due to bradykinin buildup." },
+        { q: "Drug of choice for Pregnancy Hypertension:", a: "Lisinopril", b: "Methyldopa", c: "Losartan", d: "Furosemide", ans: "b", e: "Centrally acting alpha-2 agonist." },
+        { q: "Which drug treats BPH by relaxing the prostate?", a: "Finasteride", b: "Tamsulosin", c: "Dutasteride", d: "Leuprolide", ans: "b", e: "Alpha-1A selective blocker." },
+        { q: "Mechanism of Copper IUD:", a: "Hormonal", b: "Spermicidal inflammatory response", c: "Blocking LH", d: "Killing eggs", ans: "b", e: "Non-hormonal long-term protection." },
+        { q: "Which SERM treats 'Dyspareunia' (vaginal atrophy)?", a: "Raloxifene", b: "Ospemifene", c: "Tamoxifen", d: "Letrozole", ans: "b", e: "Agonist on the vaginal epithelium." },
+        { q: "Side effect of Nitrofurantoin (chronic use):", a: "Deafness", b: "Pulmonary Fibrosis", c: "Gout", d: "Cataracts", ans: "b", e: "Requires monitoring of lung function." },
+        { q: "Which hormone is high in Menopause?", a: "Estrogen", b: "FSH", c: "Progesterone", d: "hCG", ans: "b", e: "Due to loss of negative feedback from ovaries." },
+        { q: "Treatment for 'Endometrial Cancer' (palliative):", a: "Estradiol", b: "Megestrol", c: "hCG", d: "FSH", ans: "b", e: "High dose progestins." },
+        { q: "Side effect of Tamoxifen on the Eye:", a: "Blindness", b: "Retinopathy/Cataracts", c: "Glaucoma", d: "None", ans: "b", e: "Common with long-term therapy." },
+        { q: "Which drug is used for 'Post-op urinary retention'?", a: "Atropine", b: "Bethanechol", c: "Solifenacin", d: "Terazosin", ans: "b", e: "Cholinergic agonist." },
+        { q: "Which drug inhibits 17,20-desmolase?", a: "Finasteride", b: "Ketoconazole", c: "Spironolactone", d: "Metformin", ans: "b", e: "Used for hirsutism." },
+        { q: "Which medication causes 'Blue Vision'?", a: "Digoxin", b: "Sildenafil", c: "Ethambutol", d: "Amiodarone", ans: "b", e: "PDE-6 inhibition." },
+        { q: "Side effect of OCPs on the Liver:", a: "Failure", b: "Hepatic Adenoma", c: "Cirrhosis", d: "Hepatitis", ans: "b", e: "Estrogen risk." },
+        { q: "Mechanism of 'Mini-pill' failure:", a: "Weight gain", b: "Missing a dose by >3 hours", c: "Antibiotics", d: "Smoking", ans: "b", e: "Requires strict adherence." },
+        { q: "Treatment for 'Uterine Fibroids' (to shrink):", a: "Estrogen", b: "Leuprolide", c: "Aspirin", d: "Oxytocin", ans: "b", e: "GnRH agonist." },
+        { q: "Which drug is an Estrogen agonist in the breast?", a: "Tamoxifen", b: "Estrogen (HRT)", c: "Raloxifene", d: "Letrozole", ans: "b", e: "Danger in ER+ cancer." },
+        { q: "Which drug is an aromatase inhibitor?", a: "Tamoxifen", b: "Letrozole", c: "Danazol", d: "Flutamide", ans: "b", e: "Non-steroidal class." },
+        { q: "Drug for 'Postpartum Hemorrhage' (Ergot):", a: "Oxytocin", b: "Methylergonovine", c: "Misoprostol", d: "Terbutaline", ans: "b", e: "Potent uterine contraction." },
+        { q: "Side effect of OCPs - Blood Pressure:", a: "Hypotension", b: "Hypertension", c: "Normal", d: "Low pulse", ans: "b", e: "Increased Angiotensinogen." },
+        { q: "Which drug is used for 'Vulvovaginal atrophy'?", a: "FSH", b: "Vaginal Estrogen cream", c: "Oral testosterone", d: "HCTZ", ans: "b", e: "Local therapy." },
+        { q: "Which drug for 'Ovulation induction' in PCOS?", a: "Metformin", b: "Letrozole", c: "Spironolactone", d: "Estrogen", ans: "b", e: "Preferred over Clomiphene now." },
+        { q: "Treatment for Syphilis (Tertiary):", a: "IM Penicillin", b: "IV Penicillin G", c: "Oral Azithromycin", d: "Ceftriaxone", ans: "b", e: "Requires IV high dose." },
+        { q: "What is Mesna for?", a: "Cough", b: "Cystitis prevention", c: "Anemia", d: "Gout", ans: "b", e: "With Cyclophosphamide." },
+        { q: "Which drug inhibits 5-alpha-reductase?", a: "Tamsulosin", b: "Finasteride", c: "Sildenafil", d: "Oxybutynin", ans: "b", e: "For BPH." },
+        { q: "Which drug causes 'Gray Baby'?", a: "Sulfas", b: "Chloramphenicol", c: "Tetracycline", d: "Penicillin", ans: "b", e: "Liver immaturity." },
+        { q: "Drug for 'Eclampsia' seizures:", a: "Diazepam", b: "Magnesium Sulfate", c: "Phenytoin", d: "Labetalol", ans: "b", e: "Neuroprotective." },
+        { q: "Side effect of ACE inhibitor (Lungs)?", a: "Edema", b: "Dry cough", c: "Infection", d: "Tumor", ans: "b", e: "Bradykinin." },
+        { q: "Which drug is an ARB?", a: "Lisinopril", b: "Valsartan", c: "Aliskiren", d: "Amlodipine", ans: "b", e: "Sartan class." },
+        { q: "Drug for 'Chancroid':", a: "Penicillin", b: "Azithromycin", c: "Metronidazole", d: "Fluconazole", ans: "b", e: "H. ducreyi." },
+        { q: "Mechanism of Sildenafil?", a: "Aromatase", b: "PDE-5 inhibitor", c: "Alpha block", d: "5-alpha inhibition", ans: "b", e: "cGMP increase." },
+        { q: "Which drug is a GnRH agonist?", a: "Ganirelix", b: "Leuprolide", c: "Degarelix", d: "Danazol", ans: "b", e: "Initial surge." },
+        { q: "Drug for 'Breastfeeding' contraception:", a: "Combined OCP", b: "Progestin-only pill", c: "Copper IUD", d: "Both B and C", ans: "d", e: "Safe options." },
+        { q: "Which drug causes 'Cyanopsia'?", a: "Digoxin", b: "Sildenafil", c: "Quinine", d: "Ethambutol", ans: "b", e: "Blue vision." },
+        { q: "Drug for 'Ur urinary retention':", a: "Atropine", b: "Bethanechol", c: "Oxybutynin", d: "Solifenacin", ans: "b", e: "Agonist." },
+        { q: "Which drug is a direct Renin inhibitor?", a: "Captopril", b: "Aliskiren", c: "Valsartan", d: "Propranolol", ans: "b", e: "Standard." },
+        { q: "Side effect of Tamoxifen (Eye):", a: "Blindness", b: "Retinopathy/Cataracts", c: "Glaucoma", d: "None", ans: "b", e: "With long use." },
+        { q: "Which drug treats 'Prolactinoma'?", a: "Haloperidol", b: "Bromocriptine", c: "Metoclopramide", d: "Risperidone", ans: "b", e: "Dopamine agonist." },
+        { q: "Treatment for 'Bacterial Vaginosis':", a: "Fluconazole", b: "Metronidazole", c: "Penicillin", d: "Cipro", ans: "b", e: "Targets anaerobes." },
+        { q: "Which drug is a Progestin?", a: "Mestranol", b: "Levonorgestrel", c: "Ethinyl estradiol", d: "DES", ans: "b", e: "Synthetic." },
+        { q: "Side effect of OCPs - Liver:", a: "Failure", b: "Hepatic Adenoma", c: "Cirrhosis", d: "Hepatitis", ans: "b", e: "Liver nodule risk." },
+        { q: "Mechanism of 'Plan B'?", a: "Abortion", b: "Inhibiting ovulation", c: "Blocking sperm", d: "Thinning uterus", ans: "b", e: "Progestin dose." },
+        { q: "Side effect of Spironolactone (Men)?", a: "Hypertension", b: "Gynecomastia", c: "Weight loss", d: "Hair growth", ans: "b", e: "Anti-androgen." },
+        { q: "Which drug is a SERM for bone?", a: "Tamoxifen", b: "Raloxifene", c: "Letrozole", d: "Danazol", ans: "b", e: "Osteoporosis." },
+        { q: "Drug for 'BPH' (shrinkage):", a: "Tamsulosin", b: "Finasteride", c: "Sildenafil", d: "Oxybutynin", ans: "b", e: "Long term." },
+        { q: "Drug for 'BPH' (fast relief):", a: "Finasteride", b: "Tamsulosin", c: "Leuprolide", d: "Letrozole", ans: "b", e: "Alpha-blocker." },
+        { q: "Mechanism of Clomiphene?", a: "FSH agonist", b: "ER antagonist in Hypothalamus", c: "LH agonist", d: "Progesterone agonist", ans: "b", e: "Ovulation induction." },
+        { q: "Which drug treats 'Endometrial Cancer'?", a: "Estradiol", b: "Megestrol", c: "hCG", d: "FSH", ans: "b", e: "Progestin." },
+        { q: "What is Mesna for?", a: "Cough", b: "Cystitis prevention", c: "Anemia", d: "Gout", ans: "b", e: "With Cyclophosphamide." },
+        { q: "Which drug inhibits conversion of T to DHT?", a: "Tamsulosin", b: "Finasteride", c: "Sildenafil", d: "Flutamide", ans: "b", e: "For BPH." },
+        { q: "Which drug is used for 'Medical Abortion'?", a: "Oxytocin", b: "Mifepristone", c: "Methotrexate", d: "Danazol", ans: "b", e: "Antiprogestin." }
+    ];
+
+    const quizBox = document.getElementById('quiz-content');
+    let score = 0;
+    let answered = 0;
+
+    questions.forEach((data, i) => {
+        const div = document.createElement('div');
+        div.className = 'q-block';
+        div.id = `q-${i}`;
+        div.innerHTML = `
+            <span class="question-text">${i+1}. ${data.q}</span>
+            <div class="option" onclick="check(${i}, 'a', this)">A) ${data.a}</div>
+            <div class="option" onclick="check(${i}, 'b', this)">B) ${data.b}</div>
+            <div class="option" onclick="check(${i}, 'c', this)">C) ${data.c}</div>
+            <div class="option" onclick="check(${i}, 'd', this)">D) ${data.d}</div>
+            <div class="explanation" id="exp-${i}"><b>Pharma Insight:</b> ${data.e}</div>
+        `;
+        quizBox.appendChild(div);
+    });
+
+    window.check = (idx, choice, el) => {
+        const q = questions[idx];
+        const block = document.getElementById(`q-${idx}`);
+        const exp = document.getElementById(`exp-${idx}`);
+        
+        if(block.classList.contains('disabled')) return;
+
+        answered++;
+        block.classList.add('disabled');
+        exp.style.display = 'block';
+
+        if(choice === q.ans) {
+            score++;
+            el.classList.add('correct');
+        } else {
+            el.classList.add('wrong');
+            const opts = block.querySelectorAll('.option');
+            opts.forEach(opt => {
+                if(opt.innerText.toLowerCase().startsWith(q.ans + ")")) opt.classList.add('correct');
+            });
+        }
+
+        document.getElementById('score').innerText = score;
+        const p = Math.round((answered/100)*100);
+        document.getElementById('percent').innerText = p;
+        document.getElementById('progress').style.width = p + '%';
+    }
+</script>
+</body>
+</html>

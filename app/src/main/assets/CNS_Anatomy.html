@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | CNS 100 SMART PRO</title>
+    <style>
+        :root { --primary: #6c5ce7; --accent: #a29bfe; --success: #27ae60; --bg: #f4f7f6; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #f8f7ff; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: #d63031 !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #f8f7ff; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake CNS Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">Central Nervous System: 100 Anatomy MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the CNS Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["Which lobe of the brain is primarily responsible for motor control?", "Frontal Lobe", "Parietal Lobe", "Occipital Lobe", "Temporal Lobe", "The primary motor cortex (Precentral gyrus) is in the frontal lobe."],
+        ["The 'Broca's area' for speech production is located in which lobe?", "Left Frontal Lobe", "Right Temporal Lobe", "Left Parietal Lobe", "Occipital Lobe", "Located in the inferior frontal gyrus, usually on the left side."],
+        ["Which structure connects the two cerebral hemispheres?", "Corpus Callosum", "Thalamus", "Internal Capsule", "Basal Ganglia", "The largest white matter commissure in the brain."],
+        ["The 'Wernicke's area' for language comprehension is located in which lobe?", "Temporal Lobe", "Frontal Lobe", "Occipital Lobe", "Parietal Lobe", "Specifically in the superior temporal gyrus."],
+        ["Which cranial nerve is responsible for the sense of smell?", "Olfactory (CN I)", "Optic (CN II)", "Oculomotor (CN III)", "Trigeminal (CN V)", "Exits via the cribriform plate of the ethmoid bone."],
+        ["The 'Visual Cortex' is located in which lobe?", "Occipital Lobe", "Temporal Lobe", "Frontal Lobe", "Parietal Lobe", "Surrounding the calcarine fissure."],
+        ["Which structure is responsible for balance and coordination?", "Cerebellum", "Pons", "Medulla", "Thalamus", "Often called the 'Little Brain'."],
+        ["The 'Circle of Willis' is located in which space?", "Subarachnoid space", "Epidural space", "Subdural space", "Ventricular system", "Where CSF also flows around the brain."],
+        ["Which artery is the main continuation of the Internal Carotid Artery?", "Middle Cerebral Artery", "Anterior Cerebral Artery", "Posterior Cerebral Artery", "Basilar Artery", "Supplies most of the lateral surface of the hemispheres."],
+        ["The 'Cerebrospinal Fluid (CSF)' is produced by the:", "Choroid Plexus", "Arachnoid Villii", "Pia Mater", "Microglia", "Located within the ventricles of the brain."],
+        ["Which cranial nerve supplies the muscles of mastication?", "Trigeminal (CN V)", "Facial (CN VII)", "Glossopharyngeal (CN IX)", "Hypoglossal (CN XII)", "Specifically the Mandibular division (V3)."],
+        ["The 'Medulla Oblongata' contains vital centers for:", "Respiration and Heart Rate", "Vision", "Hearing", "Memory", "The most inferior part of the brainstem."],
+        ["Which nerve is at risk in a fracture of the surgical neck of the humerus?", "Axillary Nerve", "Radial Nerve", "Median Nerve", "Ulnar Nerve", "Supplies the deltoid and teres minor."],
+        ["The 'Spinal Cord' typically ends at which level in adults?", "L1-L2", "L4-L5", "S1", "T12", "The terminal end is called the Conus Medullaris."],
+        ["Which meningeal layer is in direct contact with the brain tissue?", "Pia Mater", "Dura Mater", "Arachnoid Mater", "Epinerium", "The innermost, delicate vascular layer."],
+        ["The 'Internal Capsule' is a major pathway for which type of fibers?", "Projection fibers", "Association fibers", "Commissural fibers", "None", "Connects the cortex with lower centers."],
+        ["Which part of the brainstem contains the 'Substantia Nigra'?", "Midbrain", "Pons", "Medulla", "Cerebellum", "Associated with Parkinson's disease when it degenerates."],
+        ["The 'Third Ventricle' is located between the two halves of the:", "Thalamus", "Cerebellum", "Pons", "Cerebrum", "A slit-like cavity in the diencephalon."],
+        ["Which cranial nerve innervates the Superior Oblique muscle of the eye?", "Trochlear (CN IV)", "Abducens (CN VI)", "Oculomotor (CN III)", "Optic (CN II)", "Mnemonic: SO4 LR6."],
+        ["The 'Abducens Nerve (CN VI)' supplies which eye muscle?", "Lateral Rectus", "Superior Rectus", "Medial Rectus", "Inferior Oblique", "Mnemonic: LR6."],
+        ["Which structure is known as the 'Relay Station' for sensory information?", "Thalamus", "Hypothalamus", "Basal Ganglia", "Hippocampus", "All senses except smell pass through it."],
+        ["The 'Hypothalamus' is the main center for:", "Homeostasis and Hormones", "Motor planning", "Visual processing", "Hearing", "Controls the pituitary gland."],
+        ["Which artery supplies the medial surface of the frontal and parietal lobes?", "Anterior Cerebral Artery", "Middle Cerebral Artery", "Posterior Cerebral Artery", "Basilar Artery", "Occlusion leads to lower limb motor/sensory loss."],
+        ["The 'Subarachnoid Space' ends at which vertebral level?", "S2", "L2", "L5", "Coccyx", "While the cord ends at L1-L2, the dural sac continues to S2."],
+        ["A 'Lumbar Puncture' is safest at which level?", "L3-L4 or L4-L5", "T12-L1", "L1-L2", "S1-S2", "To avoid injuring the spinal cord."],
+        ["Which cranial nerve provides taste to the anterior 2/3 of the tongue?", "Facial (CN VII)", "Glossopharyngeal (CN IX)", "Vagus (CN X)", "Trigeminal (CN V)", "Via the chorda tympani branch."],
+        ["The 'Bell's Palsy' involves paralysis of which nerve?", "Facial (CN VII)", "Trigeminal (CN V)", "Oculomotor (CN III)", "Vagus (CN X)", "Results in drooping of one side of the face."],
+        ["Which structure produces Melatonin?", "Pineal Gland", "Pituitary Gland", "Thalamus", "Hypothalamus", "Regulates sleep-wake cycles."],
+        ["The 'Epidural Hematoma' is usually caused by rupture of the:", "Middle Meningeal Artery", "Bridging Veins", "Circle of Willis", "Internal Carotid", "Often follows a blow to the pterion."],
+        ["The 'Subdural Hematoma' is usually caused by rupture of the:", "Bridging Veins", "Middle Meningeal Artery", "Basilar Artery", "Aorta", "Common in elderly and chronic trauma."],
+        ["Which nerve is responsible for the 'Corneal Reflex' (Afferent/Sensory limb)?", "Trigeminal (V1)", "Facial (CN VII)", "Optic (CN II)", "Oculomotor (CN III)", "The efferent limb is CN VII."],
+        ["The 'Hippocampus' is vital for:", "Memory formation", "Motor coordination", "Temperature regulation", "Vision", "Located in the temporal lobe."],
+        ["Which part of the Basal Ganglia is shaped like a lens?", "Lentiform Nucleus", "Caudate Nucleus", "Amygdala", "Thalamus", "Composed of Putamen and Globus Pallidus."],
+        ["The 'Aqueduct of Sylvius' connects the:", "3rd and 4th Ventricles", "Lateral and 3rd Ventricles", "4th Ventricle and Subarachnoid space", "None", "Also called the cerebral aqueduct."],
+        ["Which nerve supply the 'Diaphragm' (C3, 4, 5)?", "Phrenic Nerve", "Vagus", "Intercostal", "Accessory", "Critical for respiration."],
+        ["The 'Recurrent Laryngeal Nerve' is a branch of the:", "Vagus Nerve (CN X)", "Glossopharyngeal", "Accessory", "Hypoglossal", "Supplies intrinsic laryngeal muscles."],
+        ["Which cranial nerve exits the skull via the Jugular Foramen?", "IX, X, XI", "VII, VIII", "II, III, IV", "XII", "Along with the internal jugular vein."],
+        ["The 'Hypoglossal Canal' transmits which nerve?", "CN XII", "CN XI", "CN X", "CN IX", "Supplies motor to the tongue."],
+        ["Which nerve provides sensory to the face?", "Trigeminal (CN V)", "Facial (CN VII)", "Vagus", "Glossopharyngeal", "Divided into Ophthalmic, Maxillary, and Mandibular."],
+        ["The 'Primary Somatosensory Cortex' is located in the:", "Postcentral Gyrus", "Precentral Gyrus", "Superior Temporal Gyrus", "Calcarine Fissure", "In the parietal lobe."],
+        ["Which artery supplies the 'Primary Visual Cortex'?", "Posterior Cerebral Artery", "Middle Cerebral Artery", "Anterior Cerebral Artery", "Internal Carotid", "Branch of the basilar artery."],
+        ["The 'Basilar Artery' is formed by the union of two:", "Vertebral Arteries", "Internal Carotids", "Middle Cerebrals", "Posterior Cerebrals", "Occurs at the junction of medulla and pons."],
+        ["Which cranial nerve is responsible for hearing and balance?", "Vestibulocochlear (CN VIII)", "Facial", "Vagus", "Glossopharyngeal", "Enters the internal acoustic meatus."],
+        ["The 'Tentorium Cerebelli' separates the:", "Cerebrum and Cerebellum", "Two hemispheres", "Cerebellum and Medulla", "Frontal and Parietal lobes", "A horizontal fold of dura mater."],
+        ["Which nerve is responsible for the 'Gag Reflex' (Efferent/Motor limb)?", "Vagus (CN X)", "Glossopharyngeal (CN IX)", "Facial (CN VII)", "Hypoglossal", "CN IX is the sensory limb."],
+        ["The 'Cavernous Sinus' contains which major artery?", "Internal Carotid Artery", "External Carotid", "Middle Meningeal", "Basilar", "Surrounded by venous blood."],
+        ["Which nerve passes through the cribriform plate?", "CN I", "CN II", "CN III", "CN IV", "Olfactory nerves."],
+        ["The 'Optic Chiasm' is located superior to the:", "Pituitary Gland", "Thalamus", "Pons", "Cerebellum", "Tumors of the pituitary can cause bitemporal hemianopia."],
+        ["Which nerve supplies the 'Sternocleidomastoid' muscle?", "Accessory (CN XI)", "Vagus", "Facial", "Hypoglossal", "Also supplies the Trapezius."],
+        ["The 'Dura Mater' receives its main blood supply from the:", "Middle Meningeal Artery", "Internal Carotid", "Vertebral", "Basilar", "Branch of the maxillary artery."],
+        ["Which part of the brain controls 'Circadian Rhythms'?", "Suprachiasmatic Nucleus (Hypothalamus)", "Hippocampus", "Amygdala", "Thalamus", "The body's master clock."],
+        ["The 'Blood-Brain Barrier' is formed primarily by:", "Astrocytes and tight junctions", "Microglia", "Ependymal cells", "Oligodendrocytes", "Protects the brain from toxins."],
+        ["Which cells produce Myelin in the CNS?", "Oligodendrocytes", "Schwann Cells", "Astrocytes", "Microglia", "Schwann cells do it in the PNS."],
+        ["The 'Arachnoid Granulations' function to:", "Absorb CSF into venous sinuses", "Produce CSF", "Protect the skull", "Supply blood", "Prevent hydrocephalus."],
+        ["Which nerve is at risk in 'Carpal Tunnel Syndrome'?", "Median Nerve", "Ulnar Nerve", "Radial Nerve", "Axillary", "Compressed under the flexor retinaculum."],
+        ["The 'Sciatic Nerve' is the largest nerve in the body, arising from:", "L4-S3", "L1-L4", "T12-L2", "S2-S4", "Supplies the posterior thigh and leg."],
+        ["Which nerve is responsible for 'Foot Drop' when injured?", "Common Peroneal (Fibular) Nerve", "Tibial Nerve", "Femoral Nerve", "Obturator", "Often injured at the neck of the fibula."],
+        ["The 'Brachial Plexus' arises from which spinal roots?", "C5-T1", "C1-C4", "T1-T12", "L1-L5", "Supplies the upper limb."],
+        ["Which nerve supplies the 'Extensor' muscles of the arm and forearm?", "Radial Nerve", "Median Nerve", "Ulnar Nerve", "Musculocutaneous", "Injury leads to 'Wrist Drop'."],
+        ["The 'Musculocutaneous Nerve' supplies which muscle?", "Biceps Brachii", "Triceps", "Deltoid", "Flexor carpi radialis", "Also supplies Coracobrachialis and Brachialis."],
+        ["Which part of the brain contains the 'Pneumotaxic Center'?", "Pons", "Medulla", "Midbrain", "Cerebellum", "Regulates the rate and pattern of breathing."],
+        ["The 'Vagus Nerve' carries parasympathetic fibers to the:", "Heart, Lungs, and GI tract", "Pupils", "Salivary glands", "Pelvic organs", "The 'Wandering' nerve."],
+        ["Which cranial nerve has the longest intracranial course?", "Trochlear (CN IV)", "Abducens", "Vagus", "Optic", "Exits the brainstem posteriorly."],
+        ["The 'Internal Acoustic Meatus' transmits CN VII and:", "CN VIII", "CN VI", "CN IX", "CN V", "In the petrous part of the temporal bone."],
+        ["Which structure is the 'Emotional Center' of the brain?", "Amygdala (Limbic system)", "Thalamus", "Cerebellum", "Medulla", "Processing fear and emotions."],
+        ["The 'Superior Colliculi' in the midbrain are involved in:", "Visual reflexes", "Auditory reflexes", "Motor control", "Balance", "Inferior colliculi are for hearing."],
+        ["Which nerve supplies the 'Parotid Gland' (Parasympathetic)?", "Glossopharyngeal (CN IX)", "Facial (CN VII)", "Vagus", "Trigeminal", "Via the lesser petrosal nerve."],
+        ["The 'Lacrimal Gland' is innervated by which nerve?", "Facial (CN VII)", "Trigeminal", "Vagus", "Oculomotor", "Specifically via the greater petrosal nerve."],
+        ["Which spinal tract carries 'Pain and Temperature'?", "Lateral Spinothalamic Tract", "Dorsal Columns", "Corticospinal Tract", "Spinocerebellar", "Crosses at the spinal level."],
+        ["The 'Dorsal Columns' (Gracilis/Cuneatus) carry:", "Fine touch and Proprioception", "Pain", "Motor commands", "Temperature", "Crosses in the medulla."],
+        ["The 'Corticospinal Tract' is responsible for:", "Voluntary motor control", "Pain sensation", "Balance", "Reflexes", "85% of fibers decussate in the medulla."],
+        ["Which nerve is at risk in 'Saturday Night Palsy'?", "Radial Nerve", "Ulnar Nerve", "Median Nerve", "Axillary", "Compression in the spiral groove."],
+        ["The 'Ulnar Nerve' passes posterior to which landmark?", "Medial Epicondyle", "Lateral Epicondyle", "Surgical neck of humerus", "Wrist", "The 'Funny Bone'."],
+        ["Which nerve supplies the 'Adductor' muscles of the thigh?", "Obturator Nerve", "Femoral Nerve", "Sciatic Nerve", "Common Peroneal", "Arises from L2-L4."],
+        ["The 'Femoral Nerve' supplies which muscle group?", "Anterior Thigh (Quadriceps)", "Posterior Thigh", "Medial Thigh", "Gluteal", "Injury causes difficulty extending the knee."],
+        ["Which nerve provides sensory to the 'Web space' between the 1st and 2nd toes?", "Deep Peroneal Nerve", "Superficial Peroneal", "Tibial", "Sural", "Clinical test for nerve function."],
+        ["The 'Great Auricular Nerve' arises from which plexus?", "Cervical Plexus (C2-C3)", "Brachial Plexus", "Lumbar Plexus", "Sacral", "Supplies skin over the parotid and ear."],
+        ["Which nerve is responsible for 'Shrugging the shoulders'?", "Accessory (CN XI)", "Vagus", "Phrenic", "Hypoglossal", "Supplies the Trapezius."],
+        ["The 'Broca's Aphasia' is characterized by:", "Non-fluent, effortful speech", "Fluent but nonsensical speech", "Inability to hear", "Loss of vision", "Understanding remains intact."],
+        ["The 'Wernicke's Aphasia' is characterized by:", "Fluent but 'Word Salad' speech", "Stuttering", "Paralysis", "Blindness", "Loss of comprehension."],
+        ["Which artery is most commonly involved in 'Stroke'?", "Middle Cerebral Artery", "Anterior Cerebral", "Posterior Cerebral", "Vertebral", "Supplies the motor and sensory strips."],
+        ["The 'Great Cerebral Vein of Galen' drains into the:", "Straight Sinus", "Superior Sagittal Sinus", "Transverse Sinus", "Sigmoid Sinus", "Formed by the two internal cerebral veins."],
+        ["Which dural sinus is located in the free margin of the falx cerebri?", "Inferior Sagittal Sinus", "Superior Sagittal Sinus", "Straight Sinus", "Transverse Sinus", "Joins the vein of Galen."],
+        ["The 'Confluence of Sinuses' is located near the:", "Internal Occipital Protuberance", "Pterion", "Foramen Magnum", "Crista Galli", "Where several sinuses meet."],
+        ["Which cranial nerve has the widest distribution in the body?", "Vagus (CN X)", "Trigeminal", "Facial", "Glossopharyngeal", "Reaches down to the splenic flexure."],
+        ["The 'Pupillary Light Reflex' tests which nerves?", "CN II (Afferent) and CN III (Efferent)", "CN II and CN VII", "CN III and CN IV", "CN V and CN VII", "Checks for brainstem function."],
+        ["The 'Romberg Test' evaluates function of the:", "Dorsal Columns (Proprioception)", "Cerebellum", "Frontal Lobe", "Vision only", "Used to detect sensory ataxia."],
+        ["Which structure is 'Intraperitoneal' but related to nerve supply?", "Stomach (Vagus supply)", "Kidney", "Pancreas", "Aorta", "The vagus follows the curvature."],
+        ["The 'Cauda Equina' is composed of:", "Lumbar and Sacral nerve roots", "Lower part of the spinal cord", "Dura mater only", "Filum terminale", "Resembles a horse's tail."],
+        ["The 'Filum Terminale' is a continuation of the:", "Pia Mater", "Dura Mater", "Arachnoid", "Spinal Cord", "Anchors the cord to the coccyx."],
+        ["Which nerve supplies the 'Sural' area of the leg?", "Sural Nerve", "Saphenous Nerve", "Tibial", "Fibular", "Purely sensory nerve."],
+        ["The 'Ansa Cervicalis' supplies which muscles?", "Infrahyoid muscles", "Suprahyoid muscles", "Tongue muscles", "Diaphragm", "A loop of nerves in the neck."],
+        ["Which nerve is at risk during 'Carotid Endarterectomy'?", "Hypoglossal (CN XII)", "Vagus", "Accessory", "Phrenic", "Passes superficial to the carotid bifurcation."],
+        ["The 'Gasserian (Trigeminal) Ganglion' is located in the:", "Meckel's Cave", "Cavernous Sinus", "Internal Acoustic Meatus", "Jugular Foramen", "Contains sensory cell bodies."],
+        ["Which nerve provides taste to the 'Epiglottis'?", "Vagus (CN X)", "Facial", "Glossopharyngeal", "Trigeminal", "The most posterior taste fibers."],
+        ["The 'Subdural Space' is a ______ space.", "Potential Space", "Real Space", "Fluid-filled space", "None", "Becomes real only during pathology like hematoma."],
+        ["Which bone contains the 'Internal Acoustic Meatus'?", "Temporal Bone", "Sphenoid", "Ethmoid", "Occipital", "In the petrous portion."],
+        ["The 'Sella Turcica' houses which gland?", "Pituitary Gland", "Pineal Gland", "Thyroid", "Thalamus", "In the body of the sphenoid bone."],
+        ["Which artery supplies the 'Pons'?", "Pontine branches of Basilar Artery", "Vertebral Artery", "Internal Carotid", "PCA", "Small numerous branches."],
+        ["The 'Medial Medullary Syndrome' involves which artery?", "Anterior Spinal Artery", "PICA", "AICA", "Basilar", "Affects the pyramids and CN XII."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Neuro-Insight:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Magnificent, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Neurosurgeon 🧠" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

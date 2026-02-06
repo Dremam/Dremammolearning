@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | MSK PATHOLOGY 100 PRO</title>
+    <style>
+        :root { --primary: #708090; --accent: #2f4f4f; --success: #27ae60; --bg: #f4f4f4; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #f4f4f4; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: #d63031 !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #f4f4f4; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake MSK Pathology Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">MSK Pathology: 100 Expert MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["Which cell type is responsible for bone resorption in Paget disease?", "Osteoclasts", "Osteoblasts", "Osteocytes", "Chondrocytes", "Osteoclasts are the primary bone-dissolving cells."],
+        ["What is the hallmark pathological finding in 'Osteogenesis Imperfecta'?", "Defect in Type I Collagen synthesis", "Lack of Calcium", "Excessive Bone Mineral", "Vitamin D deficiency", "Leading to 'Brittle Bone Disease' and blue sclerae."],
+        ["'Achondroplasia' is caused by a constitutive mutation in which receptor?", "FGFR3", "PTH receptor", "TGF-beta", "GH receptor", "The most common cause of dwarfism."],
+        ["'Osteoporosis' is defined as:", "Decreased bone mass with normal mineralization", "Softening of bone", "Thickening of bone", "Infection", "Common in postmenopausal women due to estrogen loss."],
+        ["What is the characteristic histological pattern of 'Paget Disease' of bone?", "Mosaic (Jigsaw puzzle) pattern", "Onion-skinning", "Sunburst", "Honeycomb", "Due to haphazard bone formation and resorption."],
+        ["'Osteomyelitis' is most commonly caused by which organism?", "Staphylococcus aureus", "E. coli", "Salmonella", "TB", "Classic cause of bone infection."],
+        ["In sickle cell patients, 'Osteomyelitis' is classically caused by:", "Salmonella", "Staph. aureus", "Pseudomonas", "Streptococcus", "A high-yield association for medical exams."],
+        ["'Pott Disease' refers to tuberculosis of the:", "Spine (Vertebrae)", "Femur", "Hip", "Ribs", "Causes vertebral destruction and collapse."],
+        ["'Avascular Necrosis' (Osteonecrosis) of the femoral head is a complication of:", "Corticosteroid use and Alcohol", "Infection", "Smoking", "Sugar", "Blood supply is disrupted leading to bone death."],
+        ["What is the most common benign bone tumor?", "Osteochondroma", "Osteoma", "Osteoid Osteoma", "Enchondroma", "A cartilage-capped bony outgrowth."],
+        ["'Osteoid Osteoma' presents with nocturnal pain that is relieved by:", "Aspirin (NSAIDs)", "Exercise", "Rest", "Antibiotics", "Due to prostaglandin production by the tumor nidus."],
+        ["What is the most common 'Primary' malignant bone tumor?", "Osteosarcoma", "Ewing Sarcoma", "Chondrosarcoma", "Multiple Myeloma", "Excluding myeloma, Osteosarcoma is the most common."],
+        ["'Codman Triangle' and 'Sunburst Pattern' on X-ray are characteristic of:", "Osteosarcoma", "Osteoid Osteoma", "Gout", "Paget disease", "Indicates an aggressive, bone-forming tumor."],
+        ["'Ewing Sarcoma' is characterized by which chromosomal translocation?", "t(11;22)", "t(9;22)", "t(14;18)", "t(8;14)", "Involves the EWSR1 gene."],
+        ["'Onion-skin' periosteal reaction on X-ray is classic for:", "Ewing Sarcoma", "Osteosarcoma", "Osteochondroma", "Rickets", "Tumor composed of small round blue cells."],
+        ["Which tumor is characterized by 'Soap-bubble' appearance on X-ray and occurs at the epiphysis?", "Giant Cell Tumor of Bone", "Osteosarcoma", "Osteoma", "Enchondroma", "Usually benign but locally aggressive."],
+        ["'Osteoarthritis' (Degenerative Joint Disease) is characterized by:", "Loss of articular cartilage and Osteophytes", "Pannus formation", "Uric acid crystals", "Infection", "Common in weight-bearing joints of the elderly."],
+        ["'Eburnation' in osteoarthritis refers to:", "Polished, bone-on-bone appearance", "New bone growth", "Softening", "Inflammation", "Occurs after complete loss of cartilage."],
+        ["'Rheumatoid Arthritis' is an autoimmune disease characterized by:", "Pannus formation and Synovial hypertrophy", "Osteophytes", "Uric acid", "None", "Leads to joint destruction and deformity."],
+        ["'Rheumatoid Factor' is an autoantibody (usually IgM) against:", "Fc portion of IgG", "Antigen", "Nerve", "Muscle", "Found in 80% of RA patients."],
+        ["'Ulnar deviation' of fingers and 'Swan-neck' deformity are seen in:", "Rheumatoid Arthritis", "Osteoarthritis", "Gout", "Psoriasis", "Classic signs of chronic RA."],
+        ["'Gout' is caused by the precipitation of which crystals in the joints?", "Monosodium Urate", "Calcium Pyrophosphate", "Calcium Oxalate", "Cholesterol", "Needle-shaped and negatively birefringent under polarized light."],
+        ["'Pseudogout' (Chondrocalcinosis) is due to which crystals?", "Calcium Pyrophosphate", "Urate", "Sodium", "None", "Rhomboid-shaped and positively birefringent."],
+        ["'Tophi' are large aggregates of urate crystals and inflammation found in:", "Chronic Gout", "Acute Gout", "Rheumatoid Arthritis", "Osteoarthritis", "Often seen in the ear or around the big toe."],
+        ["Which joint is most commonly affected in the initial attack of Gout?", "First Metatarsophalangeal (Great toe)", "Knee", "Elbow", "Shoulder", "Known as 'Podagra'."],
+        ["'Ankylosing Spondylitis' is strongly associated with which HLA type?", "HLA-B27", "HLA-DR4", "HLA-DQ8", "None", "Causes 'Bamboo Spine' on X-ray."],
+        ["'Bamboo Spine' is a radiographic feature of:", "Ankylosing Spondylitis", "Osteoporosis", "Paget disease", "Scoliosis", "Due to fusion of vertebrae."],
+        ["'Duchenne Muscular Dystrophy' is caused by a complete lack of:", "Dystrophin", "Actin", "Myosin", "Troponin", "X-linked recessive inheritance; presents in early childhood."],
+        ["'Gowers Sign' (using hands to climb up legs to stand) is a sign of:", "Duchenne Muscular Dystrophy", "Parkinson", "Polio", "Rickets", "Indicates severe proximal muscle weakness."],
+        ["'Myasthenia Gravis' is caused by antibodies against:", "Acetylcholine Receptors (AChR)", "Calcium channels", "Sodium channels", "Myelin", "Symptoms worsen with use and improve with rest."],
+        ["'Lambert-Eaton Syndrome' is often a paraneoplastic syndrome associated with:", "Small Cell Lung Cancer", "Colon cancer", "Gastric cancer", "Breast cancer", "Antibodies against presynaptic calcium channels."],
+        ["Which tumor is the most common SOFT TISSUE sarcoma in adults?", "Liposarcoma", "Rhabdomyosarcoma", "Leiomyosarcoma", "Angiosarcoma", "Often found in the retroperitoneum or thigh."],
+        ["What is the most common soft tissue sarcoma in CHILDREN?", "Rhabdomyosarcoma", "Liposarcoma", "Fibrosarcoma", "Osteosarcoma", "Embryonal type is the most frequent."],
+        ["'Osteoid Osteoma' pain is classically relieved by:", "Aspirin", "Rest", "Heat", "Cold", "Prostaglandin-mediated pain."],
+        ["'Osteosarcoma' classically arises in which part of the bone?", "Metaphysis", "Diaphysis", "Epiphysis", "Marrow", "Around the knee (distal femur or proximal tibia) in 60% of cases."],
+        ["'Chondrosarcoma' is a malignant tumor of:", "Cartilage", "Bone", "Muscle", "Nerve", "Usually affects the pelvis, shoulder, and ribs."],
+        ["Which bone disease shows 'punched-out' lytic lesions on X-ray?", "Multiple Myeloma", "Osteosarcoma", "Osteopetrosis", "Paget", "Plasma cell malignancy causing bone destruction."],
+        ["'Osteopetrosis' (Marble Bone Disease) is due to a defect in:", "Osteoclast function", "Osteoblast function", "Calcium", "Vitamin D", "Bones are very dense but brittle like chalk."],
+        ["'Rickets' and 'Osteomalacia' are due to a deficiency in:", "Vitamin D", "Vitamin C", "Calcium only", "Protein", "Incomplete mineralization of bone matrix."],
+        ["'Heberden nodes' in Osteoarthritis are found in the:", "Distal Interphalangeal (DIP) joints", "PIP joints", "MCP joints", "Wrist", "Bouchard nodes are found in the PIP joints."],
+        ["'Pannus' is a feature of:", "Rheumatoid Arthritis", "Osteoarthritis", "Gout", "Septic arthritis", "Vascular granulation tissue that destroys the joint."],
+        ["'Septic Arthritis' is a medical emergency most commonly caused by:", "Staphylococcus aureus", "Neisseria gonorrhoeae", "Virus", "Fungus", "Requires immediate drainage and antibiotics."],
+        ["'Gonococcal Arthritis' is a common cause of septic joints in:", "Sexually active young adults", "Elderly", "Children", "Infants", "Often presents as migratory polyarthralgia."],
+        ["'Lyme Disease' can cause chronic arthritis and is caused by:", "Borrelia burgdorferi", "Treponema", "Staph", "Strep", "Transmitted by Ixodes ticks."],
+        ["'Dermatomyositis' is characterized by muscle weakness and:", "Heliotrope rash (purple eyelids)", "Blindness", "Cough", "Jaundice", "Inflammatory myopathy with skin involvement."],
+        ["'Gottron Papules' on the knuckles are diagnostic for:", "Dermatomyositis", "SLE", "RA", "Gout", "Scaly purple-red patches."],
+        ["'Polymyositis' differs from dermatomyositis by:", "Lacking skin involvement", "Lacking muscle weakness", "Being infectious", "None", "Involves endomysial inflammation with CD8+ T cells."],
+        ["'Myositis Ossificans' is the formation of bone inside:", "Muscle (usually after trauma)", "Joints", "Nerves", "Lungs", "Metaplasia of connective tissue to bone."],
+        ["'Lipoma' is a benign tumor of:", "Fat", "Muscle", "Bone", "Vessel", "The most common soft tissue tumor of adulthood."],
+        ["'Dupuytren Contracture' affects which part of the body?", "Palmar fascia (hand)", "Foot", "Neck", "Leg", "Leads to permanent flexion of the fingers."],
+        ["'Ganglion Cyst' is a small cyst commonly found on the:", "Wrist", "Knee", "Shoulder", "Hip", "Filled with gelatinous fluid, often near joint capsules."],
+        ["'Fibrous Dysplasia' is a condition where bone is replaced by:", "Fibrous tissue and woven bone", "Cartilage", "Fat", "Cancer", "Shows a 'Chinese figure' pattern on histology."],
+        ["'McCune-Albright Syndrome' triad: Fibrous dysplasia, Café-au-lait spots, and:", "Precocious puberty (Endocrine issues)", "Blindness", "Deafness", "Heart failure", "Due to G-protein signaling mutation."],
+        ["'Osteoma' is a benign bone tumor often found in the:", "Skull and facial bones", "Femur", "Humerus", "Pelvis", "Associated with Gardner Syndrome."],
+        ["'Gardner Syndrome' includes Colonic Polyps and:", "Osteomas of the skull", "Brain tumors", "Lung cancer", "None", "A variant of Familial Adenomatous Polyposis."],
+        ["'Enchondroma' is a benign cartilage tumor in the:", "Medullary cavity of small bones (hands/feet)", "Spine", "Skull", "Pelvis", "Multiple enchondromas = Ollier Disease."],
+        ["'Maffucci Syndrome' is the combination of multiple enchondromas and:", "Soft tissue Hemangiomas", "Bone cancer", "Diabetes", "Blindness", "Higher risk of malignancy."],
+        ["What is the most common site of 'Bone Metastasis'?", "Spine (Vertebrae)", "Hands", "Skull", "Feet", "Prostate, breast, and lung cancers commonly spread to bone."],
+        ["'Osteoblastic' (bone-forming) metastases are classically from:", "Prostate Cancer", "Lung cancer", "Kidney cancer", "Thyroid cancer", "Produces dense white areas on X-ray."],
+        ["'Osteolytic' (bone-destroying) metastases are typical for:", "Breast and Lung cancer", "Prostate", "None", "None", "Causes 'punched-out' or lucent lesions."],
+        ["'Fibromyalgia' is characterized by chronic widespread pain and:", "Tender points (but no joint/muscle inflammation)", "High fever", "Joint swelling", "Nerve death", "A functional pain syndrome."],
+        ["'Baker Cyst' (Popliteal cyst) is an extension of the synovial space behind the:", "Knee", "Shoulder", "Elbow", "Ankle", "Common in RA or osteoarthritis of the knee."],
+        ["'Scurvy' is due to Vitamin C deficiency leading to defective:", "Collagen hydroxylation", "Calcium absorption", "Vitamin D", "Clotting", "Causes subperiosteal hemorrhages and weak bones."],
+        ["'Avascular Necrosis' (AVN) of the scaphoid bone is common after:", "Fracture", "Smoking", "Running", "Infection", "Due to retrograde blood supply."],
+        ["'Osteopetrosis' results from a mutation in which enzyme?", "Carbonic Anhydrase II", "Amylase", "Lipase", "ATPase", "Necessary for osteoclasts to acidify and dissolve bone."],
+        ["'Reactive Arthritis' (Reiter Syndrome) triad: Arthritis, Urethritis, and:", "Conjunctivitis", "Rash", "Fever", "Cough", "Mnemonic: 'Can't see, can't pee, can't climb a tree'."],
+        ["Reactive arthritis often follows infections by:", "Chlamydia or GI bacteria (Salmonella/Shigella)", "Staph", "Strep", "HIV", "An HLA-B27 associated spondyloarthropathy."],
+        ["'Psoriatic Arthritis' classically affects which joints?", "DIP joints of fingers", "Large joints", "Spine only", "None", "Shows 'Pencil-in-cup' deformity on X-ray."],
+        ["'Charcot Joint' (Neuropathic arthropathy) is caused by loss of:", "Pain sensation (e.g., in Diabetes or Syphilis)", "Blood supply", "Muscle", "Bone", "Leads to severe, painless joint destruction."],
+        ["'Synovial Sarcoma' is a malignant tumor that classically involves a:", "t(X;18) translocation", "t(11;22)", "t(9;22)", "None", "Often occurs near joints in young adults."],
+        ["'Myofascial Pain Syndrome' involves:", "Trigger points in muscles", "Joint inflammation", "Bone cancer", "None", "Localized muscle pain."],
+        ["'Becker Muscular Dystrophy' is ______ severe than Duchenne.", "Less (due to partially functional dystrophin)", "More", "Identical", "None", "Onset is later in life."],
+        ["'Myotonic Dystrophy' is characterized by:", "Inability to relax muscles (Myotonia)", "Muscle wasting only", "Fast movement", "None", "CTG repeat expansion disease."],
+        ["'Polymyalgia Rheumatica' (PMR) is associated with:", "Giant Cell (Temporal) Arteritis", "Gout", "RA", "Osteoarthritis", "Causes proximal muscle pain and high ESR."],
+        ["'Rhabdomyolysis' is the breakdown of muscle leading to:", "Myoglobinuria and Renal failure", "Stronger muscles", "High sugar", "None", "Often caused by trauma, statins, or extreme exercise."],
+        ["Which lab value is most elevated in Rhabdomyolysis?", "Creatine Kinase (CK)", "AST", "Amylase", "Bilirubin", "Massive release from damaged muscle cells."],
+        ["'Tenosynovitis' is the inflammation of the:", "Tendon sheath", "Bone", "Joint capsule", "Muscle", "e.g., De Quervain's tenosynovitis of the thumb."],
+        ["'Osgood-Schlatter Disease' is inflammation of the patellar ligament at the:", "Tibial tuberosity", "Femur", "Ankle", "Hip", "Common in active adolescents."],
+        ["'Talipes Equinovarus' is another name for:", "Clubfoot", "Flatfoot", "High arch", "Hammer toe", "A congenital foot deformity."],
+        ["'Slipped Capital Femoral Epiphysis' (SCFE) occurs in:", "Obese adolescents", "Infants", "Elderly", "Athletes only", "The femoral head slips off the neck."],
+        ["'Legg-Calvé-Perthes Disease' is idiopathic AVN of the femoral head in:", "Children (4-8 years)", "Adults", "Elderly", "None", "Presents with a painless limp."],
+        ["'Still's Disease' is the systemic form of:", "Juvenile Idiopathic Arthritis (JIA)", "Gout", "Osteoarthritis", "RA", "Characterized by high spiking fevers and a salmon-pink rash."],
+        ["'Felty Syndrome' is a complication of RA involving Splenomegaly and:", "Neutropenia", "Diabetes", "Jaundice", "High BP", "Increases risk of serious infections."],
+        ["'Bursitis' of the olecranon is often called:", "Student's Elbow", "Golfer's Elbow", "Tennis Elbow", "None", "Due to chronic pressure on the elbow."],
+        ["'Ewing Sarcoma' cells stain positive with PAS because they contain:", "Glycogen", "Fat", "Protein", "DNA", "Helps in histological diagnosis."],
+        ["'Chondroma' in the soft tissue is called:", "Soft tissue chondroma", "Osteoma", "Enchondroma", "None", "A rare benign tumor."],
+        ["'Leiomyoma' is a benign tumor of:", "Smooth Muscle", "Skeletal Muscle", "Bone", "Fat", "Commonly found in the uterus (Fibroids)."],
+        ["'Leiomyosarcoma' is the malignant counterpart of smooth muscle tumors.", "True", "False", "None", "None", "Often occurs in the retroperitoneum."],
+        ["'Rhabdomyoma' of the heart is associated with:", "Tuberous Sclerosis", "Down syndrome", "NF1", "Diabetes", "The most common primary heart tumor in children."],
+        ["'Palmar Fibromatosis' is another name for:", "Dupuytren Contracture", "Carpal tunnel", "Gout", "None", "Nodular thickening of the palmar fascia."],
+        ["'Desmoid Tumor' (Deep fibromatosis) is associated with:", "Gardner Syndrome", "MEN 1", "Cushing's", "None", "Locally aggressive but does not metastasize."],
+        ["'Osteocytes' communicate with each other through:", "Canaliculi", "Blood vessels", "Nerves", "None", "Tiny channels in the bone matrix."],
+        ["'Volkmann Canals' connect:", "Haversian canals to each other", "Bone to muscle", "Joints", "None", "Allow blood vessel distribution."],
+        ["Which bone cell is derived from the 'Monocyte/Macrophage' lineage?", "Osteoclast", "Osteoblast", "Osteocyte", "Fibroblast", "Multi-nucleated giant cells."],
+        ["'Estrogen' deficiency increases which cytokine to stimulate osteoclasts?", "IL-1 and TNF", "IL-10", "Insulin", "Thyroxine", "Leading to postmenopausal osteoporosis."],
+        ["'Denosumab' is a drug for osteoporosis that inhibits:", "RANKL", "Calcium", "Osteoblasts", "Vitamin D", "Mimics the action of Osteoprotegerin (OPG)."],
+        ["'Alkaline Phosphatase' (ALP) is a marker of activity of which cell?", "Osteoblast", "Osteoclast", "Osteocyte", "None", "Elevated during bone formation or Paget disease."],
+        ["'Urinary Hydroxyproline' is a marker of:", "Bone resorption", "Bone formation", "Muscle death", "None", "Released when collagen is broken down."],
+        ["'Osteoid' refers to:", "Unmineralized bone matrix", "Hard bone", "Cartilage", "Cancer", "Mostly Type I collagen."],
+        ["'Woven Bone' is normal in the fetus and during:", "Fracture healing", "Old age", "Cancer only", "None", "It is later replaced by stronger Lamellar Bone."],
+        ["'Robbins' states that MSK diseases are a major cause of:", "Chronic disability", "Death", "Infection", "None", "Significantly affecting quality of life."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Patho-Insight:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Excellent, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Consultant Orthopathologist 🏆" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

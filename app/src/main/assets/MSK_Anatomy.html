@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | MUSCULOSKELETAL 100 PRO</title>
+    <style>
+        :root { --primary: #7f8c8d; --accent: #2c3e50; --success: #27ae60; --bg: #f4f7f6; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #f2f4f4; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: #d63031 !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #f2f4f4; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake MSK Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">Musculoskeletal System: 100 Anatomy MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the MSK Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["Which nerve is at risk in a fracture of the midshaft of the humerus?", "Radial Nerve", "Axillary Nerve", "Median Nerve", "Ulnar Nerve", "The radial nerve travels in the spiral groove of the humerus."],
+        ["Which muscle is the primary abductor of the arm up to 15 degrees?", "Supraspinatus", "Deltoid", "Trapezius", "Serratus anterior", "The deltoid takes over after 15 degrees."],
+        ["The 'Rotator Cuff' consists of Supraspinatus, Infraspinatus, Teres Minor, and:", "Subscapularis", "Teres Major", "Deltoid", "Subclavius", "Mnemonic: SITS."],
+        ["Which nerve is compressed in Carpal Tunnel Syndrome?", "Median Nerve", "Ulnar Nerve", "Radial Nerve", "Musculocutaneous", "It passes under the flexor retinaculum."],
+        ["The 'Winged Scapula' is caused by injury to which nerve?", "Long Thoracic Nerve", "Axillary Nerve", "Thoracodorsal Nerve", "Suprascapular", "Supplies the Serratus Anterior muscle."],
+        ["Which bone is the most commonly fractured carpal bone?", "Scaphoid", "Lunate", "Triquetrum", "Pisiform", "Usually due to a fall on an outstretched hand."],
+        ["The 'Wrist Drop' clinical sign is due to injury of which nerve?", "Radial Nerve", "Median Nerve", "Ulnar Nerve", "Axillary Nerve", "Supplies the extensor muscles of the forearm."],
+        ["Which muscle is the strongest flexor of the hip joint?", "Iliopsoas", "Rectus femoris", "Sartorius", "Gracilis", "Composed of Psoas major and Iliacus muscles."],
+        ["The 'Unhappy Triad' of knee injury includes ACL, Medial Meniscus, and:", "MCL (Medial Collateral)", "LCL", "PCL", "Lateral Meniscus", "Common in contact sports."],
+        ["Which nerve is responsible for 'Foot Drop'?", "Common Peroneal (Fibular) Nerve", "Tibial Nerve", "Femoral Nerve", "Obturator Nerve", "Often injured at the neck of the fibula."],
+        ["The 'Achilles Tendon' is formed by the Gastrocnemius and which other muscle?", "Soleus", "Plantaris", "Tibialis posterior", "Peroneus longus", "Inserts into the calcaneus."],
+        ["Which nerve supplies the muscles of the anterior compartment of the thigh?", "Femoral Nerve", "Obturator Nerve", "Sciatic Nerve", "Tibial Nerve", "Includes the Quadriceps femoris."],
+        ["The 'Great Toe' (Hallux) has how many phalanges?", "Two", "Three", "Four", "One", "Like the thumb (Pollex)."],
+        ["Which ligament prevents anterior displacement of the tibia on the femur?", "Anterior Cruciate Ligament (ACL)", "Posterior Cruciate Ligament", "MCL", "LCL", "Commonly tested via the 'Lachman Test'."],
+        ["The 'Anatomical Snuffbox' boundary includes the tendon of:", "Extensor pollicis longus", "Flexor pollicis longus", "Abductor digiti minimi", "Extensor carpi radialis", "The floor is the scaphoid bone."],
+        ["Which nerve supplies the 'Adductor' muscles of the thigh?", "Obturator Nerve", "Femoral Nerve", "Sciatic Nerve", "Common Peroneal", "Arises from L2-L4."],
+        ["The 'Hammer Toe' involves a deformity of which joint?", "Proximal Interphalangeal (PIP)", "Distal Interphalangeal", "Metatarsophalangeal", "Ankle", "Abnormal bend in the middle joint."],
+        ["Which muscle is the main stabilizer of the patella?", "Vastus Medialis", "Vastus Lateralis", "Rectus Femoris", "Sartorius", "Prevents lateral dislocation."],
+        ["The 'Lateral Malleolus' is part of which bone?", "Fibula", "Tibia", "Femur", "Talus", "The tibia forms the medial malleolus."],
+        ["Which nerve provides sensation to the 5th finger and half of the 4th finger?", "Ulnar Nerve", "Median Nerve", "Radial Nerve", "Musculocutaneous", "The 'Musician's Nerve'."],
+        ["The 'Golfer's Elbow' is an inflammation of the:", "Medial Epicondyle", "Lateral Epicondyle", "Olecranon", "Radial Head", "Associated with common flexor origin."],
+        ["The 'Tennis Elbow' is an inflammation of the:", "Lateral Epicondyle", "Medial Epicondyle", "Ulnar head", "Carpal tunnel", "Associated with common extensor origin."],
+        ["Which nerve is at risk in a dislocation of the hip posteriorly?", "Sciatic Nerve", "Femoral Nerve", "Obturator Nerve", "Superior Gluteal", "The largest nerve in the body."],
+        ["The 'Claw Hand' deformity is a characteristic sign of which nerve injury?", "Ulnar Nerve", "Median Nerve", "Radial Nerve", "Long Thoracic", "Due to paralysis of interossei and lumbricals."],
+        ["Which muscle initiates abduction of the arm?", "Supraspinatus", "Infraspinatus", "Deltoid", "Subscapularis", "Abducts from 0 to 15 degrees."],
+        ["The 'Surgical Neck' of the humerus is related to which artery?", "Posterior Circumflex Humeral", "Brachial Artery", "Profunda Brachii", "Radial Artery", "Along with the axillary nerve."],
+        ["Which bone is the first to begin ossification in the fetus?", "Clavicle", "Femur", "Humerus", "Skull", "It is also the only long bone to ossify intramembranously."],
+        ["The 'Trendelenburg Sign' indicates weakness of which muscle?", "Gluteus Medius", "Gluteus Maximus", "Piriformis", "Biceps Femoris", "Due to superior gluteal nerve injury."],
+        ["Which ligament is the strongest in the body?", "Iliofemoral Ligament", "ACL", "Ligamentum nuchae", "Inguinal ligament", "Prevents hyperextension of the hip."],
+        ["The 'Meniscus' of the knee is made of:", "Fibrocartilage", "Hyaline cartilage", "Elastic cartilage", "Bone", "Acts as a shock absorber."],
+        ["Which nerve supplies the skin between the 1st and 2nd toes?", "Deep Peroneal Nerve", "Superficial Peroneal", "Sural Nerve", "Saphenous Nerve", "Part of the common peroneal nerve."],
+        ["The 'Talus' bone articulates with the tibia, fibula, and:", "Calcaneus", "Cuboid", "Cuneiform", "Metatarsals", "Part of the ankle joint."],
+        ["Which muscle is known as the 'Tailor's Muscle'?", "Sartorius", "Gracilis", "Iliopsoas", "Pectineus", "Longest muscle in the body."],
+        ["The 'Quadriceps' muscle includes Rectus femoris and three ______ muscles.", "Vastus", "Gluteal", "Adductor", "Hamstring", "Medialis, Lateralis, and Intermedius."],
+        ["Which nerve supplies the Trapezius muscle?", "Spinal Accessory Nerve (CN XI)", "Phrenic Nerve", "Long Thoracic", "Axillary", "Also supplies the sternocleidomastoid."],
+        ["The 'Biceps Brachii' is innervated by which nerve?", "Musculocutaneous Nerve", "Radial Nerve", "Median Nerve", "Ulnar Nerve", "Supplies the anterior compartment of the arm."],
+        ["Which bone has the 'Olecranon Process'?", "Ulna", "Radius", "Humerus", "Scapula", "Forms the point of the elbow."],
+        ["The 'Styloid Process' is found on both the Radius and the:", "Ulna", "Humerus", "Femur", "Fibula", "At the distal ends."],
+        ["Which joint is a 'Ball and Socket' joint?", "Shoulder Joint", "Elbow Joint", "Knee Joint", "Wrist Joint", "Also the hip joint."],
+        ["The 'Gluteus Maximus' is supplied by which nerve?", "Inferior Gluteal Nerve", "Superior Gluteal", "Sciatic Nerve", "Femoral Nerve", "Primary extensor of the hip."],
+        ["Which muscle 'Unlocks' the knee joint to allow flexion?", "Popliteus", "Sartorius", "Gracilis", "Plantaris", "Rotates the femur laterally on fixed tibia."],
+        ["The 'Hamstring' muscles arise primarily from the:", "Ischial Tuberosity", "Iliac Crest", "Pubic bone", "Greater Trochanter", "Include Biceps femoris, Semitendinosus, and Semimembranosus."],
+        ["Which nerve supplies the 'Triceps Brachii'?", "Radial Nerve", "Axillary Nerve", "Median Nerve", "Ulnar Nerve", "The primary extensor of the elbow."],
+        ["The 'Deltoid' muscle is supplied by which nerve?", "Axillary Nerve", "Radial Nerve", "Long Thoracic", "Musculocutaneous", "Arises from C5-C6 roots."],
+        ["Which muscle is the 'Workhorse' of elbow flexion?", "Brachialis", "Biceps Brachii", "Brachioradialis", "Coracobrachialis", "Active in all positions of the forearm."],
+        ["The 'Ape Hand' deformity is due to injury of which nerve?", "Median Nerve", "Ulnar Nerve", "Radial Nerve", "Axillary", "Loss of thumb opposition."],
+        ["Which structure is NOT found in the 'Popliteal Fossa'?", "Femoral Artery", "Popliteal Vein", "Tibial Nerve", "Common Peroneal Nerve", "The femoral artery becomes popliteal before entering the fossa."],
+        ["The 'Sural Nerve' is a branch of the:", "Tibial Nerve", "Femoral Nerve", "Obturator", "Saphenous", "Provides sensation to the lateral foot."],
+        ["Which bone is the largest sesamoid bone in the body?", "Patella", "Pisiform", "Hyoid", "Talus", "Embedded in the quadriceps tendon."],
+        ["The 'Inversion' and 'Eversion' of the foot occur at which joint?", "Subtalar Joint", "Ankle Joint", "Knee Joint", "Hip Joint", "Between the talus and calcaneus."],
+        ["Which muscle is responsible for 'Dorsiflexion' of the ankle?", "Tibialis Anterior", "Gastrocnemius", "Soleus", "Peroneus Longus", "Supplied by the deep peroneal nerve."],
+        ["The 'Plantoflexion' is primarily produced by:", "Gastrocnemius and Soleus", "Tibialis Anterior", "Extensor Digitorum", "Sartorius", "Powerful movement for walking."],
+        ["Which nerve is at risk in a fracture of the 'Medial Epicondyle'?", "Ulnar Nerve", "Radial Nerve", "Median Nerve", "Axillary", "Causes 'Funny Bone' sensation."],
+        ["The 'Lumbar Plexus' is formed by which spinal roots?", "L1-L4", "L4-S3", "T12-L2", "S2-S4", "Gives rise to femoral and obturator nerves."],
+        ["Which muscle group is supplied by the 'Deep Peroneal Nerve'?", "Anterior Compartment of Leg", "Lateral Compartment", "Posterior Compartment", "Thigh Muscles", "Injury leads to foot drop."],
+        ["The 'Erb's Palsy' (Waiter's tip) is due to injury of:", "Upper Trunk of Brachial Plexus (C5-C6)", "Lower Trunk", "Radial Nerve", "Ulnar Nerve", "Common birth injury."],
+        ["The 'Klumpke's Palsy' is due to injury of:", "Lower Trunk (C8-T1)", "Upper Trunk", "Median Nerve", "Axillary", "Causes claw hand."],
+        ["Which muscle is the most lateral in the 'Erector Spinae' group?", "Iliocostalis", "Longissimus", "Spinalis", "Multifidus", "Mnemonic: I Love Spine."],
+        ["The 'Ligamentum Flavum' connects which parts of the vertebrae?", "Laminae", "Spinous Processes", "Body", "Transverse Processes", "High elastic content."],
+        ["Which bone has the 'Lineas Aspera'?", "Femur", "Tibia", "Humerus", "Ulna", "A ridge for muscle attachment on the posterior surface."],
+        ["The 'Acetabulum' is formed by the fusion of how many bones?", "Three", "Two", "Four", "One", "Ilium, Ischium, and Pubis."],
+        ["Which nerve supplies the 'Gluteus Minimus'?", "Superior Gluteal Nerve", "Inferior Gluteal", "Sciatic", "Obturator", "Along with Gluteus Medius."],
+        ["The 'Great Saphenous Vein' passes ______ to the medial malleolus.", "Anterior", "Posterior", "Lateral", "Superior", "Clinical site for cut-down."],
+        ["Which muscle is the 'Boxer's Muscle'?", "Serratus Anterior", "Pectoralis Major", "Deltoid", "Triceps", "Pushes the scapula forward."],
+        ["The 'Flexor Carpi Ulnaris' is supplied by which nerve?", "Ulnar Nerve", "Median Nerve", "Radial Nerve", "Axillary", "One of the few forearm flexors not supplied by the median nerve."],
+        ["Which nerve supplies the 'Lumbical' muscles (1st and 2nd)?", "Median Nerve", "Ulnar Nerve", "Radial Nerve", "Axillary", "The 3rd and 4th are ulnar."],
+        ["The 'Opposition' of the thumb is produced by which muscle?", "Opponens Pollicis", "Abductor Pollicis", "Flexor Pollicis", "Adductor Pollicis", "Supplied by the median nerve."],
+        ["Which artery is used to feel the pulse at the ankle?", "Posterior Tibial Artery", "Anterior Tibial", "Peroneal Artery", "Femoral Artery", "Behind the medial malleolus."],
+        ["The 'Sartorius' muscle originates from the:", "ASIS (Anterior Superior Iliac Spine)", "AIIS", "Pubic tubercle", "Ischial spine", "Inserts into the Pes Anserinus."],
+        ["Which muscle is part of the 'Pes Anserinus'?", "Sartorius, Gracilis, Semitendinosus", "Rectus femoris", "Biceps femoris", "Vastus medialis", "Important for knee stability."],
+        ["The 'Intertrochanteric Line' is found on which bone?", "Femur", "Humerus", "Tibia", "Fibula", "Site of attachment for the iliofemoral ligament."],
+        ["Which bone has the 'Greater Sciatic Notch'?", "Ilium/Ischium", "Femur", "Sacrum", "Tibia", "Converted to a foramen by ligaments."],
+        ["The 'Middle Meningeal Artery' enters the skull via:", "Foramen Spinosum", "Foramen Rotundum", "Foramen Ovale", "Foramen Magnum", "Branch of the maxillary artery."],
+        ["Which muscle is primarily responsible for 'Protraction' of the mandible?", "Lateral Pterygoid", "Medial Pterygoid", "Masseter", "Temporalis", "Also opens the mouth."],
+        ["The 'Temporomandibular Joint' (TMJ) is a ______ joint.", "Synovial Ginglymoarthrodial", "Fibrous", "Cartilaginous", "Suture", "Allows hinge and gliding movements."],
+        ["Which nerve supplies the 'Buccinator' muscle?", "Facial Nerve (CN VII)", "Trigeminal (CN V)", "Glossopharyngeal", "Vagus", "Used for whistling and chewing."],
+        ["The 'Biceps Femoris' muscle is innervated by which nerve?", "Sciatic Nerve", "Femoral", "Obturator", "Superior gluteal", "Long head by tibial, short head by common peroneal."],
+        ["Which structure is found in the 'Adductor Canal' (Hunter's)?", "Femoral Artery and Saphenous Nerve", "Sciatic Nerve", "Obturator Artery", "Popliteal Vein", "Located in the middle third of the thigh."],
+        ["The 'Obturator Internus' muscle exits the pelvis via:", "Lesser Sciatic Foramen", "Greater Sciatic Foramen", "Obturator canal", "Pelvic inlet", "Rotates the hip laterally."],
+        ["Which muscle is the 'Climbing Muscle'?", "Latissimus Dorsi", "Trapezius", "Pectoralis Major", "Serratus Anterior", "Extends, adducts, and medially rotates the humerus."],
+        ["The 'Radial Artery' at the wrist is ______ to the Flexor Carpi Radialis tendon.", "Lateral", "Medial", "Deep", "Posterior", "Common site for taking pulse."],
+        ["Which nerve is at risk in 'Shoulder Dislocation' (Anterior)?", "Axillary Nerve", "Radial Nerve", "Musculocutaneous", "Long Thoracic", "Causes sensory loss over the 'Regimental Badge' area."],
+        ["The 'Suprascapular Nerve' arises from the:", "Upper Trunk of Brachial Plexus", "Middle Trunk", "Lower Trunk", "Cords", "Supplies supraspinatus and infraspinatus."],
+        ["Which nerve supplies the 'Latissimus Dorsi'?", "Thoracodorsal Nerve", "Long Thoracic", "Axillary", "Suprascapular", "Branch of the posterior cord."],
+        ["The 'Medial Cord' of the brachial plexus gives rise to the:", "Ulnar Nerve", "Radial Nerve", "Axillary Nerve", "Musculocutaneous", "Also the medial root of the median nerve."],
+        ["Which muscle forms the 'Anterior' wall of the Axilla?", "Pectoralis Major", "Latissimus Dorsi", "Serratus Anterior", "Subscapularis", "Along with Pectoralis Minor."],
+        ["The 'Axillary Artery' becomes the ______ artery at the lower border of Teres Major.", "Brachial Artery", "Radial", "Ulnar", "Subclavian", "Main supply to the arm."],
+        ["Which joint is 'Saddle' shaped?", "Carpometacarpal joint of thumb", "Hip joint", "Elbow joint", "Shoulder joint", "Allows a wide range of motion."],
+        ["The 'Coracoacromial Arch' prevents ______ displacement of the humerus.", "Superior", "Inferior", "Anterior", "Posterior", "Forms the roof of the shoulder joint."],
+        ["Which nerve supplies the 'Brachioradialis' muscle?", "Radial Nerve", "Median Nerve", "Musculocutaneous", "Ulnar Nerve", "An exception: a flexor supplied by the radial nerve."],
+        ["The 'Extensor Indicis' muscle belongs to which compartment?", "Deep Posterior Forearm", "Superficial Posterior", "Anterior Forearm", "Arm", "Specifically for the index finger."],
+        ["Which bone has the 'Coronoid Process'?", "Ulna", "Mandible", "Both A & B", "Radius", "Ulna has coronoid, Mandible has coronoid and condyloid."],
+        ["The 'Lesser Trochanter' of the femur is the insertion for:", "Iliopsoas", "Gluteus Maximus", "Adductor longus", "Piriformis", "Primary hip flexor."],
+        ["Which muscle is at risk in 'Housemaid's Knee'?", "Prepatellar Bursa", "Infrapatellar Bursa", "Quadriceps", "Sartorius", "Inflammation due to chronic kneeling."],
+        ["The 'Talofibular Ligament' is commonly injured in:", "Ankle Sprain (Inversion)", "Eversion injury", "Knee dislocation", "Hip fracture", "The lateral ankle ligament."],
+        ["Which nerve provides sensory to the 'Sole' of the foot?", "Medial and Lateral Plantar Nerves", "Sural Nerve", "Saphenous", "Deep Peroneal", "Branches of the tibial nerve."],
+        ["The 'Tarsal Tunnel' contains the Posterior Tibial Artery and the:", "Tibial Nerve", "Deep Peroneal Nerve", "Fibular Artery", "Saphenous Nerve", "Located behind the medial malleolus."],
+        ["Which bone has the 'Sustentaculum tali'?", "Calcaneus", "Talus", "Cuboid", "Navicular", "Supports the talus bone."],
+        ["The 'Spring Ligament' (Plantar calcaneonavicular) supports the:", "Medial Longitudinal Arch", "Lateral Longitudinal Arch", "Transverse Arch", "Ankle Joint", "Vital for foot structure."],
+        ["Which nerve is at risk in a fracture of the 'Neck of the Fibula'?", "Common Peroneal Nerve", "Tibial Nerve", "Femoral", "Sciatic", "Causes paralysis of anterior and lateral leg muscles."],
+        ["The 'Pectoralis Minor' muscle inserts into the:", "Coracoid Process of Scapula", "Clavicle", "Humerus", "Acromion", "Draws the scapula forward."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Clinical Anatomical Key:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Excellent Achievement, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Orthopedic Surgeon 🦴" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>

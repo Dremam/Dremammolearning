@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMAM TBL | ENDOCRINE PATHOLOGY 100 PRO</title>
+    <style>
+        :root { --primary: #d35400; --accent: #e67e22; --success: #27ae60; --bg: #fffaf0; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--primary); margin-bottom: 25px; padding-bottom: 15px; }
+        .q-block { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.3s; }
+        .question-text { font-size: 1.1em; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: left; }
+        .option { display: block; padding: 12px; margin: 8px 0; border: 1px solid #eee; border-radius: 8px; cursor: pointer; background: #fafafa; text-align: left; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #fff8f0; }
+        .correct { background: #d4edda !important; border-color: var(--success) !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: #d63031 !important; color: #721c24; }
+        .explanation { display: none; margin-top: 12px; padding: 12px; background: #fff8f0; border-left: 5px solid var(--primary); font-size: 0.95em; line-height: 1.5; }
+        #student-name { width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; font-size: 1.1em; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+        #score-board { position: sticky; top: 0; background: #2c3e50; color: white; padding: 15px; border-radius: 10px; text-align: center; z-index: 1000; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        #result-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; }
+    </style>
+</head>
+<body>
+
+<div id="result-modal">
+    <div style="background:white; color:black; padding:40px; border-radius:20px; text-align:center; max-width:500px; width:90%;">
+        <h2 id="res-name" style="margin-top:0;"></h2>
+        <h1 id="res-score" style="font-size:3.5em; color:var(--primary); margin:15px 0;"></h1>
+        <p id="res-rank" style="font-size:1.2em; font-weight:bold;"></p>
+        <button onclick="location.reload()" style="background:var(--primary); color:white; padding:15px 30px; border:none; border-radius:10px; cursor:pointer; font-size:1.1em;">Retake Pathology Board</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1 style="margin:0; color: #2c3e50;">EMAM MEDICAL SCIENCES</h1>
+        <p style="color:var(--primary); font-weight:bold; letter-spacing:1px; font-size:1.2em;">Endocrine Pathology: 100 Expert MCQs</p>
+    </div>
+
+    <input type="text" id="student-name" placeholder="Enter Full Name to Unlock the Pathology Board">
+
+    <div id="score-board">
+        Score: <span id="score">0</span> / 100 | Progress: <span id="percent">0</span>%
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questionsData = [
+        ["What is the most common cause of 'Hyperpituitarism'?", "Pituitary Adenoma (Anterior Lobe)", "Hypothalamic tumor", "Carcinoma", "Infection", "Adenomas are the leading cause of excess hormone production from the pituitary."],
+        ["Which is the most common type of hyperfunctioning pituitary adenoma?", "Prolactinoma", "Growth hormone adenoma", "ACTH adenoma", "TSH adenoma", "Causes amenorrhea, galactorrhea, and infertility."],
+        ["'Bitemporal Hemianopia' (loss of peripheral vision) in pituitary adenoma is due to compression of:", "Optic Chiasm", "Optic Nerve", "Occipital lobe", "Temporal lobe", "The tumor grows upward and presses on the crossing nerve fibers."],
+        ["What is the characteristic feature of 'Gigantism'?", "GH excess BEFORE epiphyseal closure", "GH excess AFTER epiphyseal closure", "Lack of GH", "Lack of Thyroid", "Results in generalized increase in body size."],
+        ["'Acromegaly' is characterized by GH excess in adults, leading to growth of:", "Bones of hands, feet, and face", "Long bones", "Brain only", "Heart only", "Skin and soft tissues also thicken."],
+        ["What is the most common cause of 'Diabetes Insipidus'?", "ADH deficiency (Central)", "Insulin lack", "Thyroid lack", "Cortisol excess", "Results in large volumes of dilute urine and high thirst."],
+        ["'Sheehan Syndrome' is a pituitary necrosis caused by:", "Postpartum hemorrhage", "Infection", "Trauma", "Autoimmune", "The enlarged pituitary in pregnancy is sensitive to blood loss."],
+        ["Which is the most common cause of 'Hyperthyroidism'?", "Graves Disease", "Toxic goiter", "Thyroiditis", "Pituitary tumor", "An autoimmune disease where antibodies stimulate the TSH receptor."],
+        ["'Exophthalmos' and 'Pretibial Myxedema' are specifically associated with:", "Graves Disease", "Hashimoto", "Iodine deficiency", "Cushing's", "Due to infiltration of tissues by lymphocytes and glycoaminoglycans."],
+        ["What is the most common cause of 'Hypothyroidism' in iodine-sufficient regions?", "Hashimoto Thyroiditis", "Graves", "Goiter", "Cancer", "An autoimmune destruction of the thyroid gland."],
+        ["'Hurthle cells' (eosinophilic granular cytoplasm) are a hallmark of:", "Hashimoto Thyroiditis", "Graves", "Follicular cancer", "Papillary cancer", "Also known as oncocytes or oxyphil cells."],
+        ["Which infection classically causes 'Subacute Granulomatous (de Quervain) Thyroiditis'?", "Viral infection", "Bacterial", "Fungal", "H. pylori", "Presents with a painful, tender thyroid gland."],
+        ["What is the most common 'Malignant' tumor of the thyroid?", "Papillary Carcinoma", "Follicular Carcinoma", "Medullary Carcinoma", "Anaplastic", "Excellent prognosis; characterized by 'Orphan Annie eye' nuclei."],
+        ["'Psammoma bodies' (laminated calcifications) are frequently seen in:", "Papillary Thyroid Carcinoma", "Medullary Carcinoma", "Anaplastic", "Hashimoto", "A key diagnostic feature in pathology."],
+        ["'Medullary Thyroid Carcinoma' is derived from which cells?", "Parafollicular C-cells", "Follicular cells", "Chief cells", "B-cells", "Secretes Calcitonin and is associated with Amyloid deposits."],
+        ["Which thyroid cancer is associated with the 'MEN 2' syndrome?", "Medullary Carcinoma", "Papillary", "Follicular", "Anaplastic", "Screening for RET proto-oncogene mutations is important."],
+        ["'Anaplastic Carcinoma' of the thyroid is known for being:", "Highly aggressive and fatal", "Slow growing", "Easily cured", "Found in children", "One of the most lethal cancers in humans."],
+        ["What is the most common cause of 'Primary Hyperparathyroidism'?", "Parathyroid Adenoma", "Hyperplasia", "Carcinoma", "Kidney failure", "85-95% of cases are caused by a single adenoma."],
+        ["'Secondary Hyperparathyroidism' is almost always due to:", "Chronic Renal Failure", "Vitamin C deficiency", "Thyroid cancer", "Pituitary tumor", "Hypocalcemia in kidney failure triggers the parathyroids."],
+        ["'Stones, Bones, Moans, and Groans' refers to symptoms of:", "Hypercalcemia (Hyperparathyroidism)", "Diabetes", "Hypothyroidism", "Cushing's", "Renal stones, osteoporosis, abdominal pain, and depression."],
+        ["'Osteitis Fibrosa Cystica' (Brown tumors) is a complication of:", "Severe Hyperparathyroidism", "Hashimoto", "Diabetes", "Cancer", "Bone is replaced by fibrous tissue and hemorrhage."],
+        ["'Type 1 Diabetes Mellitus' is an autoimmune attack against:", "Pancreatic Beta cells", "Alpha cells", "Insulin receptors", "Muscle", "Results in absolute insulin deficiency."],
+        ["The 'Insulitis' (lymphocytic infiltration) is a pathologic finding in:", "Type 1 Diabetes", "Type 2 Diabetes", "Pancreatitis", "Cushing's", "Seen early in the course of the disease."],
+        ["'Amyloid deposits' in the Islets of Langerhans are typical for:", "Type 2 Diabetes", "Type 1 Diabetes", "Acute pancreatitis", "None", "Associated with insulin resistance and beta cell burnout."],
+        ["Which is the most common 'Endocrine Tumor' of the pancreas?", "Insulinoma", "Gastrinoma", "Glucagonoma", "Somatostatinoma", "Presents with the 'Whipple Triad' of hypoglycemia."],
+        ["'Cushing's Syndrome' is defined by an excess of:", "Cortisol (Glucocorticoids)", "Aldosterone", "Thyroxine", "GH", "Can be exogenous (steroid drugs) or endogenous."],
+        ["'Cushing DISEASE' specifically refers to excess cortisol due to:", "Pituitary ACTH-secreting adenoma", "Adrenal tumor", "Lung cancer", "Steroid use", "The pituitary is the primary source."],
+        ["'Crooke Hyaline Change' in the pituitary is seen in:", "Cushing Syndrome", "Addison's", "Graves", "Hashimoto", "The ACTH-producing cells become filled with intermediate filaments."],
+        ["'Primary Hyperaldosteronism' (Conn Syndrome) is most often due to:", "Adrenal Adenoma", "Hyperplasia", "Pituitary tumor", "Renal failure", "Causes hypertension and hypokalemia."],
+        ["'Waterhouse-Friderichsen Syndrome' is acute adrenal failure due to:", "Meningococcemia (Bilateral hemorrhage)", "Cancer", "Autoimmune", "Surgery", "A catastrophic condition with sepsis and shock."],
+        ["'Addison Disease' (Chronic Adrenal Insufficiency) causes skin hyperpigmentation because:", "High ACTH stimulates melanocytes", "Low cortisol", "Low sugar", "High iodine", "ACTH and MSH share a common precursor (POMC)."],
+        ["What is the most common cause of 'Addison Disease' in developed countries?", "Autoimmune Adrenalitis", "Tuberculosis", "AIDS", "Cancer", "Tuberculosis is still a common cause worldwide."],
+        ["'Pheochromocytoma' is a tumor of the:", "Adrenal Medulla", "Adrenal Cortex", "Pancreas", "Thyroid", "Produces excess catecholamines (Adrenaline)."],
+        ["The 'Rule of 10s' (10% bilateral, 10% malignant, 10% extra-adrenal) applies to:", "Pheochromocytoma", "Pituitary adenoma", "Thyroid cancer", "Insulinoma", "Important for surgical planning."],
+        ["'Zellballen' (nests of cells) is the classic microscopic pattern for:", "Pheochromocytoma", "Hashimoto", "Medullary cancer", "Cushing's", "Cells surrounded by rich vascular stroma."],
+        ["'Neuroblastoma' is a highly malignant tumor of the adrenal medulla in:", "Children (under 5)", "Elderly", "Adults", "None", "Most common extracranial solid tumor of childhood."],
+        ["'Homer-Wright Rosettes' are a diagnostic feature of:", "Neuroblastoma", "Pheochromocytoma", "Cushing's", "Graves", "Nests of tumor cells around a central fibrillar area."],
+        ["Which syndrome involves Pituitary, Parathyroid, and Pancreas tumors?", "MEN 1 (Wermer Syndrome)", "MEN 2A", "MEN 2B", "Cushing's", "The '3 Ps'."],
+        ["Which syndrome involves Medullary Thyroid Cancer, Pheochromocytoma, and Parathyroid hyperplasia?", "MEN 2A (Sipple Syndrome)", "MEN 1", "MEN 2B", "Lynch Syndrome", "Associated with RET gene mutations."],
+        ["Which syndrome involves Medullary Thyroid Cancer, Pheochromocytoma, and Mucosal Neuromas?", "MEN 2B", "MEN 2A", "MEN 1", "Graves", "Characterized by 'Marfanoid' habitus."],
+        ["'Nelson Syndrome' is the rapid growth of a pituitary adenoma after:", "Bilateral Adrenalectomy", "Thyroidectomy", "Pregnancy", "Head trauma", "Loss of negative feedback from cortisol causes the tumor to expand."],
+        ["'Craniopharyngioma' is a benign but aggressive tumor derived from:", "Rathke's Pouch remnants", "Pituitary cells", "Bone", "Nerves", "Most common suprasellar tumor in children."],
+        ["'Kayser-Fleischer rings' are seen in Wilson's disease but can affect which endocrine organ?", "Liver and Brain (often co-present with diabetes)", "Thyroid", "Pituitary", "None", "Related to copper metabolism."],
+        ["'Empty Sella Syndrome' is a condition where the pituitary gland is:", "Flattened or Shrunken", "Removed", "Enlarged", "Absent from birth", "Often due to herniation of the arachnoid through the diaphragma sellae."],
+        ["'Pinealoma' can cause paralysis of upward gaze, known as:", "Parinaud Syndrome", "Bell's Palsy", "Horner's Syndrome", "Cushing's", "Due to compression of the superior colliculi in the midbrain."],
+        ["'Diabetes Mellitus' is the leading cause of:", "End-stage Renal Disease (Nephropathy)", "Blindness", "Amputation", "All of the above", "Chronic hyperglycemia damages small and large vessels."],
+        ["'Kimmelstiel-Wilson nodules' (nodular glomerulosclerosis) are pathognomonic for:", "Diabetic Nephropathy", "Hypertension", "Lupus", "Amyloidosis", "Spherical hyaline masses in the renal glomeruli."],
+        ["'Microangiopathy' in diabetes refers to the thickening of:", "Capillary basement membranes", "Large arteries", "Aorta", "Veins", "Causes retinopathy and nephropathy."],
+        ["'Diabetic Retinopathy' is characterized by microaneurysms and:", "Neovascularization", "Nerve death only", "Clear vision", "None", "Leading cause of blindness in adults."],
+        ["Which is the most common cause of death in patients with 'Diabetes'?", "Myocardial Infarction (Macrovascular disease)", "Kidney failure", "Coma", "Infection", "Accelerated atherosclerosis increases heart attack risk."],
+        ["'Pseudohypoparathyroidism' is characterized by:", "Target organ resistance to PTH", "Lack of PTH", "Excess PTH", "Cancer", "PTH levels are actually high, but the body doesn't respond."],
+        ["'Chvostek Sign' and 'Trousseau Sign' indicate hypocalcemia, often seen after:", "Accidental removal of parathyroids during thyroid surgery", "Eating salt", "Exercise", "Coughing", "Common surgical complication."],
+        ["'Follicular Adenoma' of the thyroid is distinguished from 'Follicular Carcinoma' by:", "Capsular or Vascular invasion", "Cell size", "Color", "Presence of iodine", "Carcinoma MUST invade the capsule or blood vessels."],
+        ["Which is the most common site of metastasis for 'Follicular Thyroid Carcinoma'?", "Bone and Lungs (Hematogenous)", "Lymph nodes", "Brain", "Skin", "Unlike papillary, it spreads via the blood."],
+        ["Which is the most common site of metastasis for 'Papillary Thyroid Carcinoma'?", "Cervical Lymph Nodes", "Bone", "Liver", "Lungs", "Spreads primarily through the lymphatic system."],
+        ["'Orphan Annie Eye' nuclei and 'Nuclear grooves' are seen in:", "Papillary Thyroid Carcinoma", "Hashimoto", "Graves", "Anaplastic", "Diagnostic clear nuclei on histology."],
+        ["'Cold nodules' on a thyroid scan (radioactive iodine) are more likely to be:", "Malignant", "Benign", "Graves", "Toxic goiter", "Hot nodules are almost always benign."],
+        ["'Amyloid' stroma in Medullary Thyroid Carcinoma is composed of:", "Pro-Calcitonin", "Albumin", "Insulin", "Collagen", "Stains with Congo Red."],
+        ["'Thyroglossal Duct Cyst' is a remnant of thyroid development found in the:", "Midline of the neck", "Lateral neck", "Brain", "Chest", "Usually moves when the patient swallows or sticks out their tongue."],
+        ["'Lingual Thyroid' is a failure of the thyroid to:", "Descend from the tongue", "Produce hormone", "Grow", "Stay small", "Usually found at the base of the tongue."],
+        ["'Pituitary Apoplexy' is a medical emergency due to:", "Sudden hemorrhage or infarction of the gland", "High sugar", "Fast growth", "Normal sleep", "Causes sudden headache, vision loss, and shock."],
+        ["'Gigantism' occurs ______ the fusion of epiphyses.", "Before", "After", "During", "None", "Growth is longitudinal."],
+        ["'Acromegaly' occurs ______ the fusion of epiphyses.", "After", "Before", "During", "None", "Growth is appositional (width)."],
+        ["'Secondary Adrenal Insufficiency' is caused by a lack of:", "ACTH (Pituitary origin)", "Cortisol", "Aldosterone only", "Iodine", "Unlike Addison's, skin pigmentation is absent."],
+        ["Which endocrine disorder is associated with 'Buffalo Hump'?", "Cushing's Syndrome", "Addison's", "Graves", "Hashimoto", "Due to abnormal fat distribution."],
+        ["'Struma Ovarii' is a specialized ovarian teratoma composed of:", "Thyroid tissue", "Brain tissue", "Muscle", "Bone", "Can actually cause hyperthyroidism."],
+        ["'Pendred Syndrome' is a genetic disorder causing goiter and:", "Sensorineural hearing loss", "Blindness", "Diabetes", "Heart failure", "Defect in iodine transport."],
+        ["'DiGeorge Syndrome' is the congenital absence of the:", "Parathyroids and Thymus", "Thyroid", "Adrenal", "Pancreas", "Due to failure of 3rd and 4th pharyngeal pouches."],
+        ["'Hyperglycemia' in diabetes leads to the formation of:", "Advanced Glycation End-products (AGEs)", "Vitamins", "Proteins", "None", "AGEs damage the vascular walls."],
+        ["'Sorbitol' accumulation in the lens causes ______ in diabetics.", "Cataracts", "Glaucoma", "Clear vision", "Better night vision", "Glucose is converted to sorbitol via the polyol pathway."],
+        ["'Diabetes Mellitus' causes 'Fibrinoid Necrosis' in small vessels.", "True", "False", "None", "None", "Part of the microvascular damage."],
+        ["Which part of the adrenal cortex is 'Last' to atrophy in pituitary failure?", "Zona Glomerulosa", "Zona Fasciculata", "Zona Reticularis", "Medulla", "Because aldosterone is mainly regulated by RAAS, not ACTH."],
+        ["'Spironolactone bodies' are seen in the adrenal glands after treatment for:", "Conn Syndrome", "Cushing's", "Addison's", "Hepatitis", "Eosinophilic, laminated cytoplasmic inclusions."],
+        ["'Diffuse Idiopathic Skeletal Hyperostosis' (DISH) is associated with:", "Diabetes Mellitus", "Hashimoto", "Graves", "Cushing's", "Calcification of spinal ligaments."],
+        ["'Necrobiosis Lipoidica Diabeticorum' is a skin manifestation of:", "Diabetes", "Addison's", "Graves", "Cushing's", "Presents as yellow-brown patches on the shins."],
+        ["The 'A1C' (HbA1c) test measures average blood glucose over:", "2 - 3 months", "1 week", "24 hours", "1 year", "Based on the lifespan of a Red Blood Cell."],
+        ["'Ketoacidosis' (DKA) is a life-threatening complication primarily of:", "Type 1 Diabetes", "Type 2 Diabetes", "Hypoglycemia", "Obesity", "Fruit-smelling breath and Kussmaul breathing."],
+        ["'Hyperosmolar Hyperglycemic State' (HHS) is seen primarily in:", "Type 2 Diabetes", "Type 1 Diabetes", "Children", "Athletes", "Very high sugar without significant ketones."],
+        ["'Metabolic Syndrome' includes abdominal obesity, hypertension, and:", "Insulin Resistance", "Low TSH", "High Calcium", "None", "Strongly predictive of cardiovascular disease."],
+        ["'Schwann cell' damage in diabetes leads to:", "Diabetic Neuropathy", "Blindness", "Muscle growth", "None", "Loss of sensation in 'Glove and Stocking' distribution."],
+        ["'MEN 2' syndromes are caused by mutations in the ______ proto-oncogene.", "RET", "APC", "p53", "KRAS", "Allows for early prophylactic thyroidectomy."],
+        ["'Amyloid' in the pancreas of Type 2 diabetics is composed of:", "Amylin (Islet Amyloid Polypeptide)", "Insulin", "Glucagon", "Collagen", "Co-secreted with insulin and accumulates in the islets."],
+        ["Which is the most common cause of 'Secondary Hypertension'?", "Endocrine/Renal disease", "Salt intake", "Old age", "Exercise", "Includes Conn and Cushing's syndromes."],
+        ["'Hyperpigmentation' in Addison's is most prominent in:", "Sun-exposed areas and Skin creases", "Feet only", "Back only", "None", "Also found in the oral mucosa."],
+        ["'Pheochromocytoma' cells stain positive with:", "Chromaffin (Brown) stain", "Gram stain", "Acid fast", "Congo red", "Because they contain catecholamines."],
+        ["'Psammoma bodies' are characteristic of which two endocrine tumors?", "Papillary Thyroid and Meningioma", "Follicular and Medullary", "Insulinoma", "None", "Circular calcified structures."],
+        ["'Thyroid Storm' is an extreme, life-threatening form of:", "Hyperthyroidism", "Hypothyroidism", "Goiter", "Cancer", "Often triggered by surgery, infection, or stress."],
+        ["'Myxedema Coma' is the extreme, life-threatening form of:", "Hypothyroidism", "Hyperthyroidism", "Diabetes", "Addison's", "Characterized by hypothermia and mental stupor."],
+        ["'Graves Opthalmopathy' can occur even if the patient is euthyroid.", "True", "False", "None", "None", "The autoimmune process in the orbit is separate but related."],
+        ["Which hormone is elevated in 'Pregnancy' and can cause a goiter?", "hCG (has weak TSH-like activity)", "Insulin", "Melatonin", "Cortisol", "Normal physiological change in many pregnancies."],
+        ["'Secondary Hyperparathyroidism' has ______ blood Calcium.", "Low or Normal", "Extremely High", "Zero", "None", "Calcium is low, causing the parathyroids to overwork."],
+        ["'Tertiary Hyperparathyroidism' occurs when:", "Autonomous secretion develops after long-term secondary", "Cancer starts", "Pituitary fails", "None", "Blood calcium becomes high in a renal patient."],
+        ["'Hungry Bone Syndrome' is a severe hypocalcemia occurring after:", "Parathyroidectomy", "Thyroidectomy", "Diabetes treatment", "None", "Bones rapidly pull calcium from the blood after PTH is gone."],
+        ["'Multiple Endocrine Neoplasia' (MEN) syndromes are autosomal ______.", "Dominant", "Recessive", "X-linked", "None", "Requires high clinical suspicion in families."],
+        ["Which gland is located in the 'Middle Mediastinum' but has endocrine role?", "Heart (ANP secretion)", "Thymus", "Thyroid", "None", "The heart is also an endocrine organ."],
+        ["'Ectopic ACTH' production is most commonly caused by:", "Small Cell Lung Cancer", "Skin cancer", "Liver cancer", "None", "Causes a severe form of Cushing's Syndrome."],
+        ["'Adrenal incidentaloma' is a tumor found:", "By chance during imaging for other reasons", "During surgery", "After death", "None", "Common as CT scans are used more frequently."],
+        ["Which gland 'Involutes' and is replaced by fat after puberty?", "Thymus", "Thyroid", "Adrenal", "Pituitary", "Still remains active but much smaller."],
+        ["'GIST' (Gastrointestinal Stromal Tumor) can be part of which syndrome?", "Carney Triad", "MEN 1", "MEN 2", "Cushing's", "Includes gastric GIST, pulmonary chondroma, and paraganglioma."],
+        ["The 'Endocrine System' uses ______ for transport.", "Blood (Systemic circulation)", "Ducts", "Nerves", "Lymph only", "Defining feature of endocrine glands."]
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let score = 0;
+    let answered = 0;
+
+    questionsData.forEach((data, index) => {
+        const [q, correct, ...others] = data;
+        const explanation = others.pop();
+        const options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-block';
+        qDiv.id = `q-${index}`;
+        
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q}</div>
+            <div id="opts-${index}">
+                ${options.map(opt => `<div class="option" onclick="checkAnswer(${index}, '${opt}', '${correct}')">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp-${index}"><b>Patho-Insight:</b> ${explanation}</div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    function checkAnswer(qIdx, selected, correct) {
+        const name = document.getElementById('student-name').value;
+        if(!name) { alert("Please enter your name at the top first!"); return; }
+
+        const optsDiv = document.getElementById(`opts-${qIdx}`);
+        const expDiv = document.getElementById(`exp-${qIdx}`);
+        
+        if (optsDiv.classList.contains('disabled')) return;
+
+        answered++;
+        optsDiv.classList.add('disabled');
+        expDiv.style.display = 'block';
+
+        const allOptions = optsDiv.getElementsByClassName('option');
+        for (let opt of allOptions) {
+            if (opt.innerText === correct) opt.classList.add('correct');
+            if (opt.innerText === selected && selected !== correct) opt.classList.add('wrong');
+        }
+
+        if (selected === correct) score++;
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('percent').innerText = Math.round((answered / questionsData.length) * 100);
+
+        if(answered === questionsData.length) {
+            document.getElementById('result-modal').style.display = 'flex';
+            document.getElementById('res-name').innerText = "Outstanding, Dr. " + name;
+            document.getElementById('res-score').innerText = score + " / 100";
+            document.getElementById('res-rank').innerText = score >= 85 ? "Rank: Consultant Endocrinologist 🏆" : "Rank: Medical Student 🌱";
+        }
+    }
+</script>
+</body>
+</html>
